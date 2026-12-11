@@ -60,7 +60,7 @@ They will do these themselves:
    1. On the phone, with Tailscale on: open the app → Settings → *Pair with a PC (easy)*.
    2. In a terminal on the PC, at the top of this repository: `python3 tools/sct_pair.py`. It shows a six-digit code and the PC's
       address for two minutes.
-   3. Type the address and the code into the app.
+   3. Type the address and the code into the app and press *Pair*.
    4. If the phone and the PC show the same two-digit number, answer `y` on the PC. Otherwise answer `n`.
 
    The app warns if Tailscale is off on the phone; if the two minutes run out, run the command again.

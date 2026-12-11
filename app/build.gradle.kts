@@ -20,8 +20,8 @@ android {
         minSdk = 34
         // 36, not 37: the app was tried on 36 on a phone; raise it with a check of the 37 behaviour changes.
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.1.1"
     }
 
     signingConfigs {

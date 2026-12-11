@@ -37,9 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.derivedStateOf
@@ -338,7 +338,9 @@ private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, fil
         val before = lastNewest
         lastNewest = newestKey
         if (items.isEmpty()) return@LaunchedEffect
-        val bottom = list.layoutInfo.totalItemsCount - 1
+        // Before the list's first layout its item count is 0, and scrollToItem(-1) throws (a crash on the phone,
+        // 2026-12-09): wait for the layout that holds these items.
+        val bottom = snapshotFlow { list.layoutInfo.totalItemsCount }.first { it > 0 } - 1
         if (before == null) { list.scrollToItem(bottom); return@LaunchedEffect } // first page: start at the newest
         // Follow the newest only when the reader was at the bottom when it came (D97 3b) — or has just sent (D149);
         // someone reading further up is left where they are.
@@ -437,8 +439,22 @@ private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, fil
             }
         }
     }
-    if (!atBottom && items.isNotEmpty()) JumpToNewest(unseen, t, Modifier.align(Alignment.BottomEnd).padding(end = Gap.m, bottom = Gap.m)) {
-        scope.launch { list.animateScrollToItem(list.layoutInfo.totalItemsCount - 1) }
+    // D230: the button stays, and takes turns — first to the newest row's top (to read it from its start), then to the
+    // very end, then to its top again. Going only to the top left a long last answer looking stuck (issue #4).
+    // The arrow shows where the next press goes: up when at the very end or already inside the newest row past its top.
+    val jumpUp by remember {
+        derivedStateOf {
+            val last = list.layoutInfo.totalItemsCount - 1
+            !list.canScrollForward || (list.firstVisibleItemIndex == last && list.firstVisibleItemScrollOffset > 0)
+        }
+    }
+    if (items.isNotEmpty()) JumpToNewest(unseen, jumpUp, t, Modifier.align(Alignment.BottomEnd).padding(end = Gap.m, bottom = Gap.m)) {
+        scope.launch {
+            val last = list.layoutInfo.totalItemsCount - 1
+            if (last < 0) return@launch
+            if (list.firstVisibleItemIndex == last && list.firstVisibleItemScrollOffset == 0) list.toEnd()
+            else list.animateScrollToItem(last)
+        }
     }
     }
 }
@@ -463,14 +479,16 @@ private const val TOUCH_SETTLE_MS = 1_000L
  * below meanwhile.
  */
 @Composable
-private fun JumpToNewest(unseen: Int, t: Tokens, modifier: Modifier, onClick: () -> Unit) {
+private fun JumpToNewest(unseen: Int, up: Boolean, t: Tokens, modifier: Modifier, onClick: () -> Unit) {
     Box(modifier) {
         Box(
-            Modifier.size(44.dp).shadow(2.dp, CircleShape).background(t.raised.copy(alpha = 0.92f), CircleShape)
+            // D234: see-through, since the button now stays (D230) and sits over the text. No shadow: it would show
+            // through the fill as a grey disc.
+            Modifier.size(44.dp).background(t.raisedHigh.copy(alpha = 0.6f), CircleShape)
                 .clickable(onClickLabel = stringResource(R.string.to_latest), onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            androidx.compose.material3.Icon(SctIcons.Down, contentDescription = stringResource(R.string.to_latest), tint = t.text, modifier = Modifier.size(22.dp))
+            androidx.compose.material3.Icon(SctIcons.Down, contentDescription = stringResource(R.string.to_latest), tint = t.text.copy(alpha = 0.7f), modifier = Modifier.size(22.dp).rotate(if (up) 180f else 0f))
         }
         if (unseen > 0) Text(
             if (unseen > 99) "99+" else unseen.toString(),
@@ -508,9 +526,7 @@ private fun UserBubble(item: ChatItem.User, t: Tokens, files: FileHooks) {
 @Composable
 private fun AssistantText(item: ChatItem.Assistant, t: Tokens, files: FileHooks, took: ChatItem.Took?) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Gap.l)) {
-        SelectionContainer {
-            MarkdownText(item.text, t, Modifier.fillMaxWidth()) // D93: Claude answers in Markdown
-        }
+        MarkdownText(item.text, t, Modifier.fillMaxWidth()) // D93: Claude answers in Markdown; each block selects on its own
         // D14·D112: files the answer names — pictured, one tap to open, a button to keep
         FilePaths.inText(item.text).forEach { path -> FileCard(path, files, t) }
         Row(verticalAlignment = Alignment.CenterVertically) {

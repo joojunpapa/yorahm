@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -42,18 +43,20 @@ fun MarkdownText(text: String, t: Tokens, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Gap.s)) {
         blocks.forEach { b ->
             when (b) {
-                is Block.Heading -> Text(
-                    styled(b.text, t), color = t.text,
-                    style = when (b.level) { 1 -> SctType.heading1; 2 -> SctType.heading2; else -> SctType.heading3 },
-                )
-                is Block.Paragraph -> Text(styled(b.text, t), color = t.text, style = SctType.body)
+                is Block.Heading -> Selectable {
+                    Text(
+                        styled(b.text, t), color = t.text,
+                        style = when (b.level) { 1 -> SctType.heading1; 2 -> SctType.heading2; else -> SctType.heading3 },
+                    )
+                }
+                is Block.Paragraph -> Selectable { Text(styled(b.text, t), color = t.text, style = SctType.body) }
                 is Block.Item -> Row(Modifier.padding(start = (b.depth * 16).dp)) {
                     Text(b.marker, Modifier.width(if (b.marker == "•") 14.dp else Gap.xl), color = t.muted, style = SctType.body)
-                    Text(styled(b.text, t), color = t.text, style = SctType.body)
+                    Selectable { Text(styled(b.text, t), color = t.text, style = SctType.body) }
                 }
                 is Block.Quote -> Row {
                     Box(Modifier.width(3.dp).height(22.dp).background(t.raisedHigh, Corner.pill))
-                    Text(styled(b.text, t), Modifier.padding(start = Gap.s), color = t.muted, style = SctType.body)
+                    Selectable { Text(styled(b.text, t), Modifier.padding(start = Gap.s), color = t.muted, style = SctType.body) }
                 }
                 is Block.Code -> CodeBlock(b, t)
                 is Block.Table -> Table(b, t)
@@ -62,6 +65,15 @@ fun MarkdownText(text: String, t: Tokens, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * One text per selection area. A single SelectionContainer over a whole answer's texts crashed the app on a mouse
+ * press in DeX: Compose's MultiSelectionLayout read one past its list (IndexOutOfBounds in getCrossStatus,
+ * 2026-12-09 and -10, issue #4). With one text inside, that multi-text path is never taken. The answer's copy
+ * button still copies it whole.
+ */
+@Composable
+private fun Selectable(content: @Composable () -> Unit) = SelectionContainer(content = content)
 
 /** D140: a header with the fence's language and a copy button for just this block, over the code coloured by core's [Highlight]. */
 @Composable
@@ -112,11 +124,13 @@ private fun Table(b: Block.Table, t: Tokens) {
             b.rows.forEachIndexed { r, row ->
                 Row {
                     (0 until columns).forEach { c ->
-                        Text(
-                            row.getOrNull(c)?.let { styled(it, t) } ?: AnnotatedString(""),
-                            Modifier.width((widths[c] * 9 + 16).dp).padding(horizontal = 4.dp, vertical = 2.dp),
-                            color = t.text, style = SctType.sub, fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal,
-                        )
+                        Selectable {
+                            Text(
+                                row.getOrNull(c)?.let { styled(it, t) } ?: AnnotatedString(""),
+                                Modifier.width((widths[c] * 9 + 16).dp).padding(horizontal = 4.dp, vertical = 2.dp),
+                                color = t.text, style = SctType.sub, fontWeight = if (r == 0) FontWeight.SemiBold else FontWeight.Normal,
+                            )
+                        }
                     }
                 }
                 if (r == 0) Box(Modifier.width((widths.sum() * 9 + 16 * columns).dp).height(1.dp).background(t.line))
