@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_connect_failed">Couldn\'t connect to the machines. Check that this phone\'s public key is in each machine\'s ~/.ssh/authorized_keys.</string>
+    <string name="list_tap_to_remove">tap to remove from the list</string>
+    <string name="new_session">New session</string>
+    <string name="settings">Settings</string>
+    <string name="usage_week">Claude weekly %1$s</string>
+    <string name="codex_usage_week">Codex weekly %1$s</string>
+    <string name="codex_usage_five_hours">5h %1$s</string>
+    <string name="codex_usage_source">Based on the %1$s session</string>
+    <string name="codex_quota_expand">Expand Codex usage</string>
+    <string name="codex_quota_collapse">Collapse Codex usage</string>
+    <string name="codex_quota_last_recorded">Last recorded</string>
+    <string name="codex_quota_refresh">Refresh Codex usage</string>
+    <string name="codex_quota_refreshing">Refreshing Codex usage…</string>
+    <string name="codex_quota_unavailable">Codex usage unavailable</string>
+    <string name="codex_quota_checked">Checked %1$s</string>
+    <string name="codex_quota_last_checked">Last checked %1$s</string>
+    <string name="codex_quota_session_only">Session record</string>
+    <string name="usage_display">Usage display</string>
+    <string name="usage_display_used">Used</string>
+    <string name="usage_display_remaining">Remaining</string>
+    <string name="usage_percent_used">%1$d%% used</string>
+    <string name="usage_percent_remaining">%1$d%% left</string>
+    <string name="codex_weekly">Weekly</string>
+    <string name="usage_resets">resets %1$s</string>
+    <string name="usage_reset_pattern">EEE M/d HH:mm</string>
+    <string name="section_need">Waiting for you</string>
+    <string name="section_top">Done · idle</string>
+    <string name="section_work">Working</string>
+    <string name="menu">Menu</string>
+    <string name="end_ellipsis">End…</string>
+    <string name="list_background">Background</string>
+    <string name="end_title">End session · %1$s</string>
+    <string name="remove_title">Remove from list · %1$s</string>
+    <string name="end_working_warning">It\'s working now — the answer it is writing won\'t be kept.</string>
+    <string name="end_background">Its background work ends too.</string>
+    <string name="end_background_named">Its background work ends too (%1$s).</string>
+    <string name="end_children">Child sessions that end with it: %1$s</string>
+    <string name="end_claude_note">Claude exits normally and the conversation is kept (claude --resume picks it up).</string>
+    <string name="end_also_remove">Also remove from the list (rm)</string>
+    <string name="remove_files_note">Files sent to this session with hc put are deleted too.</string>
+    <string name="remove_note">Removes the finished session from the list. Files sent to it with hc put are deleted too.</string>
+    <string name="working_ellipsis">Working…</string>
+    <string name="end">End</string>
+    <string name="remove">Remove</string>
+    <string name="subagents_title">Subagents</string>
+    <string name="subagent_done">Done</string>
+    <string name="subagent_running">Running</string>
+    <string name="model_title">Model · effort for this session</string>
+    <string name="model_note">Applies to this session only. New sessions keep their default.</string>
+    <string name="model">Model</string>
+    <string name="loading">Loading…</string>
+    <string name="model_switch_warning">Switching models makes the new model read the whole conversation again — the next answer is slower and uses more tokens. Switch?</string>
+    <string name="model_switch">Switch</string>
+    <string name="keep">Keep</string>
+    <string name="switching">Switching…</string>
+    <string name="odd_intro">Lines of the Claude Code record in a format this app doesn\'t know, so it couldn\'t show them all. Messages marked “format changed” show only the text the app found.</string>
+    <string name="odd_copy_note">“Copy shape” copies field names, types, ids, times, versions and tool names — never the text. The app sends nothing anywhere: paste it where it gets fixed (an issue, say).</string>
+    <string name="odd_copy_shape">Copy shape</string>
+    <plurals name="list_finished">
+        <item quantity="one">%1$d finished session</item>
+        <item quantity="other">%1$d finished sessions</item>
+    </plurals>
+    <plurals name="odd_title">
+        <item quantity="one">%1$d record in a changed format</item>
+        <item quantity="other">%1$d records in a changed format</item>
+    </plurals>
+    <plurals name="odd_group">
+        <item quantity="one">%1$s · %2$d line</item>
+        <item quantity="other">%1$s · %2$d lines</item>
+    </plurals>
+    <plurals name="odd_not_json">
+        <item quantity="one">%1$d line that isn\'t JSON has no shape.</item>
+        <item quantity="other">%1$d lines that aren\'t JSON have no shape.</item>
+    </plurals>
+    <string name="odd_why_unreadable">Couldn\'t read</string>
+    <string name="odd_why_salvaged">Format changed — text kept</string>
+    <string name="odd_report_text_left_out">The text is left out: only field names, types, ids, times, versions and tool names remain.</string>
+    <string name="odd_report_not_json">(not JSON)</string>
+    <plurals name="odd_why_skipped">
+        <item quantity="one">%1$d unknown field left out</item>
+        <item quantity="other">%1$d unknown fields left out</item>
+    </plurals>
+    <plurals name="odd_report_header">
+        <item quantity="one">Yorahm — %1$d Claude Code record line in a changed format</item>
+        <item quantity="other">Yorahm — %1$d Claude Code record lines in a changed format</item>
+    </plurals>
+    <plurals name="odd_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+</resources>

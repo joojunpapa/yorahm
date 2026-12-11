@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connecting_to">Connecting to %1$s…</string>
+    <string name="no_conversation_yet">No conversation yet</string>
+    <string name="feed_offline">Disconnected · waiting for new records</string>
+    <string name="feed_loading">Fetching new records…</string>
+    <string name="subagents_n">Subagents %1$d</string>
+    <string name="subagents_running_n">%1$d running</string>
+    <string name="context_left">%1$d%% until auto-compact</string>
+    <string name="context_soon">compacting soon</string>
+    <string name="persona_n">persona %1$s</string>
+    <string name="back">Back</string>
+    <string name="format_changed">format changed</string>
+    <string name="loading_older">Loading earlier messages…</string>
+    <string name="compacted">conversation compacted</string>
+    <string name="to_latest">Jump to latest</string>
+    <string name="fold">Fold</string>
+    <string name="absent_no_claude">Claude isn\'t running in this session now</string>
+    <string name="absent_terminal">Couldn\'t find the session</string>
+    <string name="absent_transcript">Couldn\'t find the conversation record</string>
+    <string name="took_s">%1$ds</string>
+    <string name="took_m_s">%1$dm %2$ds</string>
+    <string name="took_h_m">%1$dh %2$dm</string>
+    <plurals name="tools_ran">
+        <item quantity="one">%1$d tool call · %2$s</item>
+        <item quantity="other">%1$d tool calls · %2$s</item>
+    </plurals>
+    <plurals name="thoughts">
+        <item quantity="one">%1$d thought</item>
+        <item quantity="other">%1$d thoughts</item>
+    </plurals>
+    <string name="mark_picture">[image]</string>
+    <string name="mark_file">[file]</string>
+    <string name="note_background_task">Background task notice</string>
+    <string name="note_interrupted">Interrupted</string>
+</resources>

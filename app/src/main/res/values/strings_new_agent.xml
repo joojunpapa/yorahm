@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="new_agent_title">New agent</string>
+    <string name="command_to_run">Command to run (edit it right here)</string>
+    <string name="label_machine">Machine</string>
+    <string name="label_folder">Folder</string>
+    <string name="folders_in_use">Folders the sessions use</string>
+    <string name="folder_missing">No such folder — fix the base folders in Settings</string>
+    <string name="folder_path">Folder path (empty = find it by name)</string>
+    <string name="folder_as_name">Use the folder name as the session name</string>
+    <string name="session_name">Session name</string>
+    <string name="label_kind">Kind</string>
+    <string name="kind_later">%1$s · later</string>
+    <string name="saved_sets">Saved sets</string>
+    <string name="command_name">Command name</string>
+    <string name="permission_mode">Permission mode</string>
+    <string name="codex_approve_for_me" translatable="false">Approve for me</string>
+    <string name="persona">Persona</string>
+    <string name="telegram_channel">Telegram channel</string>
+    <string name="extra_options">More options (e.g. --settings …)</string>
+    <string name="set_name">Set name</string>
+    <string name="opening">Opening…</string>
+    <string name="open">Open</string>
+    <string name="pill_default">Default</string>
+    <string name="pill_none">None</string>
+</resources>

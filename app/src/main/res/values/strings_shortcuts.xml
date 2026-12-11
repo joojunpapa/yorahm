@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_split_left">Split left</string>
+    <string name="shortcut_split_right">Split right</string>
+    <string name="shortcut_split_up">Split up</string>
+    <string name="shortcut_split_down">Split down</string>
+    <string name="shortcut_group_left">New group on the left</string>
+    <string name="shortcut_group_right">New group on the right</string>
+    <string name="shortcut_group_up">New group above</string>
+    <string name="shortcut_group_down">New group below</string>
+    <string name="shortcut_focus_left">Pane to the left</string>
+    <string name="shortcut_focus_right">Pane to the right</string>
+    <string name="shortcut_focus_up">Pane above</string>
+    <string name="shortcut_focus_down">Pane below</string>
+    <string name="shortcut_close_pane">Close pane</string>
+    <string name="shortcut_zoom">Zoom · restore</string>
+    <string name="shortcut_even_sizes">Even sizes</string>
+    <string name="shortcut_next_tab">Next tab</string>
+    <string name="shortcut_previous_tab">Previous tab</string>
+    <string name="shortcut_tab_at">Tab 1–9</string>
+    <string name="shortcut_workspace">Workspace 1–9</string>
+    <string name="shortcut_show_keys">Show shortcuts</string>
+    <string name="shortcut_new_line">New line</string>
+    <string name="shortcut_place_at_number">Put it at that number</string>
+    <string name="shortcut_pick_choose">Put it at the picked place</string>
+    <string name="shortcut_pick_previous">Previous place</string>
+    <string name="shortcut_pick_next">Next place</string>
+    <string name="shortcuts_tabs">Tabs</string>
+    <string name="shortcuts_panes">Panes</string>
+    <string name="shortcuts_move_between">Moving between panes</string>
+    <string name="shortcuts_workspaces">Workspaces</string>
+    <string name="shortcuts_input">Input box (hardware keyboard)</string>
+    <string name="shortcuts_placing">Place picker</string>
+    <string name="shortcuts_this_list">This list</string>
+</resources>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_connect_failed">기기에 연결하지 못했어요. 이 폰의 공개키를 각 기기 ~/.ssh/authorized_keys 에 넣었는지 확인하세요.</string>
+    <string name="list_tap_to_remove">눌러서 목록에서 지우기</string>
+    <string name="new_session">새 세션</string>
+    <string name="settings">설정</string>
+    <string name="usage_week">Claude 주간 %1$s</string>
+    <string name="codex_usage_week">Codex 주간 %1$s</string>
+    <string name="codex_usage_five_hours">5시간 %1$s</string>
+    <string name="codex_usage_source">%1$s 세션 기준</string>
+    <string name="codex_quota_expand">Codex 사용량 펼치기</string>
+    <string name="codex_quota_collapse">Codex 사용량 접기</string>
+    <string name="codex_quota_last_recorded">최근 기록</string>
+    <string name="codex_quota_refresh">Codex 사용량 새로고침</string>
+    <string name="codex_quota_refreshing">Codex 사용량 확인 중…</string>
+    <string name="codex_quota_unavailable">Codex 사용량을 확인할 수 없어요</string>
+    <string name="codex_quota_checked">%1$s 확인</string>
+    <string name="codex_quota_last_checked">마지막 확인 %1$s</string>
+    <string name="codex_quota_session_only">세션 기록</string>
+    <string name="usage_display">사용량 표시</string>
+    <string name="usage_display_used">사용한 비율</string>
+    <string name="usage_display_remaining">남은 비율</string>
+    <string name="usage_percent_used">%1$d%% 사용</string>
+    <string name="usage_percent_remaining">%1$d%% 남음</string>
+    <string name="codex_weekly">주간</string>
+    <string name="usage_resets">%1$s 초기화</string>
+    <string name="usage_reset_pattern">M/d(E) HH:mm</string>
+    <string name="section_need">답을 기다려요</string>
+    <string name="section_top">끝남 · 대기</string>
+    <string name="section_work">작업 중</string>
+    <string name="menu">메뉴</string>
+    <string name="end_ellipsis">끝내기…</string>
+    <string name="list_background">백그라운드</string>
+    <string name="end_title">세션 끝내기 · %1$s</string>
+    <string name="remove_title">목록에서 지우기 · %1$s</string>
+    <string name="end_working_warning">지금 작업 중이에요 — 쓰던 답은 저장되지 않고 사라져요.</string>
+    <string name="end_background">백그라운드 작업도 같이 끝나요.</string>
+    <string name="end_background_named">백그라운드 작업도 같이 끝나요 (%1$s).</string>
+    <string name="end_children">같이 꺼지는 자식 세션: %1$s</string>
+    <string name="end_claude_note">Claude 는 정상 종료되고 대화 기록은 남아요(claude --resume 으로 이어 갈 수 있어요).</string>
+    <string name="end_also_remove">목록에서도 지우기(rm)</string>
+    <string name="remove_files_note">이 세션에 hc put 으로 보낸 파일도 같이 지워져요.</string>
+    <string name="remove_note">끝난 세션을 목록에서 지워요. 이 세션에 hc put 으로 보낸 파일도 같이 지워져요.</string>
+    <string name="working_ellipsis">하는 중…</string>
+    <string name="end">끝내기</string>
+    <string name="remove">지우기</string>
+    <string name="subagents_title">서브에이전트</string>
+    <string name="subagent_done">끝남</string>
+    <string name="subagent_running">실행 중</string>
+    <string name="model_title">이 세션의 모델 · effort</string>
+    <string name="model_note">이 세션에만 적용돼요. 새 세션의 기본값은 그대로예요.</string>
+    <string name="model">모델</string>
+    <string name="loading">불러오는 중…</string>
+    <string name="model_switch_warning">모델을 바꾸면 지금까지의 대화를 새 모델이 처음부터 다시 읽어요 — 다음 답이 느려지고 토큰을 더 써요. 바꿀까요?</string>
+    <string name="model_switch">바꾸기</string>
+    <string name="keep">그대로 두기</string>
+    <string name="switching">바꾸는 중…</string>
+    <string name="odd_intro">Claude Code 기록의 형식이 이 앱이 아는 것과 달라서 다 보여 주지 못한 줄이에요. 「형식 바뀜」이 붙은 메시지는 글자만 찾아 보여 준 것이에요.</string>
+    <string name="odd_copy_note">「모양 복사」는 글 내용을 빼고 칸 이름·종류·id·시각·판·도구 이름만 복사해요. 앱은 아무 데도 보내지 않아요 — 고칠 곳(이슈 등)에 직접 붙여 넣어 주세요.</string>
+    <string name="odd_copy_shape">모양 복사</string>
+    <plurals name="list_finished">
+        <item quantity="other">끝난 세션 %1$d개</item>
+    </plurals>
+    <plurals name="odd_title">
+        <item quantity="other">형식 바뀐 기록 %1$d줄</item>
+    </plurals>
+    <plurals name="odd_group">
+        <item quantity="other">%1$s · %2$d줄</item>
+    </plurals>
+    <plurals name="odd_not_json">
+        <item quantity="other">JSON 이 아닌 줄 %1$d개는 모양이 없어요.</item>
+    </plurals>
+    <string name="odd_why_unreadable">못 읽음</string>
+    <string name="odd_why_salvaged">형식 바뀜 — 글자만 살림</string>
+    <string name="odd_report_text_left_out">글 내용은 뺐다: 칸 이름·종류·id·시각·판·도구 이름만 남는다.</string>
+    <string name="odd_report_not_json">(JSON 아님)</string>
+    <plurals name="odd_why_skipped">
+        <item quantity="other">모르는 칸 %1$d개 빠짐</item>
+    </plurals>
+    <plurals name="odd_report_header">
+        <item quantity="other">Yorahm — 형식이 바뀐 Claude Code 기록 %1$d줄</item>
+    </plurals>
+    <plurals name="odd_lines">
+        <item quantity="other">%1$d줄</item>
+    </plurals>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connecting_to">%1$s 에 연결하는 중…</string>
+    <string name="no_conversation_yet">아직 대화가 없어요</string>
+    <string name="feed_offline">연결이 끊겨 새 기록을 기다리는 중</string>
+    <string name="feed_loading">새 기록 받는 중…</string>
+    <string name="subagents_n">서브에이전트 %1$d</string>
+    <string name="subagents_running_n">실행 중 %1$d</string>
+    <string name="context_left">자동 압축까지 %1$d%%</string>
+    <string name="context_soon">곧 압축돼요</string>
+    <string name="persona_n">페르소나 %1$s</string>
+    <string name="back">뒤로</string>
+    <string name="format_changed">형식 바뀜</string>
+    <string name="loading_older">앞 대화 불러오는 중…</string>
+    <string name="compacted">대화 압축</string>
+    <string name="to_latest">최근 대화로</string>
+    <string name="fold">접기</string>
+    <string name="absent_no_claude">이 세션에는 지금 Claude 가 떠 있지 않아요</string>
+    <string name="absent_terminal">세션을 찾지 못했어요</string>
+    <string name="absent_transcript">대화 기록을 찾지 못했어요</string>
+    <string name="took_s">%1$d초</string>
+    <string name="took_m_s">%1$d분 %2$d초</string>
+    <string name="took_h_m">%1$d시간 %2$d분</string>
+    <plurals name="tools_ran">
+        <item quantity="other">%1$d개 실행 · %2$s</item>
+    </plurals>
+    <plurals name="thoughts">
+        <item quantity="other">생각 %1$d</item>
+    </plurals>
+    <string name="mark_picture">[사진]</string>
+    <string name="mark_file">[파일]</string>
+    <string name="note_background_task">백그라운드 작업 알림</string>
+    <string name="note_interrupted">중단됨</string>
+</resources>

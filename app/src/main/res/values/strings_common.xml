@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="close">Close</string>
+    <string name="new_tab">New tab</string>
+    <string name="download">Download</string>
+    <string name="more">More</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="apply">Apply</string>
+    <string name="theme_system">System</string>
+    <string name="theme_cream">Cream</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="keys_title">Keyboard shortcuts</string>
+    <string name="workspace_badge">Workspace %1$d/%2$d · %3$s</string>
+    <string name="tab_subagent">sub</string>
+    <string name="pane_restore">Restore</string>
+    <string name="pane_zoom">Zoom</string>
+    <string name="pane_empty_hint">Pick a session from the list on the left, or drag one here</string>
+    <string name="place_title">Open where? · %1$s</string>
+    <string name="place_empty_pane">Empty pane</string>
+    <string name="place_hint">Numbers 1–%1$d or arrows and Enter to pick · Esc to close · tap another session to switch to it</string>
+    <string name="slash_blocked">/%1$s is blocked in the app — run it on that machine</string>
+    <string name="uploading_n">Uploading %1$d/%2$d</string>
+    <string name="subagent_title">Subagent · %1$s</string>
+    <string name="file_too_large">Not downloaded: over 100 MB (%1$d MB)</string>
+    <string name="file_fetch_failed">Couldn\'t download the file</string>
+    <string name="file_save_failed">Couldn\'t save it</string>
+    <string name="file_saved">Saved to Downloads · %1$s</string>
+    <string name="file_no_app">No app can open this file</string>
+    <string name="media_downloading">Downloading</string>
+    <string name="media_open_with">Open with</string>
+    <string name="media_opening">Opening…</string>
+    <string name="ongoing_connecting">Connecting</string>
+    <string name="battery_title">The background connection keeps dropping</string>
+    <string name="battery_text">Setting this app\'s battery use to “Unrestricted” may help</string>
+    <string name="battery_long">The background connection keeps dropping. The phone may be holding this app back to save battery. Tap, then App info → Battery → choose “Unrestricted”.</string>
+    <string name="channel_ongoing">Connection status</string>
+    <string name="channel_alerts">Waiting for you · Done</string>
+    <string name="channel_hints">Notices</string>
+</resources>

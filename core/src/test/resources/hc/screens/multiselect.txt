@@ -1,0 +1,25 @@
+  ⎿  · Color? → Blue
+     · Number? → One
+
+● Color: Blue. Number: One.
+
+✻ Brewed for 2s · done 오후 7:20
+
+❯ Call AskUserQuestion once with ONE question 'Pick fruits' with multiSelect true and options apple, pear, plum.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Fruits  ✔ Submit  →
+
+Pick fruits
+
+❯ 1. [ ] apple
+         apple
+  2. [ ] pear
+         pear
+  3. [ ] plum
+         plum
+  4. [ ] Type something
+     Submit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · ↑/↓ to navigate · Esc to cancel

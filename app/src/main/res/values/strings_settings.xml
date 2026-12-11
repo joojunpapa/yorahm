@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start">Start</string>
+    <string name="pair_heading">Pair with a PC (easy)</string>
+    <string name="pair_note">Run python3 tools/sct_pair.py on the PC and enter the address and 6-digit code it shows.</string>
+    <string name="pair_pc_address">PC address</string>
+    <string name="pair_code">Code</string>
+    <string name="pair_button">Pair</string>
+    <string name="pair_confirm_number">Check that the PC shows %1$02d, then press y on the PC</string>
+    <string name="pair_connecting">Connecting to the PC…</string>
+    <string name="pair_registered">registered</string>
+    <string name="pair_failed_one">failed</string>
+    <string name="pair_failed">Pairing failed: %1$s</string>
+    <string name="manual_note">Or set it up by hand below.</string>
+    <string name="machines_heading">1. Machines</string>
+    <string name="machine_name">Name</string>
+    <string name="machine_address">Address</string>
+    <string name="machine_user">User</string>
+    <string name="machine_background_note">Circle = the machine that keeps the connection while the app is closed (one that is always on)</string>
+    <string name="machine_add">Add machine</string>
+    <string name="save">Save</string>
+    <string name="key_heading">2. This phone\'s SSH key</string>
+    <string name="key_make">Make a key</string>
+    <string name="key_note">The private key stays on this phone, encrypted. Only the public key line below goes out.</string>
+    <string name="key_copy">Copy public key</string>
+    <string name="key_add_note">Add this line to ~/.ssh/authorized_keys on each machine.</string>
+    <string name="hostkey_heading">3. Check the machines\' fingerprints</string>
+    <string name="hostkey_note">Tap “Correct” only when it matches the fingerprint ssh-keygen -lf ~/.ssh/known_hosts shows on the PC.</string>
+    <string name="hostkey_verified">verified</string>
+    <string name="hostkey_fetch">Fetch fingerprint</string>
+    <string name="hostkey_fetch_failed">Couldn\'t fetch: %1$s</string>
+    <string name="hostkey_trust">Correct — trust it</string>
+    <string name="theme_heading">Theme</string>
+    <string name="folders_heading">4. Base folders (new sessions)</string>
+    <string name="folders_note">Where a new session\'s folder is picked from. Empty = the parent folders of the folders that machine\'s sessions use. Separate several with commas.</string>
+    <string name="folders_label">%1$s — empty = automatic</string>
+    <string name="skills_heading">5. Claude skills</string>
+    <string name="skills_note">Claude skills: ask a session “open a child session in a pane on the right” and it opens beside it — in a pane, a new tab or a new tab group (sct-window); ask “take a photo and send it” and the file shows in the conversation as a photo card (sct-files). Each machine gets only these two folders under ~/.claude/skills, and Remove takes them away. CLAUDE.md is not touched.</string>
+    <string name="skills_checking">Checking…</string>
+    <string name="skills_unknown">Couldn\'t check</string>
+    <string name="skills_none">Not installed</string>
+    <string name="skills_installed">Installed</string>
+    <string name="skills_old">Installed · older version</string>
+    <string name="skills_update">Update</string>
+    <string name="skills_install">Install</string>
+    <string name="pair_no_vpn">Tailscale isn\'t on. Turn it on in the Tailscale app, then pair again</string>
+    <string name="pair_not_tailnet">That address isn\'t in your tailnet. Enter the PC\'s Tailscale address (100.x)</string>
+    <string name="pair_closed">The PC closed the connection</string>
+    <string name="pair_wrong_code">The code doesn\'t match</string>
+    <string name="pair_untrusted">Can\'t trust the PC\'s reply (code check failed)</string>
+    <string name="pair_declined">The number wasn\'t confirmed on the PC</string>
+    <string name="about_heading">About</string>
+    <string name="about_license">Yorahm %1$s · Apache-2.0</string>
+    <string name="open_source_title">Open-source licenses</string>
+</resources>

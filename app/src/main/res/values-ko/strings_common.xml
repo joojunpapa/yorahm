@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="close">닫기</string>
+    <string name="new_tab">새 탭</string>
+    <string name="download">다운로드</string>
+    <string name="more">더 보기</string>
+    <string name="copy">복사</string>
+    <string name="copied">복사됨</string>
+    <string name="apply">적용</string>
+    <string name="theme_system">시스템</string>
+    <string name="theme_cream">크림</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+    <string name="keys_title">단축키</string>
+    <string name="workspace_badge">작업공간 %1$d/%2$d · %3$s</string>
+    <string name="tab_subagent">서브</string>
+    <string name="pane_restore">원래대로</string>
+    <string name="pane_zoom">확대</string>
+    <string name="pane_empty_hint">왼쪽 목록에서 세션을 고르거나, 여기로 끌어다 놓으세요</string>
+    <string name="place_title">어디에 열까요 · %1$s</string>
+    <string name="place_empty_pane">빈 창</string>
+    <string name="place_hint">숫자 1~%1$d · 화살표로 고르고 Enter · Esc 닫기 · 다른 세션을 누르면 그걸로 바뀌어요</string>
+    <string name="slash_blocked">/%1$s 는 앱에서 막아 뒀어요 — 그 기기에서 직접 하세요</string>
+    <string name="uploading_n">올리는 중 %1$d/%2$d</string>
+    <string name="subagent_title">서브에이전트 · %1$s</string>
+    <string name="file_too_large">100MB 넘는 파일이라 받지 않았어요 (%1$dMB)</string>
+    <string name="file_fetch_failed">파일을 받지 못했어요</string>
+    <string name="file_save_failed">저장하지 못했어요</string>
+    <string name="file_saved">다운로드에 저장했어요 · %1$s</string>
+    <string name="file_no_app">이 파일을 열 앱이 없어요</string>
+    <string name="media_downloading">받는 중</string>
+    <string name="media_open_with">다른 앱</string>
+    <string name="media_opening">여는 중…</string>
+    <string name="ongoing_connecting">연결하는 중</string>
+    <string name="battery_title">배경 연결이 자꾸 끊겨요</string>
+    <string name="battery_text">배터리 설정에서 이 앱을 「제한 없음」으로 바꾸면 나아질 수 있어요</string>
+    <string name="battery_long">배경 연결이 자꾸 끊겨요. 휴대폰이 이 앱을 절전으로 묶고 있을 수 있어요. 눌러서 앱 정보 → 배터리 → 「제한 없음」을 골라 주세요.</string>
+    <string name="channel_ongoing">연결 상태</string>
+    <string name="channel_alerts">답 기다림·끝남</string>
+    <string name="channel_hints">안내</string>
+</resources>

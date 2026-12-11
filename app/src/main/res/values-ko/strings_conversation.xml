@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_waiting">답을 기다려요</string>
+    <string name="status_answer_with_keys">아래 키로 답하세요</string>
+    <string name="status_background">답 끝남 · 백그라운드 작업 중</string>
+    <string name="status_menu_open">터미널에 고르기 창이 떠 있어요 — 아래 키로 고르거나 취소</string>
+    <string name="input_free_answer">직접 답 입력</string>
+    <string name="input_answer_first">위에서 답한 뒤에 보낼 수 있어요</string>
+    <string name="input_hint">메시지 · /명령</string>
+    <string name="stop">정지</string>
+    <string name="send">보내기</string>
+    <string name="permission_waiting">허락을 기다려요</string>
+    <plurals name="permission_waiting_lines">
+        <item quantity="other">허락을 기다려요 · %1$d줄</item>
+    </plurals>
+    <string name="allow">허용</string>
+    <string name="deny">거부</string>
+    <string name="question">질문</string>
+    <string name="question_waiting">답을 기다려요 · %1$s</string>
+    <string name="question_chat">질문 말고 대화로</string>
+    <string name="cancel">취소</string>
+    <string name="question_multi">답을 기다려요 · %1$s — 여러 개 고르기는 아래 키로 답하세요(Space 고르기 · Enter)</string>
+    <string name="key_select">선택</string>
+    <string name="key_confirm">확인</string>
+    <string name="attach">첨부</string>
+    <string name="attach_media">사진·동영상</string>
+    <string name="attach_files">파일</string>
+    <string name="why_changed">그 사이 화면이 바뀌어서 누르지 않았어요</string>
+    <string name="why_blocked">답을 기다리는 중이라 보낼 수 없어요 — 위에서 먼저 답하세요</string>
+    <string name="why_offline">그 기기에 연결돼 있지 않아요</string>
+    <string name="why_timeout">PC 입력창에 쓰다 만 글이 있어서 기다리다 멈췄어요</string>
+    <string name="why_live">아직 실행 중이에요 — 먼저 끝내야 지울 수 있어요</string>
+    <string name="why_no_folder">폴더를 찾지 못했어요 — 더 보기에서 폴더를 적어 주세요</string>
+    <string name="why_two_folders">그 이름의 폴더가 여러 곳에 있어요 — 더 보기에서 폴더를 골라 적어 주세요</string>
+    <string name="why_picker">고르기 창을 읽지 못해서 닫았어요(아무것도 안 바뀜)</string>
+    <string name="why_menu">터미널에 고르기 창이 떠 있어요 — 아래 키로 닫거나 고른 뒤에 다시</string>
+    <string name="why_input">세션 입력창에 쓰던 글이 있어요 — 비운 뒤에 다시</string>
+    <string name="why_unconfirmed">바뀌었다는 확인이 안 보여요 — 세션 화면을 확인해 주세요</string>
+    <string name="why_failed">실패했어요</string>
+    <string name="why_failed_with">실패했어요 (%1$s)</string>
+    <string name="upload_one_too_large">100MB 넘는 파일은 못 보내요</string>
+    <string name="upload_one_failed">파일을 올리지 못했어요</string>
+    <plurals name="upload_over_limit">
+        <item quantity="other">%2$d개 넘는 %1$d개</item>
+    </plurals>
+    <plurals name="upload_too_large">
+        <item quantity="other">100MB 넘는 파일 %1$d개</item>
+    </plurals>
+    <plurals name="upload_failed">
+        <item quantity="other">올리지 못한 파일 %1$d개</item>
+    </plurals>
+    <plurals name="upload_rest_in">
+        <item quantity="other">나머지 %1$d개는 넣었어요</item>
+    </plurals>
+    <string name="codex_message">Codex에 메시지 보내기</string>
+    <string name="codex_loading">Codex 화면을 불러오는 중…</string>
+    <string name="codex_unavailable">Codex 화면에 연결할 수 없어요</string>
+    <string name="codex_terminal_view">터미널 화면</string>
+    <string name="codex_chat_view">대화 화면</string>
+    <string name="codex_hours">%1$d시간</string>
+    <string name="codex_days">%1$d일</string>
+    <string name="codex_minutes">%1$d분</string>
+    <string name="codex_reasoning">추론 강도</string>
+    <string name="codex_model_reasoning_hint">모델을 선택한 뒤 추론 강도를 설정할 수 있어요.</string>
+    <string name="codex_starting">Codex 시작 중</string>
+    <string name="codex_update_confirm">Codex 업데이트 확인 대기 중</string>
+    <string name="codex_update_running">Codex 업데이트 중</string>
+    <string name="codex_update_downloading">Codex 업데이트 중 · 다운로드</string>
+    <string name="codex_update_installing">Codex 업데이트 중 · 설치</string>
+    <string name="codex_update_complete">Codex %1$s 업데이트 완료</string>
+    <string name="codex_update_failed">Codex 업데이트 실패</string>
+    <string name="codex_update_unknown">Codex 업데이트 결과를 확인할 수 없어요.</string>
+    <string name="codex_restart_button">Codex 다시 시작</string>
+    <string name="codex_link">Codex 대화 연결</string>
+    <string name="codex_link_description">이 Codex 세션은 공유 서버를 사용합니다. 대화를 연결하면 이 화면에서 읽을 수 있어요.</string>
+    <string name="codex_link_busy">Codex 작업이 끝나고 열린 메뉴를 닫은 뒤 다시 연결해 주세요.</string>
+    <string name="codex_link_failed">저장된 대화를 확인하지 못했어요. 터미널 화면을 이용하거나 연결을 다시 시도해 주세요.</string>
+    <string name="codex_linked_read_only">연결된 대화 · 메시지는 터미널 화면에서 보내세요</string>
+</resources>

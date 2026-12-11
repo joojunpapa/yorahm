@@ -1,0 +1,19 @@
+{"channel":null,"seq":9243,"terminals":[]}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"address":"t13","argv":["claude","--model","haiku"],"cols":200,"created_ms":1795845674489,"cwd":"/home/u/d61","die_with_parent":false,"exit_code":null,"finished_ms":null,"identity":"ghostty","keep":false,"labels":{},"name":"sct-d61b","notify":false,"parent":null,"pid":1000,"reason":null,"reported":false,"rm":false,"rows":120,"screen":"exact","signal":null,"state":"live","status":null,"status_ms":null,"template":null,"title":"","turn":0},"seq":9244,"terminal":"t13","type":"created"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"argv":["claude","--model","haiku"],"cwd":"/home/u/d61","name":"claude","pid":1000},"seq":9245,"terminal":"t13","type":"foreground"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"title":"title of t13"},"seq":9246,"terminal":"t13","type":"title"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"idle"}},"seq":9247,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"title":"Claude Code"},"seq":9248,"terminal":"t13","type":"title"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":9250,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"title":"title of t13"},"seq":9251,"terminal":"t13","type":"title"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","kind":"permission","msg":"approve Bash: touch probe.txt","state":"blocked"}},"seq":9252,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"blocked","turn":1},"seq":9253,"terminal":"t13","type":"turn"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"idle"}},"seq":9255,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":9257,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"done"}},"seq":9258,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"done","turn":2},"seq":9259,"terminal":"t13","type":"turn"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":null},"seq":9261,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":null},"seq":9262,"terminal":"t13","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"title":""},"seq":9263,"terminal":"t13","type":"title"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"exit_code":0,"finished_ms":1795845745296,"reason":"exited","signal":null},"seq":9264,"terminal":"t13","type":"finished"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{},"seq":9265,"terminal":"t13","type":"removed"}}

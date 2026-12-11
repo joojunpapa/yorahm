@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start">시작</string>
+    <string name="pair_heading">PC로 짝짓기 (간편)</string>
+    <string name="pair_note">PC 에서 python3 tools/sct_pair.py 를 실행하면 나오는 주소와 6자리 코드를 넣으세요.</string>
+    <string name="pair_pc_address">PC 주소</string>
+    <string name="pair_code">코드</string>
+    <string name="pair_button">짝짓기</string>
+    <string name="pair_confirm_number">PC 화면의 숫자가 %1$02d 인지 확인하고 PC 에서 y 를 누르세요</string>
+    <string name="pair_connecting">PC 에 연결하는 중…</string>
+    <string name="pair_registered">등록됨</string>
+    <string name="pair_failed_one">실패</string>
+    <string name="pair_failed">짝짓기 실패: %1$s</string>
+    <string name="manual_note">또는 아래에서 손으로 설정하세요.</string>
+    <string name="machines_heading">1. 기기</string>
+    <string name="machine_name">이름</string>
+    <string name="machine_address">주소</string>
+    <string name="machine_user">사용자</string>
+    <string name="machine_background_note">동그라미 = 앱을 닫아도 연결을 유지할 기기(늘 켜진 기기)</string>
+    <string name="machine_add">기기 추가</string>
+    <string name="save">저장</string>
+    <string name="key_heading">2. 이 폰의 SSH 키</string>
+    <string name="key_make">키 만들기</string>
+    <string name="key_note">개인 키는 이 폰 안에만 암호화해 둡니다. 밖으로 나가는 건 아래 공개키 한 줄뿐이에요.</string>
+    <string name="key_copy">공개키 복사</string>
+    <string name="key_add_note">각 기기의 ~/.ssh/authorized_keys 에 이 한 줄을 추가하세요.</string>
+    <string name="hostkey_heading">3. 기기 지문 확인</string>
+    <string name="hostkey_note">PC 에서 ssh-keygen -lf ~/.ssh/known_hosts 로 본 지문과 같을 때만 「맞음」을 누르세요.</string>
+    <string name="hostkey_verified">확인됨</string>
+    <string name="hostkey_fetch">지문 가져오기</string>
+    <string name="hostkey_fetch_failed">가져오지 못함: %1$s</string>
+    <string name="hostkey_trust">맞음 — 믿기</string>
+    <string name="theme_heading">테마</string>
+    <string name="folders_heading">4. 기본 폴더 (새 세션)</string>
+    <string name="folders_note">새 세션을 만들 때 폴더를 고르는 곳이에요. 비우면 그 기기 세션들이 쓰는 폴더의 부모 폴더로 짐작해요. 여러 개면 쉼표로.</string>
+    <string name="folders_label">%1$s — 비워 두면 자동</string>
+    <string name="skills_heading">5. Claude 스킬</string>
+    <string name="skills_note">세션에게 「오른쪽으로 창 나눠서 자식 세션 열어」처럼 말하면 그 세션 옆 창·새 탭·새 탭 묶음에 열리고(sct-window), 「사진 찍어서 보내줘」처럼 말하면 그 파일을 대화에 사진 카드로 보여 주게(sct-files) 하는 Claude 스킬이에요. 기기마다 ~/.claude/skills 아래 이 두 폴더만 만들고, 지우기로 없앨 수 있어요. CLAUDE.md 는 건드리지 않아요.</string>
+    <string name="skills_checking">확인 중…</string>
+    <string name="skills_unknown">확인 못 함</string>
+    <string name="skills_none">없음</string>
+    <string name="skills_installed">깔림</string>
+    <string name="skills_old">깔림 · 옛 판</string>
+    <string name="skills_update">새 판으로</string>
+    <string name="skills_install">설치</string>
+    <string name="pair_no_vpn">Tailscale 이 꺼져 있어요. Tailscale 앱에서 켜고 다시 짝지어 주세요</string>
+    <string name="pair_not_tailnet">tailnet 주소가 아니에요. PC 의 Tailscale 주소(100.x)를 넣어 주세요</string>
+    <string name="pair_closed">PC 가 연결을 끊었어요</string>
+    <string name="pair_wrong_code">코드가 맞지 않아요</string>
+    <string name="pair_untrusted">PC 응답을 믿을 수 없어요(코드 확인 실패)</string>
+    <string name="pair_declined">PC 에서 숫자를 확인하지 않았어요</string>
+    <string name="about_heading">앱 정보</string>
+    <string name="about_license">Yorahm %1$s · Apache-2.0</string>
+    <string name="open_source_title">오픈소스 라이선스</string>
+</resources>

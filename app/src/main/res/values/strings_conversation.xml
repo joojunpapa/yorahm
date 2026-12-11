@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_waiting">Waiting for your answer</string>
+    <string name="status_answer_with_keys">answer with the keys below</string>
+    <string name="status_background">Answered · background work running</string>
+    <string name="status_menu_open">A menu is open in the terminal — pick or cancel with the keys below</string>
+    <string name="input_free_answer">Type your own answer</string>
+    <string name="input_answer_first">Answer above first</string>
+    <string name="input_hint">Message · /command</string>
+    <string name="stop">Stop</string>
+    <string name="send">Send</string>
+    <string name="permission_waiting">Waiting for permission</string>
+    <plurals name="permission_waiting_lines">
+        <item quantity="one">Waiting for permission · %1$d line</item>
+        <item quantity="other">Waiting for permission · %1$d lines</item>
+    </plurals>
+    <string name="allow">Allow</string>
+    <string name="deny">Deny</string>
+    <string name="question">question</string>
+    <string name="question_waiting">Waiting for your answer · %1$s</string>
+    <string name="question_chat">Chat about this instead</string>
+    <string name="cancel">Cancel</string>
+    <string name="question_multi">Waiting for your answer · %1$s — several choices: answer with the keys below (Space picks · Enter)</string>
+    <string name="key_select">Pick</string>
+    <string name="key_confirm">OK</string>
+    <string name="attach">Attach</string>
+    <string name="attach_media">Photos &amp; videos</string>
+    <string name="attach_files">Files</string>
+    <string name="why_changed">The screen changed meanwhile, so nothing was pressed</string>
+    <string name="why_blocked">It\'s waiting for an answer, so this can\'t be sent — answer above first</string>
+    <string name="why_offline">Not connected to that machine</string>
+    <string name="why_timeout">Gave up waiting: the PC\'s input box has unsent words</string>
+    <string name="why_live">It\'s still running — end it before removing it</string>
+    <string name="why_no_folder">Couldn\'t find the folder — enter it under More</string>
+    <string name="why_two_folders">More than one project folder has that name — pick one under More</string>
+    <string name="why_picker">Couldn\'t read the picker, so it was closed (nothing changed)</string>
+    <string name="why_menu">A menu is open in the terminal — close it or pick with the keys below, then try again</string>
+    <string name="why_input">The session\'s input box has words in it — clear it, then try again</string>
+    <string name="why_unconfirmed">No sign that it changed — check the session\'s screen</string>
+    <string name="why_failed">Failed</string>
+    <string name="why_failed_with">Failed (%1$s)</string>
+    <string name="upload_one_too_large">Files over 100 MB can\'t be sent</string>
+    <string name="upload_one_failed">Couldn\'t upload the file</string>
+    <plurals name="upload_over_limit">
+        <item quantity="one">%1$d file over the limit of %2$d</item>
+        <item quantity="other">%1$d files over the limit of %2$d</item>
+    </plurals>
+    <plurals name="upload_too_large">
+        <item quantity="one">%1$d file over 100 MB</item>
+        <item quantity="other">%1$d files over 100 MB</item>
+    </plurals>
+    <plurals name="upload_failed">
+        <item quantity="one">%1$d file couldn\'t be uploaded</item>
+        <item quantity="other">%1$d files couldn\'t be uploaded</item>
+    </plurals>
+    <plurals name="upload_rest_in">
+        <item quantity="one">the other %1$d went in</item>
+        <item quantity="other">the other %1$d went in</item>
+    </plurals>
+    <string name="codex_message">Message Codex</string>
+    <string name="codex_loading">Loading Codex screen…</string>
+    <string name="codex_unavailable">Codex screen unavailable</string>
+    <string name="codex_terminal_view">Terminal view</string>
+    <string name="codex_chat_view">Chat view</string>
+    <string name="codex_hours">%1$d h</string>
+    <string name="codex_days">%1$d d</string>
+    <string name="codex_minutes">%1$d min</string>
+    <string name="codex_reasoning">Reasoning effort</string>
+    <string name="codex_model_reasoning_hint">Choose a model, then set its reasoning effort.</string>
+    <string name="codex_starting">Starting Codex</string>
+    <string name="codex_update_confirm">Codex update awaiting confirmation</string>
+    <string name="codex_update_running">Updating Codex</string>
+    <string name="codex_update_downloading">Updating Codex · Downloading</string>
+    <string name="codex_update_installing">Updating Codex · Installing</string>
+    <string name="codex_update_complete">Codex %1$s update complete</string>
+    <string name="codex_update_failed">Codex update failed</string>
+    <string name="codex_update_unknown">Couldn’t confirm the Codex update result.</string>
+    <string name="codex_restart_button">Restart Codex</string>
+    <string name="codex_link">Link Codex conversation</string>
+    <string name="codex_link_description">This Codex terminal uses a shared server. Link its conversation to read it here.</string>
+    <string name="codex_link_busy">Wait for Codex to finish and close any open menu, then link again.</string>
+    <string name="codex_link_failed">Could not identify a saved conversation. Use the terminal view or try linking again.</string>
+    <string name="codex_linked_read_only">Linked conversation · send messages in Terminal view</string>
+</resources>

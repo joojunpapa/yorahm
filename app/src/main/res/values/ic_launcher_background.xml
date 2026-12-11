@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/app_icon.py from APP (D166): change the drawing there and run it, not this file. -->
+<resources>
+    <color name="ic_launcher_background">#2B2620</color>
+</resources>

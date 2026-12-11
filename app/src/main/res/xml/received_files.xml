@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D14: only the folder the app downloads session files into. -->
+<paths>
+    <cache-path name="received" path="received/" />
+</paths>

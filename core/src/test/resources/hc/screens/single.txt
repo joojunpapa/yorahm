@@ -1,0 +1,25 @@
+     · Number? → one
+
+● Color: blue. Number: one.
+
+  The fruit question you asked before was rejected, so I didn't get an answer for it.
+
+✻ Brewed for 4s · done 오후 7:21
+
+❯ Call AskUserQuestion with ONE question 'Pick a season' options spring, summer, autumn.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ☐ Season
+
+Pick a season
+
+❯ 1. spring
+     spring
+  2. summer
+     summer
+  3. autumn
+     autumn
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · ↑/↓ to navigate · Esc to cancel

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D161: English is the base language; values-ko holds the Korean. -->
+<resources>
+    <!-- D3: the release name. Inside (folders, package id, skill names) the working title SCT stays (D1·D4). -->
+    <string name="app_name">Yorahm</string>
+
+    <!-- Settings: language (D161). A language's own name is the same in every language. -->
+    <string name="settings_language">Language</string>
+    <string name="language_system">Phone\'s language</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_korean" translatable="false">한국어</string>
+</resources>

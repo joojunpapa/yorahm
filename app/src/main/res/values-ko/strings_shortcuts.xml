@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_split_left">왼쪽으로 나누기</string>
+    <string name="shortcut_split_right">오른쪽으로 나누기</string>
+    <string name="shortcut_split_up">위로 나누기</string>
+    <string name="shortcut_split_down">아래로 나누기</string>
+    <string name="shortcut_group_left">왼쪽에 새 묶음</string>
+    <string name="shortcut_group_right">오른쪽에 새 묶음</string>
+    <string name="shortcut_group_up">위에 새 묶음</string>
+    <string name="shortcut_group_down">아래에 새 묶음</string>
+    <string name="shortcut_focus_left">왼쪽 창으로</string>
+    <string name="shortcut_focus_right">오른쪽 창으로</string>
+    <string name="shortcut_focus_up">위 창으로</string>
+    <string name="shortcut_focus_down">아래 창으로</string>
+    <string name="shortcut_close_pane">창 닫기</string>
+    <string name="shortcut_zoom">확대 · 원래대로</string>
+    <string name="shortcut_even_sizes">크기 고르게</string>
+    <string name="shortcut_next_tab">다음 탭</string>
+    <string name="shortcut_previous_tab">이전 탭</string>
+    <string name="shortcut_tab_at">1~9번째 탭</string>
+    <string name="shortcut_workspace">작업공간 1~9</string>
+    <string name="shortcut_show_keys">단축키 보기</string>
+    <string name="shortcut_new_line">줄 바꾸기</string>
+    <string name="shortcut_place_at_number">그 번호 자리에 놓기</string>
+    <string name="shortcut_pick_choose">고른 자리에 놓기</string>
+    <string name="shortcut_pick_previous">앞 자리</string>
+    <string name="shortcut_pick_next">다음 자리</string>
+    <string name="shortcuts_tabs">탭</string>
+    <string name="shortcuts_panes">창</string>
+    <string name="shortcuts_move_between">창 사이 옮기기</string>
+    <string name="shortcuts_workspaces">작업공간</string>
+    <string name="shortcuts_input">입력창 (하드웨어 키보드)</string>
+    <string name="shortcuts_placing">자리 고르기 창</string>
+    <string name="shortcuts_this_list">이 목록</string>
+</resources>

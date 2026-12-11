@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/app_icon.py from APP (D166): change the drawing there and run it, not this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="56.24" android:viewportHeight="56.24">
+    <group android:translateX="-25.88" android:translateY="-25.88">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="1.86" android:strokeLineCap="round" android:pathData="M32.92,60.23Q52.64,61.26 62.87,29.16" />
+        <path android:fillColor="#FFFFFF" android:pathData="M26.96,60.23a5.96,5.96 0 1,0 11.91,0a5.96,5.96 0 1,0 -11.91,0z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="1.79" android:strokeLineJoin="round" android:pathData="M56.66,78.87L61.13,74.85L75.67,74.85L76.83,74.7L77.91,74.25L78.83,73.54L79.54,72.61L79.99,71.53L80.14,70.37L80.14,62.54L79.99,61.39L79.54,60.31L78.83,59.38L77.91,58.67L76.83,58.22L75.67,58.07L61.13,58.07L59.97,58.22L58.89,58.67L57.97,59.38L57.25,60.31L56.81,61.39L56.66,62.54z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M56.66,78.87L61.13,74.85L75.67,74.85L76.83,74.7L77.91,74.25L78.83,73.54L79.54,72.61L79.99,71.53L80.14,70.37L80.14,62.54L79.99,61.39L79.54,60.31L78.83,59.38L77.91,58.67L76.83,58.22L75.67,58.07L61.13,58.07L59.97,58.22L58.89,58.67L57.97,59.38L57.25,60.31L56.81,61.39L56.66,62.54zM63.09,61.19L67.7,65.38L67.9,65.61L68.05,65.87L68.14,66.16L68.18,66.46L68.14,66.76L68.05,67.05L67.9,67.31L67.7,67.53L63.09,71.73L62.6,72.02L62.04,72.11L61.49,71.97L61.03,71.63L60.74,71.15L60.66,70.58L60.79,70.03L61.13,69.58L61.13,69.58L64.56,66.46L61.13,63.34L60.79,62.88L60.66,62.33L60.74,61.77L61.03,61.29L61.49,60.95L62.04,60.81L62.6,60.9L63.09,61.19zM69.24,69.2L74.69,69.2L75.25,69.31L75.72,69.63L76.03,70.1L76.15,70.65L76.03,71.21L75.72,71.68L75.25,72L74.69,72.11L74.69,72.11L69.24,72.11L68.68,72L68.21,71.68L67.9,71.21L67.78,70.65L67.9,70.1L68.21,69.63L68.68,69.31L69.24,69.2z" />
+    </group>
+</vector>

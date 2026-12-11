@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+# Personal Claude Code settings (permission allow lists); the shared .claude/settings.json is tracked.
+.claude/settings.local.json
+
+# Gradle build output
+.gradle/
+build/
+.kotlin/
+local.properties
+
+# Signing keys never enter the repo (D90) — they live outside the repo
+*.jks
+*.keystore
+*.p12
+keystore.properties

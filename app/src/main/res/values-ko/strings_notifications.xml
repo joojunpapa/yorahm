@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_link_down">%1$s 연결 끊김 — 지금은 알림이 안 와요</string>
+    <string name="notify_keeping_why">답이나 질문이 오면 알려 드려요</string>
+    <string name="notify_working">작업 중 %1$d</string>
+    <string name="notify_waiting">답 기다림 %1$d</string>
+    <string name="notify_keeping">연결 유지 중 · %1$s</string>
+    <string name="notify_linked">연결됨 %1$d/%2$d</string>
+    <string name="notify_waiting_title">답을 기다려요 · %1$s</string>
+    <string name="notify_needs_look">확인이 필요해요</string>
+    <string name="notify_done">끝났어요</string>
+    <string name="notify_background_left">백그라운드 작업 남음</string>
+    <string name="notify_permission">권한: %1$s</string>
+    <string name="notify_question">질문: %1$s</string>
+</resources>

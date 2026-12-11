@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_link_down">%1$s disconnected — no alerts for now</string>
+    <string name="notify_keeping_why">You\'ll hear when an answer or a question comes</string>
+    <string name="notify_working">%1$d working</string>
+    <string name="notify_waiting">%1$d waiting for you</string>
+    <string name="notify_keeping">Keeping the connection · %1$s</string>
+    <string name="notify_linked">Connected %1$d/%2$d</string>
+    <string name="notify_waiting_title">Waiting for your answer · %1$s</string>
+    <string name="notify_needs_look">Needs a look</string>
+    <string name="notify_done">Done</string>
+    <string name="notify_background_left">background work left</string>
+    <string name="notify_permission">Permission: %1$s</string>
+    <string name="notify_question">Question: %1$s</string>
+</resources>
