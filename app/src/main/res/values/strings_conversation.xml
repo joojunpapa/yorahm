@@ -81,4 +81,17 @@
     <string name="codex_link_busy">Wait for Codex to finish and close any open menu, then link again.</string>
     <string name="codex_link_failed">Could not identify a saved conversation. Use the terminal view or try linking again.</string>
     <string name="codex_linked_read_only">Linked conversation · send messages in Terminal view</string>
+    <string name="agy_starting">Starting Antigravity CLI</string>
+    <string name="agy_startup_login">Antigravity CLI is waiting for sign-in. Open Terminal view to complete authentication.</string>
+    <string name="agy_startup_trust">Antigravity CLI is asking whether to trust this folder. Open Terminal view to choose.</string>
+    <string name="agy_startup_missing">Antigravity CLI (agy) was not found on this machine.</string>
+    <string name="agy_update_running">Updating Antigravity CLI</string>
+    <string name="agy_update_downloading">Updating Antigravity CLI · Downloading</string>
+    <string name="agy_update_installing">Updating Antigravity CLI · Installing</string>
+    <string name="agy_update_complete">Antigravity CLI %1$s update complete</string>
+    <string name="agy_startup_failed">Antigravity CLI failed to start. Check Terminal view.</string>
+    <string name="agy_startup_unknown">Couldn’t confirm the Antigravity CLI startup state.</string>
+    <string name="agy_restart_button">Restart Antigravity CLI</string>
+    <string name="agy_model_global_title">Model · effort</string>
+    <string name="agy_model_global_note">Changing this in an open Antigravity CLI session also updates the host global default (settings.json). For one session only, set it when starting a new session.</string>
 </resources>

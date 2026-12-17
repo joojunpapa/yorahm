@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,6 +31,7 @@ import com.yorahm.core.hc.SlashCommands
 import com.yorahm.core.hc.Pickers
 import com.yorahm.core.hc.QuestionScreen
 import com.yorahm.core.hc.WeekUsage
+import com.yorahm.core.layout.Opening
 import com.yorahm.core.state.ownerOf
 import com.yorahm.watch.Link
 import com.yorahm.core.transcript.modelName
@@ -56,6 +58,7 @@ import com.yorahm.ui.SessionList
 import com.yorahm.ui.SetupScreen
 import com.yorahm.watch.ConversationFeed
 import com.yorahm.watch.Mode
+import com.yorahm.watch.WatchInputs
 import com.yorahm.watch.SessionControl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -142,11 +145,14 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
     var settings by rememberSaveable { mutableStateOf(false) }
     if (settings) {
         BackHandler { settings = false }
+        val before = remember { app.store.watchInputs() } // D241: as the settings opened
         SetupScreen(app.store, t, onDone = {
             settings = false
-            app.releaseSupervisor()
-            generation++
-            WatchService.renew(app)
+            if (WatchInputs.reconnect(before, app.store.watchInputs())) {
+                app.releaseSupervisor()
+                generation++
+                WatchService.renew(app)
+            }
         }, Modifier.fillMaxSize().safeDrawingPadding(), doneLabel = stringResource(R.string.apply), onTheme = onTheme,
             skill = app.supervisorOrNull()?.let { s -> SessionControl(s::connection) }?.let { c -> c::skill })
         return
@@ -157,9 +163,10 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
     LaunchedEffect(Unit) {
         while (true) { now = System.currentTimeMillis(); delay(1_000) } // working timers count up (D21)
     }
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    // D238: the phone's conversation and a session asked to open, apart — the desk takes only what was asked.
+    var opening by rememberSaveable(stateSaver = OpeningSaver) { mutableStateOf(Opening()) }
     LaunchedEffect(requested) {
-        requested?.let { open = it; onRequestTaken() }
+        requested?.let { opening = opening.ask(it); onRequestTaken() }
     }
     val control = remember(sup) { SessionControl(sup::connection) }
     val scope = rememberCoroutineScope()
@@ -179,17 +186,21 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
     if (creating) NewAgentDialog(
         hosts = app.store.hosts().list.map { it.name }, commandNames = app.store.commandNames(), presets = app.store.presets(),
         initial = app.store.lastLaunch(), busy = busy, error = dialogError, folders = dialogFolders, t = t,
-        loadCodexModels = control::codexModels, loadMcps = control::mcps, loadAgents = control::agents, onSavePreset = app.store::savePreset,
+        loadCodexModels = control::codexModels, loadAgyModels = control::agyModels, loadMcps = control::mcps, loadAgents = control::agents, onSavePreset = app.store::savePreset,
         loadFolders = { h -> control.folders(h, app.store.baseFolders(h)) },
         onDismiss = { creating = false; dialogError = null; dialogFolders = emptyList() },
         onCreate = { a ->
-            val launch = CodexLaunch.from(a.command)
-            act({ control.create(a.host, a.project, a.folder, a.command, a.bases, launch?.ticket) }) { r ->
+            val codexLaunch = CodexLaunch.from(a.command)
+            val agyLaunch = AgyLaunch.from(a.command)
+            act({ control.create(a.host, a.project, a.folder, a.command, a.bases, codexLaunch?.ticket ?: agyLaunch?.ticket) }) { r ->
                 if (r.ok) {
                     app.store.rememberLaunch(a.spec)
-                    if (r.why != "exists") r.address?.let { app.store.saveCodexLaunch(it, launch) }
+                    if (r.why != "exists") r.address?.let {
+                        app.store.saveCodexLaunch(it, codexLaunch)
+                        app.store.saveAgyLaunch(it, agyLaunch)
+                    }
                     creating = false; dialogError = null; dialogFolders = emptyList()
-                    open = r.address
+                    r.address?.let { opening = opening.ask(it) }
                 } else {
                     dialogError = actionMessage(context, r.why); dialogFolders = r.folders
                 }
@@ -207,49 +218,72 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
             onConfirm = { alsoRemove ->
                 val alive = s?.alive != false
                 act({ if (alive) control.kill(target, alsoRemove) else control.rm(target) }) { r ->
-                    if (r.ok) { ending = null; dialogError = null; if (open == target) open = null } else dialogError = actionMessage(context, r.why)
+                    if (r.ok) { ending = null; dialogError = null; opening = opening.closed(target) } else dialogError = actionMessage(context, r.why)
                 }
             },
         )
     }
 
     // D29: the weekly usage, freshest machine wins (hcl's rule); refreshed every few minutes.
-    var usage by remember { mutableStateOf<WeekUsage?>(null) }
+    val usage = app.weekUsage // D242: kept by the app, so it shows at once when the screen is built again
     val upHosts = state.links.filterValues { it == Link.UP }.keys.sorted()
     LaunchedEffect(started, upHosts) { // again when a machine comes up — right after start none is
+        val (readAt, readFrom) = app.weekUsageRead
+        val left = USAGE_EVERY_MS - (System.currentTimeMillis() - readAt)
+        if (readFrom == upHosts && left > 0) delay(left) // read from these same machines a moment ago
         while (started && upHosts.isNotEmpty()) {
-            usage = control.weekUsage(upHosts) ?: usage
-            delay(300_000)
+            control.weekUsage(upHosts)?.let { app.weekUsage = it }
+            app.weekUsageRead = System.currentTimeMillis() to upHosts
+            delay(USAGE_EVERY_MS)
         }
     }
     val codexSessions = state.sessions.values.filter {
         it.alive && ownerOf(it.address) in upHosts && (it.foreground == "codex" || it.status?.app == "codex")
     }.map { it.address }.sorted()
-    val quotaFeed = rememberCodexQuota(control, started, upHosts, codexSessions.groupBy(::ownerOf) { it.substringAfter('/') })
+    val quotaFeed = rememberCodexQuota(app, control, started, upHosts, codexSessions.groupBy(::ownerOf) { it.substringAfter('/') })
     val quota = quotaFeed.view(upHosts)
     val showQuota = quota.hasData() || codexSessions.isNotEmpty()
+    val agySessions = state.sessions.values.filter {
+        it.alive && ownerOf(it.address) in upHosts && (it.foreground == "agy" || it.status?.app == "antigravity")
+    }.map { it.address }.sorted()
+    val agyQuotaFeed = rememberAgyQuota(app, control, started, upHosts, agySessions.groupBy(::ownerOf) { it.substringAfter('/') })
+    val agyQuota = agyQuotaFeed.view(upHosts)
+    val showAgyQuota = agyQuota.hasData() || agySessions.isNotEmpty()
     val fill = Modifier.fillMaxSize().safeDrawingPadding()
     BoxWithConstraints(fill) {
         // D36·D131: a wide screen (DeX, tablet) gets the sidebar and panes; a phone one screen at a time.
         if (maxWidth >= DESK_MIN_WIDTH) {
+            LaunchedEffect(Unit) { opening = opening.onDesk() }
             Desk(
-                app, sup, control, state, now, started, usage, quota, showQuota, quotaFeed.refreshing, quotaFeed::refresh, t, requested = open, onRequestTaken = { open = null },
+                app, sup, control, state, now, started, usage,
+                quota, showQuota, quotaFeed.refreshing, quotaFeed::refresh,
+                agyQuota, showAgyQuota, agyQuotaFeed.refreshing, agyQuotaFeed::refresh,
+                t, requested = opening.asked, onRequestTaken = { opening = opening.taken() },
                 onNew = { creating = true }, onEnd = { ending = it }, onSettings = { settings = true }, modifier = Modifier.fillMaxSize(),
             )
             return@BoxWithConstraints
         }
-        val address = open
+        LaunchedEffect(opening.asked) { opening = opening.onPhone() }
+        val address = opening.phone
         if (address == null) {
             SessionList(
-                state, now, t, usage, app.store.usageDisplay, quota, showQuota, quotaFeed.refreshing, quotaFeed::refresh,
-                onOpen = { open = it }, onNew = { creating = true }, onEnd = { ending = it },
+                state, now, t, usage, app.store.usageDisplay,
+                quota, showQuota, quotaFeed.refreshing, quotaFeed::refresh,
+                agyQuota, showAgyQuota, agyQuotaFeed.refreshing, agyQuotaFeed::refresh,
+                onOpen = { opening = opening.show(it) }, onNew = { creating = true }, onEnd = { ending = it },
                 onSettings = { settings = true }, modifier = Modifier.fillMaxSize(),
+                donePreview = app.store.donePreview,
             )
         } else {
             ConversationPane(
-                app, sup, control, state, now, started, address, t, quota, quotaFeed::refresh,
-                onOpen = { open = it }, onBack = { open = null }, onEnd = { ending = it }, modifier = Modifier.fillMaxSize(),
+                app, sup, control, state, now, started, address, t, quota, quotaFeed::refresh, agyQuota, agyQuotaFeed::refresh,
+                onOpen = { opening = opening.show(it) }, onBack = { opening = opening.show(null) }, onEnd = { ending = it }, modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
+
+/** Kept across the screen being made again — the phone's conversation (rotation, DeX) and an ask not yet taken. */
+private val OpeningSaver = listSaver<Opening, String?>({ listOf(it.phone, it.asked) }, { Opening(it[0], it[1]) })
+
+private const val USAGE_EVERY_MS = 300_000L

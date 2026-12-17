@@ -52,6 +52,8 @@ sealed interface HelperLine {
 sealed interface Entry {
     /** [via] = the channel it came through (`telegram`), null when typed. [changed]: found in an unexpected shape (D157 A). */
     data class UserText(val text: String, val via: String?, val changed: Boolean = false) : Entry
+    /** The files behind the pictures of the message just before — Claude Code's `[Image: source: …]` note. */
+    data class UserPictures(val paths: List<String>) : Entry
     data class AssistantText(val messageId: String, val text: String, val changed: Boolean = false) : Entry
     data class Thinking(val messageId: String, val summary: String? = null) : Entry
     data class ToolUse(val id: String, val name: String, val summary: String) : Entry
@@ -225,6 +227,18 @@ object TranscriptParser {
         return if (words.isEmpty()) emptyList() else userString(words.joinToString("\n"), meta)
     }
 
+    private val PICTURE_SOURCE = Regex("""^\[Image: source: (.+)\]$""")
+
+    /**
+     * 2026-12-17: a picture sent from the phone becomes `[Image #n]` in the message, and its file only shows in the
+     * model-only note after it. Hiding model-only notes (2026-12-05) took the pictures' cards away with them.
+     */
+    private fun pictureSources(raw: String): List<Entry>? {
+        val lines = raw.lines().map(String::trim).filter(String::isNotEmpty)
+        val paths = lines.map { PICTURE_SOURCE.matchEntire(it)?.groupValues?.get(1)?.trim() ?: return null }
+        return if (paths.isEmpty()) null else listOf(Entry.UserPictures(paths))
+    }
+
     private val TAGGED = Regex("""^\s*<([a-z-]+)[\s>]""")
     private val CHANNEL = Regex("""<channel\s+source="([^"]*)"[^>]*>(.*?)</channel>""", RegexOption.DOT_MATCHES_ALL)
     private val REMINDER = Regex("""<system-reminder>.*?</system-reminder>""", RegexOption.DOT_MATCHES_ALL)
@@ -236,7 +250,7 @@ object TranscriptParser {
         CHANNEL.find(raw)?.let { m ->
             return listOf(Entry.UserText(m.groupValues[2].trim(), m.groupValues[1].substringAfterLast(':')))
         }
-        if (meta) return emptyList() // reminders and caveats Claude Code adds for the model
+        if (meta) return pictureSources(raw) ?: emptyList() // reminders and caveats Claude Code adds for the model
         return when (TAGGED.find(raw)?.groupValues?.get(1)) {
             "command-name", "local-command-stdout" -> localCommand(raw)
             "local-command-caveat", "system-reminder" -> emptyList()

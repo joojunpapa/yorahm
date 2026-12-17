@@ -2,6 +2,10 @@ package com.yorahm
 
 import android.app.Application
 import android.app.NotificationManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.yorahm.core.hc.WeekUsage
 import com.yorahm.ssh.SshjConnector
 import com.yorahm.watch.FeedDisk
 import com.yorahm.watch.FeedStore
@@ -35,6 +39,17 @@ class SctApp : Application() {
     /** D148: the conversations' readers and their copies on disk (app cache, transcripts/). */
     val feeds: FeedStore by lazy { FeedStore(scope, feedDisk) }
     private val feedDisk by lazy { FeedDisk(java.io.File(cacheDir, "transcripts")) }
+
+    /**
+     * D242: the usage last read — Claude's week, Codex's and Antigravity's limits — kept by the process, not the screen:
+     * the screen is built again after the settings, a DeX switch or a return from the background, and showed nothing
+     * until every machine had answered again (Antigravity's answer takes seconds).
+     */
+    internal val codexQuota by lazy { CodexQuotaFeed() }
+    internal val agyQuota by lazy { AgyQuotaFeed() }
+    var weekUsage by mutableStateOf<WeekUsage?>(null)
+    /** When [weekUsage] was read, and from which machines: a newly linked machine is asked at once. */
+    var weekUsageRead: Pair<Long, List<String>> = 0L to emptyList()
 
     /** Unsent input, per session, across tabs, the background and restarts. */
     val drafts: Drafts by lazy { Drafts(this) }

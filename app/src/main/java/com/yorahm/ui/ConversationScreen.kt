@@ -501,7 +501,10 @@ private fun JumpToNewest(unseen: Int, up: Boolean, t: Tokens, modifier: Modifier
 /** D151: mine in a raised bubble at most 85% wide (Orca 88%), copy under it; answers stay on the page. */
 @Composable
 private fun UserBubble(item: ChatItem.User, t: Tokens, files: FileHooks) {
-    val text = shownMarks(item.text)
+    // With the pictures' files known, their cards stand for them: no [picture] marks left in the words.
+    val words = if (item.pictures.isEmpty()) item.text
+    else item.text.lines().filterNot { it.trim() == TranscriptParser.PICTURE }.joinToString("\n").trim()
+    val text = shownMarks(words)
     Column(Modifier.fillMaxWidth().padding(horizontal = Gap.l), horizontalAlignment = Alignment.End) {
         if (item.via != null || item.changed) Row(horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
             if (item.changed) ChangedMark(t)
@@ -517,7 +520,7 @@ private fun UserBubble(item: ChatItem.User, t: Tokens, files: FileHooks) {
             }
         }
         // D112: a file sent from the phone (its path went into the message) shows like a received one
-        FilePaths.inText(item.text).forEach { path -> FileCard(path, files, t) }
+        (item.pictures + FilePaths.inText(item.text)).distinct().forEach { path -> FileCard(path, files, t) }
         CopyButton(text, t)
     }
 }

@@ -97,6 +97,137 @@ def codex_menu(screen):
                for line in [line for line in screen.splitlines() if line.strip()][-4:])
 
 
+def agy_menu(screen):
+    return any(re.search(r"Keyboard:.*enter Select|↑/↓ Navigate · enter (Confirm|Select)|esc Go Back|esc Skip", line, re.I)
+               for line in [line for line in screen.splitlines() if line.strip()][-5:])
+
+
+def agy_command(terminal, b64):
+    """Open /model or /effort inside an idle agy session only when no menu is open (D240)."""
+    cmd = text(b64)
+    if cmd not in ("/model", "/effort"):
+        return emit(False, "input")
+    state, ok = hc("get", terminal)
+    status = state.get("status") or {}
+    if not ok or (state.get("foreground") or {}).get("name") != "agy" or status.get("state") not in ("idle", "done"):
+        return emit(False, "input")
+    screen, ok = hc("read", terminal)
+    shown = screen.get("text") or "" if ok else ""
+    if not ok or agy_menu(shown):
+        return emit(False, "menu", text=shown)
+    reply, ok = hc("keys", terminal, *list(cmd), "enter")
+    emit(ok, None if ok else why(reply), hc=reply)
+
+
+def agy_approval(screen):
+    lines = [line.rstrip() for line in screen.splitlines()]
+    starts = [i for i, line in enumerate(lines) if line.strip() == "Requesting permission for:"]
+    options = [i for i, line in enumerate(lines) if re.fullmatch(r"[>› ]*1\.\s+Yes, run command", line.strip())]
+    if not starts or not options or starts[-1] >= options[-1]:
+        return None
+    return "\n".join(lines[starts[-1]:options[-1]]).strip()
+
+
+def agy_answer(terminal, turn, expected64, answer):
+    state, ok = hc("get", terminal)
+    status = state.get("status") or {}
+    if (not ok or (state.get("foreground") or {}).get("name") != "agy" or
+            status.get("state") != "blocked" or status.get("kind") != "permission" or
+            state.get("turn") != int(turn) or answer not in ("yes", "no")):
+        return emit(False, "stale")
+    screen, ok = hc("read", terminal)
+    what = agy_approval(screen.get("text") or "") if ok else None
+    if what is None or what != text(expected64):
+        return emit(False, "stale")
+    # Press 1 for once-only execution; never option 3 which persists to settings.json (D236).
+    keys(terminal, ["1" if answer == "yes" else "esc"])
+
+
+AGY_START_COMMAND = re.compile(r"agy(?:[ \t]+[^\r\n\x00]+)?")
+
+
+def agy_start_line(command, ticket):
+    return "printf '\\n%%s\\n' 'Yorahm AGY launch %s'; %s" % (ticket, command)
+
+
+def agy_launch_seen(terminal, ticket):
+    read, ok = hc("read", terminal, "--lines", "120")
+    return ok and any(line.strip() == "Yorahm AGY launch " + ticket
+                      for line in (read.get("text") or "").splitlines())
+
+
+def installed_agy_version():
+    binary = shutil.which("agy") or os.path.join(HOME, ".local/bin/agy")
+    try:
+        version = subprocess.check_output([binary, "--version"], stderr=subprocess.DEVNULL,
+                                          universal_newlines=True, timeout=3).strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return version if re.fullmatch(r"\d+\.\d+(?:\.\d+)*\S*", version) else None
+
+
+def agy_start_state(terminal, ticket):
+    read, ok = hc("read", terminal, "--lines", "120")
+    if not ok:
+        return {"startup": "unavailable"}
+    state, ok = hc("get", terminal)
+    if not ok:
+        return {"startup": "unavailable"}
+    lines = [line.strip() for line in (read.get("text") or "").splitlines() if line.strip()]
+    launch_indexes = [i for i, line in enumerate(lines) if line.startswith("Yorahm AGY launch ")]
+    current = []
+    if launch_indexes:
+        latest = launch_indexes[-1]
+        if lines[latest] != "Yorahm AGY launch " + ticket:
+            return {"startup": "unavailable"}
+        current = lines[latest + 1:]
+    foreground = (state.get("foreground") or {}).get("name")
+    status = state.get("status") or {}
+    live = state.get("state") == "live"
+    shell_prompt = bool(lines and re.search(r"[$#%❯>]$", lines[-1]))
+    tail = (current if current else lines)[-15:]
+    if live and not shell_prompt and any("Do you trust the contents of this project?" in line or "Trust this folder?" in line for line in tail):
+        return {"startup": "trust"}
+    if live and not shell_prompt and any("Continue with Google" in line or "Please sign in" in line for line in tail):
+        return {"startup": "login"}
+    if live and not shell_prompt and (foreground == "agy" or status.get("app") == "antigravity"):
+        if status.get("state") in ("idle", "done", "working") or any("? for shortcuts" in line for line in lines[-4:]):
+            return {"startup": "ready"}
+    if not current:
+        return {"startup": "starting" if live else "unavailable"}
+    at_shell = live and foreground in SHELLS and shell_prompt
+    if at_shell and any("command not found" in line.lower() or "no such file or directory" in line.lower() for line in current):
+        return {"startup": "missing"}
+    if any(re.search(r"\bupdated\b.*restart|\bupdate\b.*complete", line, re.I) for line in current):
+        if live and not at_shell:
+            return {"startup": "installing"}
+        version = installed_agy_version()
+        return {"startup": "complete", "version": version} if at_shell and version else {"startup": "unavailable"}
+    if at_shell or not live:
+        failed = any(re.search(r"\bfailed\b|^error:|failed to start", line, re.I) for line in current)
+        return {"startup": "failed" if failed else "unavailable"}
+    for line in reversed(current):
+        if re.search(r"\binstalling\b", line, re.I):
+            return {"startup": "installing"}
+        if re.search(r"\bdownloading\b", line, re.I):
+            return {"startup": "downloading"}
+        if re.search(r"\bupdating\b", line, re.I):
+            return {"startup": "updating"}
+    return {"startup": "starting"}
+
+
+def agy_restart(terminal, previous, ticket, command):
+    if not (CODEX_START_TICKET.fullmatch(previous) and CODEX_START_TICKET.fullmatch(ticket)
+            and AGY_START_COMMAND.fullmatch(command)):
+        return emit(False, "input")
+    if agy_start_state(terminal, previous).get("startup") != "complete":
+        return emit(False, "stale")
+    reply, ok = hc("send", terminal, agy_start_line(command, ticket), timeout=20)
+    if not ok and agy_launch_seen(terminal, ticket):
+        ok = True
+    emit(ok, None if ok else why(reply), hc=reply)
+
+
 def codex_command(terminal, b64):
     command = text(b64)
     if command not in ("/model", "/status", "/permissions"):
@@ -286,6 +417,10 @@ def send(terminal, b64):
     if codex_menu(shown):
         current, known = hc("get", terminal)
         if known and (current.get("foreground") or {}).get("name") == "codex":
+            return emit(False, "menu", text=shown)
+    if agy_menu(shown):
+        current, known = hc("get", terminal)
+        if known and (current.get("foreground") or {}).get("name") == "agy":
             return emit(False, "menu", text=shown)
     # A person's unsent draft makes hc wait; bounded so the phone is not left hanging.
     reply, ok = hc("send", terminal, text(b64), timeout=20)
@@ -529,11 +664,16 @@ def new(project, folder, command, bases=None, ticket=None):
     if not ok:
         return emit(False, why(reply), hc=reply)
     address = reply.get("address")
-    tracked = ticket and CODEX_START_TICKET.fullmatch(ticket) and CODEX_START_COMMAND.fullmatch(command)
-    if tracked:
+    tracked_codex = ticket and CODEX_START_TICKET.fullmatch(ticket) and CODEX_START_COMMAND.fullmatch(command)
+    tracked_agy = ticket and CODEX_START_TICKET.fullmatch(ticket) and AGY_START_COMMAND.fullmatch(command)
+    if tracked_codex:
         command = codex_start_line(command, ticket)
+    elif tracked_agy:
+        command = agy_start_line(command, ticket)
     sent, ok = hc("send", address, command, timeout=20)
-    if not ok and tracked and codex_launch_seen(address, ticket):
+    if not ok and tracked_codex and codex_launch_seen(address, ticket):
+        ok = True
+    elif not ok and tracked_agy and agy_launch_seen(address, ticket):
         ok = True
     emit(ok, None if ok else "command-" + why(sent), address=address, cwd=place)
 
@@ -623,6 +763,14 @@ def main(args):
         emit(True, **codex_start_state(args[1], args[2]))
     elif mode == "codex_restart":
         codex_restart(args[1], args[2], args[3], text(args[4]))
+    elif mode == "agy_answer":
+        agy_answer(args[1], args[2], args[3], args[4])
+    elif mode == "agy_startup":
+        emit(True, **agy_start_state(args[1], args[2]))
+    elif mode == "agy_restart":
+        agy_restart(args[1], args[2], args[3], text(args[4]))
+    elif mode == "agy_command":
+        agy_command(args[1], args[2])
     elif mode == "command":
         command(args[1], args[2])
     elif mode == "answer":

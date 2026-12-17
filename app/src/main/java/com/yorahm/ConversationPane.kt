@@ -23,12 +23,15 @@ import com.yorahm.core.hc.Pickers
 import com.yorahm.core.hc.QuestionScreen
 import com.yorahm.core.hc.SlashCommands
 import com.yorahm.core.state.DisplayState
+import com.yorahm.core.transcript.AgyTranscript
 import com.yorahm.core.transcript.ChatItem
 import com.yorahm.core.transcript.ContextGauge
 import com.yorahm.core.transcript.Prompt
 import com.yorahm.core.transcript.modelName
 import com.yorahm.core.transcript.promptOf
+import com.yorahm.ui.agyChatUsage
 import com.yorahm.ui.codexChatUsage
+import com.yorahm.watch.AgyQuotaView
 import com.yorahm.watch.CodexQuotaView
 import com.yorahm.watch.CodexQuotaReading
 import com.yorahm.ui.AttachFrom
@@ -69,6 +72,8 @@ fun ConversationPane(
     t: Tokens,
     quota: CodexQuotaView,
     refreshQuota: () -> Unit,
+    agyQuota: AgyQuotaView,
+    refreshAgyQuota: () -> Unit,
     onOpen: (String) -> Unit,
     onBack: (() -> Unit)?,
     onEnd: (String) -> Unit,
@@ -87,11 +92,26 @@ fun ConversationPane(
         )
         return
     }
+    var agyLaunch by remember(address) { mutableStateOf(app.store.agyLaunch(address)) }
+    agyLaunch?.let { pending ->
+        AgyStartupPane(
+            app, control, address, terminal, started, pending, t, onBack, onEnd, paneItems.orEmpty(), modifier,
+            onLaunch = {
+                app.store.saveAgyLaunch(address, it)
+                agyLaunch = it
+            },
+        )
+        return
+    }
     val codex = terminal?.let { it.foreground == "codex" || it.status?.app == "codex" } == true
+    val agy = terminal?.let { it.foreground == "agy" || it.status?.app == "antigravity" } == true
     var terminalView by remember(address) { mutableStateOf(false) }
-    if (terminal != null && codex && terminalView) {
+    if (terminal != null && (codex || agy) && terminalView) {
         val chatEntry = com.yorahm.ui.MenuEntry(stringResource(R.string.codex_chat_view), onClick = { terminalView = false })
-        CodexPane(app, control, terminal, started, t, onBack, onEnd, paneItems.orEmpty() + chatEntry, modifier)
+        CodexPane(
+            app, control, terminal, started, t, onBack, onEnd, paneItems.orEmpty() + chatEntry, modifier,
+            fallbackName = if (agy) "Antigravity" else "Codex",
+        )
         return
     }
     val scope = rememberCoroutineScope()
@@ -112,21 +132,27 @@ fun ConversationPane(
     // conversation for the app's life (D148): back from the background it shows what it held at once and the new
     // records join it; one the app no longer holds starts from its copy on disk.
     val feed = remember(address) { app.feeds.get(base, agentId, sup::connection) }
-    DisposableEffect(feed, started, sup, codex) {
+    val nonClaude = codex || agy
+    DisposableEffect(feed, started, sup, nonClaude) {
         if (started) {
-            if (!codex) feed.start(sup::connection)
+            if (!nonClaude) feed.start(sup::connection)
             app.viewing = app.viewing + base
         }
         onDispose {
             if (started) {
-                if (!codex) app.feeds.release(base, agentId)
+                if (!nonClaude) app.feeds.release(base, agentId)
                 app.viewing = app.viewing - base
             }
         }
     }
     val claudeView by feed.view.collectAsState()
     val codexFeed = rememberCodexConversation(base, control, started, codex)
-    val view = if (codex) codexFeed.view else claudeView
+    val agyFeed = rememberAgyConversation(base, control, started, agy)
+    val view = when {
+        codex -> codexFeed.view
+        agy -> agyFeed.view
+        else -> claudeView
+    }
     val externalCodex = codex && (codexFeed.linked || codexFeed.needsLink)
     var sends by remember(address) { androidx.compose.runtime.mutableIntStateOf(0) }
     val session = state.sessions[base]
@@ -136,9 +162,11 @@ fun ConversationPane(
     LaunchedEffect(address, draft) { app.drafts.put(address, draft) }
     val report: (ActionResult) -> Unit = { r -> feedback = if (r.ok) null else actionMessage(context, r.why) }
     var picking by remember(address) { mutableStateOf(false) }
+    var agyModelNotice by remember(address) { mutableStateOf(false) }
     // D104: a / command may open a menu on the terminal; look once after it, and again after each key.
     var menu by remember(address) { mutableStateOf(SessionControl.Menu(false, false)) }
     var codexApproval by remember(address) { mutableStateOf<Prompt.Permission?>(null) }
+    var agyApproval by remember(address) { mutableStateOf<Prompt.Permission?>(null) }
     // Read inside coroutines that outlive a recomposition: the session as it is when each read begins and ends.
     val current by androidx.compose.runtime.rememberUpdatedState(session)
     // D173: a menu read while a question or permission dialog shows is that dialog's own footer, not one to keep.
@@ -159,6 +187,22 @@ fun ConversationPane(
             val open = current?.state == DisplayState.BLOCKED || tail.takeLast(4).any { CODEX_MENU.containsMatchIn(it) }
             return SessionControl.Menu(open, open, if (open) tail.joinToString("\n").replace("enter default · s session", "OK · session") else null)
         }
+        if (agy) {
+            val screen = control.agyScreen(base) ?: return null
+            val lines = screen.lines().map(String::trimEnd)
+            val currentSession = current
+            val head = lines.indexOfLast { it.trim() == "Requesting permission for:" }
+            val firstOption = lines.indexOfLast { AGY_APPROVAL.matches(it.trim()) }
+            val turn = currentSession?.turn
+            agyApproval = if (currentSession?.state == DisplayState.BLOCKED &&
+                currentSession.status?.kind == "permission" && turn != null && head >= 0 && firstOption > head
+            ) Prompt.Permission(turn, lines.subList(head, firstOption).joinToString("\n").trim()) else null
+            val tail = if (head >= 0 && currentSession?.state == DisplayState.BLOCKED) lines.drop(head)
+                else lines.filter(String::isNotBlank).takeLast(15)
+            val open = (current?.state == DisplayState.BLOCKED && agyApproval == null) ||
+                tail.takeLast(5).any { AGY_MENU.containsMatchIn(it) }
+            return SessionControl.Menu(open, open, if (open) tail.joinToString("\n") else null)
+        }
         val before = current?.let(::promptOf)
         return control.menuOnScreen(base)?.let { KeyPadRule.kept(it, before, current?.let(::promptOf)) }
     }
@@ -168,7 +212,7 @@ fun ConversationPane(
     // just after: a new session draws its startup dialog seconds after the app opens it (2026-12-04, the
     // autocompact notice — the first read had found none and the app looked no more, so it showed nothing until a
     // send was refused). Look for 15 s once the session's machine is linked; stop when a menu is found.
-    LaunchedEffect(base, started, codex) {
+    LaunchedEffect(base, started, codex, agy) {
         if (!started) return@LaunchedEffect
         repeat(10) {
             readMenu()?.let { menu = it; if (it.open) return@LaunchedEffect }
@@ -181,7 +225,7 @@ fun ConversationPane(
     LaunchedEffect(session?.state, session?.status?.msg) { if (menu.open || session?.state == DisplayState.BLOCKED) checkMenu() }
     // D119: the session machine's skills and commands, for the / suggestions under the input box.
     var slashNames by remember(base) { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(base, session?.cwd, started, codex) { if (started && !codex) slashNames = control.commands(base, session?.cwd) }
+    LaunchedEffect(base, session?.cwd, started, nonClaude) { if (started && !nonClaude) slashNames = control.commands(base, session?.cwd) }
     fun openCodexCommand(command: String, then: (ActionResult) -> Unit = report) {
         act({ control.codexCommand(base, command) }) { result ->
             then(result)
@@ -207,6 +251,16 @@ fun ConversationPane(
                 else act({ control.send(base, text) }, sent)
                 return
             }
+            if (agy) {
+                val trimmed = text.trim()
+                if (trimmed == "/model" || trimmed.startsWith("/model ") || trimmed == "/effort" || trimmed.startsWith("/effort ")) {
+                    // AGY's in-session /model and /effort overwrite host global settings.json (D236).
+                    agyModelNotice = true
+                    return
+                }
+                act({ control.send(base, text) }, sent)
+                return
+            }
             when (val route = SlashCommands.route(text)) {
                 // Claude Code's own picker saves a global default on Enter — the session-only buttons instead (D103).
                 SlashCommands.Route.Picker -> picking = true
@@ -216,11 +270,14 @@ fun ConversationPane(
             }
         }
         override fun answer(prompt: Prompt, keys: List<String>, after: () -> Unit) = act({
-            if (codex && prompt is Prompt.Permission) control.codexAnswer(base, prompt, keys == prompt.allow)
-            else control.answer(base, prompt, keys)
+            when {
+                codex && prompt is Prompt.Permission -> control.codexAnswer(base, prompt, keys == prompt.allow)
+                agy && prompt is Prompt.Permission -> control.agyAnswer(base, prompt, keys == prompt.allow)
+                else -> control.answer(base, prompt, keys)
+            }
         }) { r ->
             report(r)
-            if (codex) checkMenu()
+            if (codex || agy) checkMenu()
             if (r.ok) scope.launch { delay(400); after() } // let the terminal draw the next step before reading it
         }
         override fun answerText(prompt: Prompt, key: String, text: String, after: () -> Unit) =
@@ -232,7 +289,7 @@ fun ConversationPane(
         override fun question(onRead: (QuestionScreen?) -> Unit) { scope.launch { onRead(control.question(base)) } }
         override fun keys(keys: List<String>) = act({ if (codex) control.codexKeys(base, keys) else control.keys(base, keys) }) { r -> report(r); checkMenu() }
         override fun stop() {
-            if (codex) {
+            if (codex || agy) {
                 act({ control.keys(base, listOf("esc")) }, report)
                 return
             }
@@ -245,7 +302,11 @@ fun ConversationPane(
     var setModel by remember(address) { mutableStateOf<String?>(null) }
     var setEffort by remember(address) { mutableStateOf<String?>(null) }
     LaunchedEffect(view.model, view.effort) { setModel = null; setEffort = null }
-    val shownModel = setModel ?: if (codex) view.model else view.model?.let(::modelName)
+    val shownModel = setModel ?: when {
+        codex -> view.model
+        agy -> view.model?.let(AgyTranscript::displayModel)
+        else -> view.model?.let(::modelName)
+    }
     val shownEffort = setEffort ?: view.effort
     var models by remember(address) { mutableStateOf<List<Pickers.ModelOption>?>(null) }
     var pickError by remember(address) { mutableStateOf<String?>(null) }
@@ -286,6 +347,58 @@ fun ConversationPane(
                     }
                 }
             },
+        )
+    }
+    if (agyModelNotice) {
+        var agyMenu by remember(address) { mutableStateOf<com.yorahm.core.hc.AgyPickers.ModelMenu?>(null) }
+        var agyPickError by remember(address) { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) {
+            val loaded = control.agyModelMenu(base)
+            if (loaded != null) {
+                loaded.options.firstOrNull { it.current }?.let { setModel = it.label }
+                loaded.effortCursor?.let { loaded.efforts.getOrNull(it) }?.let { setEffort = it }
+                agyMenu = loaded
+            } else {
+                agyMenu = com.yorahm.core.hc.AgyPickers.ModelMenu(emptyList(), 0, emptyList(), null)
+                agyPickError = resources.getString(R.string.why_picker)
+            }
+        }
+        com.yorahm.ui.AgyModelDialog(
+            currentModel = shownModel,
+            currentEffort = shownEffort,
+            menu = agyMenu,
+            busy = busy,
+            error = agyPickError,
+            t = t,
+            onModel = { label ->
+                act({ control.setAgyModel(base, label) }) { r ->
+                    if (r.ok) {
+                        setModel = label
+                        agyPickError = null
+                        // The menu after the switch: its efforts can differ by model (D240). Waits its turn behind any other picker.
+                        scope.launch {
+                            control.agyModelMenu(base)?.let { m ->
+                                agyMenu = m
+                                m.effortCursor?.let { m.efforts.getOrNull(it) }?.let { setEffort = it }
+                            }
+                        }
+                    } else {
+                        agyPickError = actionMessage(context, r.why)
+                    }
+                }
+            },
+            onEffort = { level ->
+                act({ control.setAgyEffort(base, level) }) { r ->
+                    if (r.ok) {
+                        setEffort = level
+                        agyPickError = null
+                    } else {
+                        agyPickError = actionMessage(context, r.why)
+                    }
+                }
+            },
+            onTerminal = { agyModelNotice = false; terminalView = true },
+            onDismiss = { agyModelNotice = false },
         )
     }
     val codexPicker = if (codex && !externalCodex) com.yorahm.ui.CodexPicker.from(menu.text) else null
@@ -404,28 +517,74 @@ fun ConversationPane(
             if (result.ok) scope.launch { codexFeed.update() }
         }
     }
-    val menuItems = if (codex) {
-        paneItems.orEmpty() + listOfNotNull(
+    val menuItems = when {
+        codex -> paneItems.orEmpty() + listOfNotNull(
             com.yorahm.ui.MenuEntry(stringResource(R.string.codex_terminal_view), onClick = { terminalView = true }),
             com.yorahm.ui.MenuEntry(stringResource(R.string.codex_quota_refresh), onClick = refreshQuota),
             if (externalCodex) com.yorahm.ui.MenuEntry(stringResource(R.string.codex_link), onClick = ::linkConversation) else null,
         )
-    } else paneItems
+        agy -> paneItems.orEmpty() + listOf(
+            com.yorahm.ui.MenuEntry(stringResource(R.string.codex_terminal_view), onClick = { terminalView = true }),
+            com.yorahm.ui.MenuEntry(stringResource(R.string.agy_quota_refresh), onClick = refreshAgyQuota),
+        )
+        else -> paneItems
+    }
     val reading = if (codex) quota.forSession(base, now) ?: codexFeed.usage?.let {
         CodexQuotaReading(base, it, checkedAtMs = null, stale = true)
     } else null
+    val agyReading = if (agy) agyQuota.forSession(base, now) else null
+    val headerUsage = when {
+        codex -> reading?.let { codexChatUsage(it, state, now, app.store.usageDisplay) }
+        agy -> agyReading?.let { agyChatUsage(it, now, app.store.usageDisplay, view.model) }
+        else -> null
+    }
+    val activePrompt = when {
+        codex -> codexApproval?.takeIf { session?.state == DisplayState.BLOCKED && session.turn == it.turn }
+        agy -> agyApproval?.takeIf { session?.state == DisplayState.BLOCKED && session.turn == it.turn }
+        else -> session?.let(::promptOf)
+    }
     back?.let { BackHandler(onBack = it) }
     ConversationScreen(
         base, session, state.workTimes[base], view, now,
-        prompt = if (codex) codexApproval?.takeIf { session?.state == DisplayState.BLOCKED && session.turn == it.turn } else session?.let(::promptOf), busy = busy, feedback = feedback, menuOpen = menu.open && codexPicker == null, sideways = menu.sideways, menuText = menu.text, slashNames = if (codex) listOf("model", "status", "permissions") else slashNames, t = t, actions = actions,
-        onBack = back ?: {}, showBack = back != null, onOlder = { if (codex) scope.launch { codexFeed.update(older = true) } else feed.loadOlder() }, onEnd = { onEnd(base) },
+        prompt = activePrompt, busy = busy, feedback = feedback, menuOpen = menu.open && codexPicker == null, sideways = menu.sideways, menuText = menu.text,
+        slashNames = when {
+            codex -> listOf("model", "status", "permissions")
+            agy -> listOf("usage", "clear", "compact", "help")
+            else -> slashNames
+        },
+        t = t, actions = actions,
+        onBack = back ?: {}, showBack = back != null,
+        onOlder = {
+            when {
+                codex -> scope.launch { codexFeed.update(older = true) }
+                agy -> scope.launch { agyFeed.update(older = true) }
+                else -> feed.loadOlder()
+            }
+        },
+        onEnd = { onEnd(base) },
         paneItems = if (paneItems == null) null else menuItems, extraMenu = if (paneItems == null) menuItems.orEmpty() else emptyList(),
         sent = sends,
-        onModelEffort = if (idle && !menu.open) ({ if (codex) openCodexCommand("/model") else picking = true }) else null,
-        modelEffort = listOfNotNull(shownModel, shownEffort).joinToString(" · ").ifEmpty { if (codex) "Codex" else null },
-        contextLeft = if (codex) codexFeed.contextLeft else ContextGauge.remainingPercent(view.model, view.contextTokens, view.compactWindow),
-        codexUsage = reading?.let { codexChatUsage(it, state, now, app.store.usageDisplay) },
-        codex = codex,
+        onModelEffort = if (idle && !menu.open) ({
+            when {
+                codex -> openCodexCommand("/model")
+                agy -> agyModelNotice = true
+                else -> picking = true
+            }
+        }) else null,
+        modelEffort = listOfNotNull(shownModel, shownEffort).joinToString(" · ").ifEmpty {
+            when {
+                codex -> "Codex"
+                agy -> "Antigravity"
+                else -> null
+            }
+        },
+        contextLeft = when {
+            codex -> codexFeed.contextLeft
+            agy -> null
+            else -> ContextGauge.remainingPercent(view.model, view.contextTokens, view.compactWindow)
+        },
+        codexUsage = headerUsage,
+        codex = codex || agy,
         readOnly = agentId != null || externalCodex,
         emptyContent = if (codex && codexFeed.needsLink) {
             {
@@ -476,3 +635,5 @@ private fun uploadMessage(context: android.content.Context, r: UploadReport): St
 
 private val CODEX_APPROVAL = Regex("""[› ]*1\. Yes, proceed \(y\)""")
 private val CODEX_MENU = Regex("enter (select|confirm|default)|esc (back|close|to cancel)", RegexOption.IGNORE_CASE)
+private val AGY_APPROVAL = Regex("""[>› ]*1\.\s+Yes, run command""")
+private val AGY_MENU = Regex("Keyboard:.*enter Select|↑/↓ Navigate · enter (Confirm|Select)|esc Go Back|esc Skip", RegexOption.IGNORE_CASE)

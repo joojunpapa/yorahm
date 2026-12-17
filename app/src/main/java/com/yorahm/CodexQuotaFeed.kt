@@ -23,14 +23,26 @@ internal class CodexQuotaFeed {
     var refreshing by mutableStateOf(false)
         private set
 
+    // D242: when each machine is next due, kept across polls — a poll restarted (the app back in front, the settings
+    // closed, a machine coming up) waits out the time left instead of asking every machine again at once.
+    private val nextDue = mutableMapOf<String, Long>()
+    private val failures = mutableMapOf<String, Int>()
+
     fun refresh() { requests.trySend(Unit) }
+
+    private var sessions: Map<String, List<String>>? = null
+
+    /** A session started or ended: ask again. The same sessions on a screen built again ask nothing (D242). */
+    fun sessionsAre(terminals: Map<String, List<String>>) {
+        if (terminals.isNotEmpty() && terminals != sessions) refresh()
+        sessions = terminals
+    }
 
     fun view(connected: List<String>): CodexQuotaView =
         CodexQuotaView(hosts.mapValues { (host, quota) -> if (host in connected) quota else quota.offline() })
 
     suspend fun poll(control: SessionControl, connected: List<String>, terminals: () -> Map<String, List<String>>) {
-        val due = connected.associateWith { 0L }.toMutableMap()
-        val failures = mutableMapOf<String, Int>()
+        val due = connected.associateWith { nextDue[it] ?: 0L }.toMutableMap()
         try {
             coroutineScope {
                 while (isActive && due.isNotEmpty()) {
@@ -56,6 +68,7 @@ internal class CodexQuotaFeed {
                         failures[host] = retries
                         val delay = (60_000L shl retries).coerceAtMost(300_000L)
                         due[host] = SystemClock.elapsedRealtime() + delay
+                        nextDue[host] = due.getValue(host)
                     }
                     refreshing = false
                 }
@@ -68,11 +81,11 @@ internal class CodexQuotaFeed {
 
 @Composable
 internal fun rememberCodexQuota(
-    control: SessionControl, started: Boolean, connected: List<String>, terminals: Map<String, List<String>>,
+    app: SctApp, control: SessionControl, started: Boolean, connected: List<String>, terminals: Map<String, List<String>>,
 ): CodexQuotaFeed {
-    val feed = remember(control) { CodexQuotaFeed() }
+    val feed = app.codexQuota // D242: the app's, so what it last read shows at once
     val currentTerminals by rememberUpdatedState(terminals)
-    LaunchedEffect(feed, terminals) { if (terminals.isNotEmpty()) feed.refresh() }
+    LaunchedEffect(feed, terminals) { feed.sessionsAre(terminals) }
     LaunchedEffect(feed, started, connected) {
         if (started) feed.poll(control, connected) { currentTerminals }
     }

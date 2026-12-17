@@ -114,6 +114,18 @@ object ActionCommands {
     fun restartCodex(terminal: String, previous: String, ticket: String, command: String): String =
         helper.command("codex_restart", t(terminal), startTicket(previous), startTicket(ticket), RemotePython.b64(command))
 
+    fun agyAnswer(terminal: String, turn: Int, expected: String, allow: Boolean): String =
+        helper.command("agy_answer", t(terminal), turn, RemotePython.b64(expected), if (allow) "yes" else "no")
+
+    fun agyStartup(terminal: String, ticket: String): String =
+        helper.command("agy_startup", t(terminal), startTicket(ticket))
+
+    fun restartAgy(terminal: String, previous: String, ticket: String, command: String): String =
+        helper.command("agy_restart", t(terminal), startTicket(previous), startTicket(ticket), RemotePython.b64(command))
+
+    fun agyCommand(terminal: String, command: String): String =
+        helper.command("agy_command", t(terminal), RemotePython.b64(command))
+
     fun read(terminal: String, history: Int = 0): String {
         require(history in 0..500)
         return if (history == 0) helper.command("read", t(terminal)) else helper.command("read", t(terminal), history)

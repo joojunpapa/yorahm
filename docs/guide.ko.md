@@ -27,7 +27,7 @@
 설정의 *5. Claude 스킬*을 설치해 두면, Claude Code에게 "오른쪽으로 창 나눠서 자식 세션 열어"처럼 말해 옆 창에 세션을
 열게 하거나 파일을 보여 달라고 할 수 있습니다.
 
-사용량 막대는 Claude 주간 한도와 Codex 한도를 보여 줍니다. Claude 5시간 한도와 Fable 사용량은 아직 표시하지 않습니다.
+사용량 막대는 Claude 주간 한도, Codex 한도, Antigravity CLI의 공식 한도 그룹을 보여 줍니다. Claude 5시간 한도와 Fable 사용량은 아직 표시하지 않습니다.
 
 ## Codex
 
@@ -40,6 +40,20 @@ codex --no-daemon
 
 공유 서버를 쓰는 기존 Codex 세션은 **Codex 대화 연결**로 앱에서 읽을 수 있습니다. 그 세션에 메시지를 보낼 때는
 **터미널 화면**을 씁니다.
+
+## Antigravity CLI
+
+요람에서 **새 세션 → Antigravity**를 고르거나 `hc` 터미널에서 `agy`를 실행합니다. 실행 중인 각 `agy` 프로세스가 열어 둔
+파일 디스크립터로 자기 대화 기록만 정확히 연결하므로, 같은 폴더에 여러 세션을 띄워도 기록이 섞이지 않습니다.
+
+- **모델과 effort:** 한 세션에만 적용하려면 새 세션을 열 때 `--model`, `--effort`, 실행 모드(`--mode auto`,
+  `--mode accept-edits`, `--mode plan`, `--sandbox`, `--dangerously-skip-permissions`)를 지정합니다. 열린 세션에서는
+  대화 머리말의 모델 칩을 눌러 버튼으로 모델과 effort를 바꿉니다. `agy`는 열린 세션에서 바꾼 값을 호스트 전역
+  `settings.json`에 저장하므로 새 세션도 그 값으로 시작합니다. 고르는 창에도 이 내용이 나옵니다.
+- **사용량:** 앱이 앞 화면에 있는 동안 `agy usage --json`을 조회해 호스트가 돌려준 한도 그룹과 구간만 공용
+  사용률·잔여율 기준으로 표시합니다.
+- **승인과 시작:** 명령 권한 요청은 전역 저장 없이 1회 허용(`1`)하거나 취소(`Esc`)합니다. 로그인 대기와 폴더 신뢰
+  확인 화면은 **터미널 화면**에서 처리합니다.
 
 ## 단축키
 
@@ -64,8 +78,7 @@ codex --no-daemon
 ## 기기
 
 각 기기에는 Tailscale, Tailscale 네트워크에서 접속 가능한 SSH 서버, `~/.local/bin/hc` 위치의 `hc`, `python3`가
-필요합니다. Claude Code나 [Codex CLI](https://developers.openai.com/codex/cli/)는 쓰려는 기기에 설치하고 로그인해
-둡니다. 항상 켜 두는 기기 하나는 *배경 기기*로 쓰는데, 앱을 닫아도 이 기기를 통해 알림이 옵니다. 배경 기기에는
+필요합니다. Claude Code, [Codex CLI](https://developers.openai.com/codex/cli/), Antigravity CLI(`agy`) 중 쓰려는 에이전트를 해당 기기에 설치하고 로그인해 둡니다. 항상 켜 두는 기기 하나는 *배경 기기*로 쓰는데, 앱을 닫아도 이 기기를 통해 알림이 옵니다. 배경 기기에는
 `jq`도 필요합니다. 같은 목록을 에이전트용으로 쓴 문서가 [setup-with-agent.md](setup-with-agent.md)(영어)입니다.
 
 ## 짝짓기

@@ -76,4 +76,17 @@
     <string name="codex_link_busy">Codex 작업이 끝나고 열린 메뉴를 닫은 뒤 다시 연결해 주세요.</string>
     <string name="codex_link_failed">저장된 대화를 확인하지 못했어요. 터미널 화면을 이용하거나 연결을 다시 시도해 주세요.</string>
     <string name="codex_linked_read_only">연결된 대화 · 메시지는 터미널 화면에서 보내세요</string>
+    <string name="agy_starting">Antigravity CLI 시작 중</string>
+    <string name="agy_startup_login">Antigravity CLI가 로그인을 기다리고 있어요. 터미널 화면에서 인증을 완료해 주세요.</string>
+    <string name="agy_startup_trust">Antigravity CLI가 폴더 신뢰 여부를 묻고 있어요. 터미널 화면에서 선택해 주세요.</string>
+    <string name="agy_startup_missing">이 기기에서 Antigravity CLI(agy)를 찾지 못했어요.</string>
+    <string name="agy_update_running">Antigravity CLI 업데이트 중</string>
+    <string name="agy_update_downloading">Antigravity CLI 업데이트 중 · 다운로드</string>
+    <string name="agy_update_installing">Antigravity CLI 업데이트 중 · 설치</string>
+    <string name="agy_update_complete">Antigravity CLI %1$s 업데이트 완료</string>
+    <string name="agy_startup_failed">Antigravity CLI 시작에 실패했어요. 터미널 화면을 확인해 주세요.</string>
+    <string name="agy_startup_unknown">Antigravity CLI 시작 상태를 확인할 수 없어요.</string>
+    <string name="agy_restart_button">Antigravity CLI 다시 시작</string>
+    <string name="agy_model_global_title">모델 · effort 변경</string>
+    <string name="agy_model_global_note">Antigravity CLI는 열린 세션에서 바꾸면 호스트 전역 기본값(settings.json)도 함께 변경돼요. 이 세션만 다르게 쓰려면 새 세션을 열 때 지정해 주세요.</string>
 </resources>

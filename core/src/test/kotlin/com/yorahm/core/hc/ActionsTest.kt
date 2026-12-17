@@ -136,6 +136,79 @@ class ActionsTest {
     }
 
     @Test
+    fun `AGY approval verifies turn, kind and screen text and sends once-only option 1 or esc (D236)`() {
+        if (!FakeHome.available) return
+        val prompt = """
+            Requesting permission for:
+               echo hello
+
+            Run this command?
+            > 1. Yes, run command
+              2. Yes, and always allow in this conversation
+              3. Yes, and always allow (Persist to settings.json)
+              4. No, cancel
+        """.trimIndent()
+        val expected = "Requesting permission for:\n   echo hello\n\nRun this command?"
+        home.recordingHc(
+            mapOf(
+                "get" to """{"state":"live","turn":4,"foreground":{"name":"agy"},"status":{"app":"antigravity","state":"blocked","kind":"permission"}}""",
+                "read" to """{"text":${kotlinx.serialization.json.JsonPrimitive(prompt)}}""",
+            ),
+        )
+        assertTrue(run(ActionCommands.agyAnswer("t5", 4, expected, allow = true)).ok)
+        assertEquals(call("keys", "t5", "1", "--json"), home.hcCalls.last())
+        assertTrue(run(ActionCommands.agyAnswer("t5", 4, expected, allow = false)).ok)
+        assertEquals(call("keys", "t5", "esc", "--json"), home.hcCalls.last())
+        assertEquals("stale", run(ActionCommands.agyAnswer("t5", 5, expected, allow = true)).why)
+        assertEquals("stale", run(ActionCommands.agyAnswer("t5", 4, "different command", allow = true)).why)
+    }
+
+    @Test
+    fun `AGY startup tracks login, trust, missing binary, update progress and ready states (D236)`() {
+        if (!FakeHome.available) return
+        val ticket = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4"
+        fun check(screen: String, program: String = "bash", status: String = "null"): String? {
+            home.recordingHc(
+                mapOf(
+                    "get" to """{"state":"live","foreground":{"name":"$program"},"status":$status}""",
+                    "read" to """{"text":${kotlinx.serialization.json.JsonPrimitive(screen)}}""",
+                ),
+            )
+            return run(ActionCommands.agyStartup("t5", ticket)).startup
+        }
+        assertEquals("login", check("Yorahm AGY launch $ticket\nContinue with Google", program = "agy"))
+        assertEquals("trust", check("Yorahm AGY launch $ticket\nDo you trust the contents of this project?", program = "agy"))
+        assertEquals("missing", check("Yorahm AGY launch $ticket\nbash: agy: command not found\ndemo$", program = "bash"))
+        assertEquals("downloading", check("Yorahm AGY launch $ticket\nDownloading update...", program = "agy"))
+        assertEquals("failed", check("Yorahm AGY launch $ticket\nError: Failed to start\ndemo$", program = "bash"))
+        assertEquals(
+            "ready",
+            check("Yorahm AGY launch $ticket\n? for shortcuts   auto · Gemini 4 Carbon · low", program = "agy", status = """{"app":"antigravity","state":"idle"}"""),
+        )
+    }
+
+    @Test
+    fun `AGY command opens model or effort only when idle and no menu is open (D240)`() {
+        if (!FakeHome.available) return
+        home.recordingHc(
+            mapOf(
+                "get" to """{"state":"live","foreground":{"name":"agy"},"status":{"app":"antigravity","state":"done"}}""",
+                "read" to """{"text":"> \n? for shortcuts   auto · Gemini 4 Carbon · low"}""",
+            ),
+        )
+        assertTrue(run(ActionCommands.agyCommand("t5", "/model")).ok)
+        assertEquals(call("keys", "t5", "/", "m", "o", "d", "e", "l", "enter", "--json"), home.hcCalls.last())
+        assertEquals("input", run(ActionCommands.agyCommand("t5", "/other")).why)
+        home.recordingHc(
+            mapOf(
+                "get" to """{"state":"live","foreground":{"name":"agy"},"status":{"app":"antigravity","state":"done"}}""",
+                "read" to """{"text":"Switch Model\nKeyboard: ↑/↓ Navigate  ←/→ Effort  enter Select  esc Go Back"}""",
+            ),
+        )
+        assertEquals("menu", run(ActionCommands.agyCommand("t5", "/effort")).why)
+    }
+
+    @Test
     fun `answer - pressed only while the same dialog is still open`() {
         if (!FakeHome.available) return
         home.recordingHc(mapOf("get" to blocked(4, "question")))

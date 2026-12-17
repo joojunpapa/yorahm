@@ -1,6 +1,7 @@
 package com.yorahm.watch
 
 import com.yorahm.core.hc.ActionCommands
+import com.yorahm.core.hc.AgyPickers
 import com.yorahm.core.hc.AppSkills
 import com.yorahm.core.hc.ActionResult
 import com.yorahm.core.hc.Pickers
@@ -11,6 +12,7 @@ import com.yorahm.core.transcript.TranscriptParser
 import com.yorahm.core.transcript.TranscriptCommands
 import com.yorahm.core.transcript.HelperLine
 import com.yorahm.core.transcript.Prompt
+import com.yorahm.core.transcript.AgyTranscript
 import com.yorahm.core.transcript.CodexTranscript
 import com.yorahm.core.hc.HcCommands
 import kotlinx.coroutines.flow.firstOrNull
@@ -18,6 +20,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.yorahm.ssh.SshConnection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * What the phone does to sessions (D17·D18·D23·D25·D98), on the machine that owns each one, over the supervisor's
@@ -69,6 +75,108 @@ class SessionControl(private val connection: suspend (host: String) -> SshConnec
 
     suspend fun codexModels(host: String): List<CodexTranscript.Model> =
         codexExec(host, CodexTranscript.models())?.let(CodexTranscript::parseModels).orEmpty()
+
+    suspend fun agyScreen(address: String): String? =
+        on(address) { ActionCommands.read(it) }.text
+
+    suspend fun agyAnswer(address: String, prompt: Prompt.Permission, allow: Boolean) =
+        on(address) { ActionCommands.agyAnswer(it, prompt.turn, prompt.what, allow) }
+
+    suspend fun agyStartup(address: String, ticket: String) =
+        on(address) { ActionCommands.agyStartup(it, ticket) }
+
+    suspend fun restartAgy(address: String, previous: String, ticket: String, command: String) =
+        on(address) { ActionCommands.restartAgy(it, previous, ticket, command) }
+
+    suspend fun agyPage(address: String, known: String?, start: Long, end: Long = -1): AgyTranscript.Page? =
+        codexExec(ownerOf(address), AgyTranscript.page(address.substringAfter('/'), known, start, end))?.let(AgyTranscript::parse)
+
+    suspend fun agyUsage(host: String, terminals: List<String>): AgyTranscript.AccountUsageBatch? = try {
+        withTimeoutOrNull(20_000) {
+            val command = HcCommands.untilStdinCloses(AgyTranscript.accountUsage(terminals))
+            connection(host)?.lines(command)?.firstOrNull()?.let(AgyTranscript::parseAccountUsage)
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+
+    suspend fun agyModels(host: String): List<AgyTranscript.Model> =
+        codexExec(host, AgyTranscript.models())?.let(AgyTranscript::parseModels).orEmpty()
+
+    /** D240: reads the open agy session's /model picker (options, current model, efforts) then closes it with Esc. */
+    suspend fun agyModelMenu(address: String): AgyPickers.ModelMenu? = inAgyPicker(address) {
+        if (!openAgyPicker(address, "/model").ok) return@inAgyPicker null
+        awaitScreen(address) { AgyPickers.modelMenu(it) }
+    }
+
+    /**
+     * D240: one agy picker at a time, and none left open. Two opens close together typed the second `/model` into
+     * the first picker's search (measured 2026-12-17); a read cancelled between its open and its esc (the dialog
+     * closed) left the picker on the terminal. The closing runs even when cancelled.
+     */
+    private val agyPicker = Mutex()
+
+    /** A picker this app opened and has not seen closed (guarded by [agyPicker]). */
+    private var agyPickerUp = false
+
+    private suspend fun <T> inAgyPicker(address: String, body: suspend () -> T): T = agyPicker.withLock {
+        try {
+            body()
+        } finally {
+            if (agyPickerUp) withContext(NonCancellable) { closeAgyPicker(address) }
+            agyPickerUp = false
+        }
+    }
+
+    /** Counted as up before it is sent: cancelled mid-send, the open may still reach the terminal. */
+    private suspend fun openAgyPicker(address: String, command: String): ActionResult {
+        agyPickerUp = true
+        return on(address) { ActionCommands.agyCommand(it, command) }.also { if (!it.ok) agyPickerUp = false }
+    }
+
+    /** Esc once the picker shows (it may still be drawing after a cancelled open), then wait for it to go. */
+    private suspend fun closeAgyPicker(address: String) {
+        fun up(screen: String) = AgyPickers.modelMenu(screen) != null || AgyPickers.effortMenu(screen) != null
+        awaitScreen(address) { s -> true.takeIf { up(s) } } ?: return
+        keys(address, listOf("esc"))
+        awaitScreen(address) { s -> true.takeIf { !up(s) } }
+    }
+
+    /** D240: picks a model in agy's /model menu (updates host global default as warned in the dialog). */
+    suspend fun setAgyModel(address: String, label: String): ActionResult = inAgyPicker(address) {
+        val opened = openAgyPicker(address, "/model")
+        if (!opened.ok) return@inAgyPicker opened
+        val moves = awaitScreen(address) { screen ->
+            AgyPickers.modelMenu(screen)?.let { m ->
+                m.options.indexOfFirst { it.label == label }.takeIf { it >= 0 }
+                    ?.let { AgyPickers.moves(m.cursor, it, "up", "down") }
+            }
+        } ?: return@inAgyPicker ActionResult(false, "picker", null, emptyList())
+        val sent = keys(address, moves)
+        if (!sent.ok) return@inAgyPicker sent
+        val closed = awaitScreen(address) { s -> true.takeIf { AgyPickers.modelMenu(s) == null } }
+        if (closed != null) agyPickerUp = false
+        if (closed != null) ActionResult(true, null, null, emptyList()) else ActionResult(false, "unconfirmed", null, emptyList())
+    }
+
+    /** D240: picks an effort level in agy's /effort menu (updates host global default as warned in the dialog). */
+    suspend fun setAgyEffort(address: String, level: String): ActionResult = inAgyPicker(address) {
+        val opened = openAgyPicker(address, "/effort")
+        if (!opened.ok) return@inAgyPicker opened
+        val moves = awaitScreen(address) { screen ->
+            AgyPickers.effortMenu(screen)?.let { m ->
+                m.levels.indexOf(level).takeIf { it >= 0 }
+                    ?.let { AgyPickers.moves(m.cursor, it, "left", "right") }
+            }
+        } ?: return@inAgyPicker ActionResult(false, "picker", null, emptyList())
+        val sent = keys(address, moves)
+        if (!sent.ok) return@inAgyPicker sent
+        val closed = awaitScreen(address) { s -> true.takeIf { AgyPickers.effortMenu(s) == null } }
+        if (closed != null) agyPickerUp = false
+        if (closed != null) ActionResult(true, null, null, emptyList()) else ActionResult(false, "unconfirmed", null, emptyList())
+    }
 
     private suspend fun codexExec(host: String, command: String): String? = try {
         connection(host)?.exec(command)

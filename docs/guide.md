@@ -27,7 +27,7 @@
 With the skills from Settings → *5. Claude skills* installed, you can ask Claude Code to open a session in the
 pane beside it ("open a child session in a pane on the right") or to show you a file.
 
-Usage bars show Claude's weekly limit and Codex's limits. Claude's 5-hour limit and Fable usage are not shown yet.
+Usage bars show Claude's weekly limit, Codex's limits and Antigravity CLI's official quota groups. Claude's 5-hour limit and Fable usage are not shown yet.
 
 ## Codex
 
@@ -40,6 +40,22 @@ codex --no-daemon
 
 For an existing Codex session that uses the shared server, choose **Link Codex conversation** to read it in the app.
 Switch to **Terminal view** to send messages in that session.
+
+## Antigravity CLI
+
+Choose **New session → Antigravity** in Yorahm, or run `agy` inside an `hc` terminal. Each running `agy` process is
+matched to its own conversation record by process file descriptor, so multiple sessions in the same folder stay
+separate.
+
+- **Models and effort:** To set them for one session only, pass `--model`, `--effort` and execution mode flags
+  (`--mode auto`, `--mode accept-edits`, `--mode plan`, `--sandbox`, `--dangerously-skip-permissions`) when starting
+  it. In an open session, tap the model chip in the header to pick a model and effort with buttons. `agy` saves a
+  change made in an open session to the host's global `settings.json`, so new sessions start with it too; the picker
+  says so.
+- **Usage:** Yorahm reads `agy usage --json` while in the foreground and shows only the quota groups and windows the
+  host returns, using the shared used/remaining setting.
+- **Approvals and startup:** Command permission prompts approve once (`1`) or cancel (`Esc`) without persisting to
+  `settings.json`. Sign-in and folder-trust prompts open in **Terminal view**.
 
 ## Keyboard shortcuts
 
@@ -64,7 +80,7 @@ Where a new session opens: `1`–`9` or the arrow keys and `Enter`; `Esc` to can
 ## Machines
 
 Each machine needs Tailscale, an SSH server reachable over the tailnet, `hc` at `~/.local/bin/hc` and `python3`.
-Install and sign in to Claude Code or [Codex CLI](https://developers.openai.com/codex/cli/) where you use them.
+Install and sign in to Claude Code, [Codex CLI](https://developers.openai.com/codex/cli/) or Antigravity CLI (`agy`) where you use them.
 One machine that is always on serves as the *background machine*: it keeps alerts coming while the app is closed,
 and it also needs `jq`. [setup-with-agent.md](setup-with-agent.md) is the same list, written for an agent.
 

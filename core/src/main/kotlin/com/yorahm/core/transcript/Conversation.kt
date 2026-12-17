@@ -5,7 +5,11 @@ sealed interface ChatItem {
     val key: String
 
     /** [changed]: read from a line in an unexpected shape (D157 A) — the screen marks it. */
-    data class User(override val key: String, val text: String, val via: String?, val changed: Boolean = false) : ChatItem
+    /** [pictures] = the files of the pictures it carries, when Claude Code named them (shown as cards). */
+    data class User(
+        override val key: String, val text: String, val via: String?, val changed: Boolean = false,
+        val pictures: List<String> = emptyList(),
+    ) : ChatItem
     data class Assistant(override val key: String, val text: String, val changed: Boolean = false) : ChatItem
 
     /** The tool calls between two messages, folded into one line (D13). */
@@ -71,6 +75,8 @@ fun fold(records: List<HelperLine.Record>): List<ChatItem> {
                     lastAssistantId = entry.messageId
                 }
                 is Entry.UserText -> { close(); lastAssistantId = null; out += ChatItem.User(key, entry.text, entry.via, entry.changed) }
+                // Belongs to the message just before; on its own (the message on an earlier page) it shows nothing.
+                is Entry.UserPictures -> (out.lastOrNull() as? ChatItem.User)?.let { out[out.lastIndex] = it.copy(pictures = it.pictures + entry.paths) }
                 is Entry.Notice -> { close(); lastAssistantId = null; out += ChatItem.Note(key, entry.text, entry.kind) }
                 is Entry.Command -> { close(); lastAssistantId = null; out += ChatItem.Marker(key, MarkerKind.COMMAND, entry.name) }
                 Entry.Compacted -> { close(); lastAssistantId = null; out += ChatItem.Marker(key, MarkerKind.COMPACTED) }

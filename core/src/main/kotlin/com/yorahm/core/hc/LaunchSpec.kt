@@ -22,8 +22,20 @@ data class LaunchSpec(
     init {
         require(COMMAND.matches(command)) { "not a command name: $command" }
         model?.let { require(MODEL.matches(it)) { "not a model: $it" } }
-        effort?.let { require(it in EFFORTS || (command == "codex" && it in CODEX_EFFORTS)) { "not an effort: $it" } }
-        permissionMode?.let { require(it in PERMISSION_MODES || (command == "codex" && it == "approveForMe")) { "not a permission mode: $it" } }
+        effort?.let {
+            require(
+                it in EFFORTS ||
+                    (command == "codex" && it in CODEX_EFFORTS) ||
+                    (command == "agy" && it in AGY_EFFORTS),
+            ) { "not an effort: $it" }
+        }
+        permissionMode?.let {
+            require(
+                it in PERMISSION_MODES ||
+                    (command == "codex" && it == "approveForMe") ||
+                    (command == "agy" && it in AGY_MODES),
+            ) { "not a permission mode: $it" }
+        }
         mcpConfigs.forEach { require(MCP.matches(it)) { "not an MCP config file: $it" } }
         agent?.let { require(NAME.matches(it)) { "not an agent: $it" } }
         require('\n' !in extra) { "one line only" }
@@ -34,12 +46,23 @@ data class LaunchSpec(
         add(command)
         if (command == "codex") add("--no-daemon")
         model?.let { add("--model"); add(it) }
-        if (command == "codex") {
-            effort?.let { add("-c"); add("model_reasoning_effort=$it") }
-            if (permissionMode == "approveForMe") add("--approve-for-me")
-        } else {
-            effort?.let { add("--effort"); add(it) }
-            permissionMode?.let { add("--permission-mode"); add(it) }
+        when (command) {
+            "codex" -> {
+                effort?.let { add("-c"); add("model_reasoning_effort=$it") }
+                if (permissionMode == "approveForMe") add("--approve-for-me")
+            }
+            "agy" -> {
+                effort?.let { add("--effort"); add(it) }
+                when (permissionMode) {
+                    "accept-edits", "auto", "plan" -> { add("--mode"); add(permissionMode) }
+                    "dangerously-skip-permissions" -> add("--dangerously-skip-permissions")
+                    "sandbox" -> add("--sandbox")
+                }
+            }
+            else -> {
+                effort?.let { add("--effort"); add(it) }
+                permissionMode?.let { add("--permission-mode"); add(it) }
+            }
         }
         if (mcpConfigs.isNotEmpty()) { add("--mcp-config"); mcpConfigs.forEach { add(it) } }
         if (telegram) { add("--channels"); add(TELEGRAM) }
@@ -52,6 +75,10 @@ data class LaunchSpec(
         val MODELS = listOf("haiku", "sonnet", "opus", "fable")
         val EFFORTS = listOf("low", "medium", "high", "xhigh", "max")
         val CODEX_EFFORTS = listOf("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
+        /** Values measured from `agy --help` 1.5.32 (D236). */
+        val AGY_EFFORTS = listOf("none", "low", "medium", "high", "xhigh", "max")
+        /** Execution modes and permission flags measured from `agy --help` 1.5.32 (D236). */
+        val AGY_MODES = listOf("auto", "accept-edits", "plan", "sandbox", "dangerously-skip-permissions")
         val PERMISSION_MODES = listOf("manual", "acceptEdits", "plan", "auto", "dontAsk", "bypassPermissions")
         const val TELEGRAM = "plugin:telegram@claude-plugins-official"
 
@@ -90,6 +117,16 @@ data class LaunchSpec(
                         v?.startsWith("model_reasoning_effort=") == true &&
                         v.substringAfter('=').trim('"', '\'') in CODEX_EFFORTS -> {
                         spec = spec.copy(effort = v.substringAfter('=').trim('"', '\''))
+                        i++
+                    }
+                    command == "agy" && w == "--mode" && v in listOf("accept-edits", "auto", "plan") -> {
+                        spec = spec.copy(permissionMode = v)
+                        i++
+                    }
+                    command == "agy" && w == "--dangerously-skip-permissions" -> spec = spec.copy(permissionMode = "dangerously-skip-permissions")
+                    command == "agy" && w == "--sandbox" -> spec = spec.copy(permissionMode = "sandbox")
+                    command == "agy" && w == "--effort" && v in AGY_EFFORTS -> {
+                        spec = spec.copy(effort = v)
                         i++
                     }
                     w == "--model" && v != null && MODEL.matches(v) -> { spec = spec.copy(model = v); i++ }

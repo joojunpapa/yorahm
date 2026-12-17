@@ -39,9 +39,9 @@ They will do these themselves:
    - `hc` at `~/.local/bin/hc` — install herdr-core as https://herdr.dev/core/ describes. The app looks only at that
      path: if the installer puts `hc` elsewhere, link it there (`ln -s <where it is> ~/.local/bin/hc`);
    - `python3`;
-   - Claude Code or [Codex CLI](https://developers.openai.com/codex/cli/) on machines where the person wants the
-     conversation view. Check `claude --version` or `codex --version` for the agent they chose and let them sign in
-     on that machine. Terminal viewing works independently of these installs.
+   - Claude Code, [Codex CLI](https://developers.openai.com/codex/cli/) or Antigravity CLI (`agy`) on machines where the
+     person wants the conversation view. Check `claude --version`, `codex --version` or `agy --version` for the agent
+     they chose and let them sign in on that machine. Terminal viewing works independently of these installs.
 
 3. **Draft the machine list.** Run `python3 tools/sct_pair.py --init`. It writes `~/.config/sct/pair.json` and prints
    what to look at. Go through it with the person: names, `100.x` addresses, users, and `backgroundHost`. If the file
@@ -69,4 +69,5 @@ They will do these themselves:
    Claude Code open panes and show files in the app. For Codex, choose **New session → Codex** in Yorahm or run
    `codex --no-daemon` from the project directory inside an `hc` terminal. Either way, the conversation view can send
    messages. For an existing Codex session on the shared server, use **Link Codex conversation** to read it and
-   **Terminal view** to send messages.
+   **Terminal view** to send messages. For Antigravity CLI, choose **New session → Antigravity** or run `agy` inside an
+   `hc` terminal; per-session model and effort flags are set at launch so global `settings.json` stays untouched.

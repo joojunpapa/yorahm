@@ -63,7 +63,26 @@ class ConversationTest {
             blocks(true, "[Image: source: /home/user/sct-files/a.jpg]"),
             blocks(true, "Base directory for this skill: /tmp/skills/claude-api\n\n# Building LLM-Powered Applications"),
         ))
-        assertEquals(listOf<ChatItem>(ChatItem.User("0.0", "[Image #1]이 사진 봐 줘", null)), items)
+        assertEquals(listOf<ChatItem>(ChatItem.User("0.0", "[Image #1]이 사진 봐 줘", null, pictures = listOf("/home/user/sct-files/a.jpg"))), items)
+    }
+
+    @Test
+    fun `a picture's source path becomes a card on the message it came with, never a message of its own (2026-12-17)`() {
+        // The shape of a real line pair (Claude Code 2.1.336): the message with two image blocks, then the note.
+        val message = """{"type":"user","imagePasteIds":[18,19],"message":{"role":"user","content":[""" +
+            """{"type":"text","text":"[Image #18] [Image #19]두 장 봐 줘"},""" +
+            """{"type":"image","source":{"type":"base64","media_type":"image/jpeg"}},{"type":"image","source":{"type":"base64","media_type":"image/jpeg"}}]}}"""
+        val note = """{"type":"user","isMeta":true,"message":{"role":"user","content":[""" +
+            """{"type":"text","text":"[Image: source: /home/u/sct-files/act/a.jpg]"},{"type":"text","text":"[Image: source: /home/u/sct-files/act/b.jpg]"}]}}"""
+        val items = fold(records(message, note))
+        assertEquals(1, items.size)
+        val user = items.single() as ChatItem.User
+        assertEquals(listOf("/home/u/sct-files/act/a.jpg", "/home/u/sct-files/act/b.jpg"), user.pictures)
+        assertEquals("[Image #18] [Image #19]두 장 봐 줘\n[image]\n[image]", user.text)
+        // On its own (its message on an earlier page) it shows nothing; mixed with other words it is a note, hidden.
+        assertEquals(emptyList(), fold(records(note)))
+        val mixed = """{"type":"user","isMeta":true,"message":{"role":"user","content":[{"type":"text","text":"[Image: source: /x.jpg]\nmore"}]}}"""
+        assertEquals(listOf<ChatItem>(ChatItem.User("0.0", "a", null)), fold(records(user("a"), mixed)))
     }
 
     @Test

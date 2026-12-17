@@ -46,6 +46,7 @@ import com.yorahm.ui.SctIcons
 import com.yorahm.ui.SctType
 import com.yorahm.ui.Tokens
 import com.yorahm.ui.of
+import com.yorahm.watch.AgyQuotaView
 import com.yorahm.watch.CodexQuotaView
 import com.yorahm.watch.SessionControl
 import com.yorahm.watch.Supervisor
@@ -136,7 +137,7 @@ private fun TabStrip(
 @Composable
 internal fun PaneView(
     app: SctApp, sup: Supervisor, control: SessionControl, state: WatchState, now: Long, started: Boolean, t: Tokens,
-    quota: CodexQuotaView, refreshQuota: () -> Unit,
+    quota: CodexQuotaView, refreshQuota: () -> Unit, agyQuota: AgyQuotaView, refreshAgyQuota: () -> Unit,
     pane: Pane, outlined: Boolean, onFocus: () -> Unit, onSwap: (String) -> Unit, onEnd: (String) -> Unit, menu: List<MenuEntry>,
 ) {
     Box(Modifier.fillMaxSize().focusOnPress(pane.id, onFocus)) {
@@ -146,7 +147,7 @@ internal fun PaneView(
             MoreMenu(menu, t, Modifier.align(Alignment.TopEnd).padding(Gap.xs))
         } else key(address) {
             ConversationPane(
-                app, sup, control, state, now, started, address, t, quota, refreshQuota,
+                app, sup, control, state, now, started, address, t, quota, refreshQuota, agyQuota, refreshAgyQuota,
                 onOpen = onSwap, onBack = null, onEnd = onEnd, paneItems = menu, modifier = Modifier.fillMaxSize(),
             )
         }

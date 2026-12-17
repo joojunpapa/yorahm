@@ -129,4 +129,13 @@ class BoardTest {
         )
         assertEquals(listOf(false, true), rows.map { it.subtask })
     }
+
+    @Test
+    fun `done preview strips markdown punctuation into a clean single line (D239)`() {
+        assertEquals(
+            "Updated README.md with build instructions",
+            cleanPreview("## Updated [README.md](file:///tmp/README.md) with **`build`** __instructions__"),
+        )
+        assertEquals("plain text", cleanPreview("  plain   text  "))
+    }
 }

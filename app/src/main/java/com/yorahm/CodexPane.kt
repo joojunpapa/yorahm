@@ -52,6 +52,7 @@ internal fun CodexPane(
     paneItems: List<MenuEntry>?,
     modifier: Modifier,
     showComposer: Boolean = true,
+    fallbackName: String = "Codex",
 ) {
     val address = session.address
     val context = LocalContext.current
@@ -106,7 +107,7 @@ internal fun CodexPane(
         Row {
             onBack?.let { TextButton(onClick = it) { Text(stringResource(R.string.back)) } }
             Text(
-                session.name ?: "Codex", Modifier.weight(1f).padding(Gap.s), color = t.text,
+                session.name ?: fallbackName, Modifier.weight(1f).padding(Gap.s), color = t.text,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             MoreMenu(

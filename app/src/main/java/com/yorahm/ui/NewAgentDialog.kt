@@ -57,6 +57,7 @@ fun NewAgentDialog(
     folders: List<String>,
     t: Tokens,
     loadCodexModels: suspend (host: String) -> List<com.yorahm.core.transcript.CodexTranscript.Model>,
+    loadAgyModels: suspend (host: String) -> List<com.yorahm.core.transcript.AgyTranscript.Model>,
     loadMcps: suspend (host: String) -> List<String>,
     loadAgents: suspend (host: String, project: String?) -> List<String>,
     loadFolders: suspend (host: String) -> com.yorahm.watch.SessionControl.Folders?,
@@ -73,9 +74,14 @@ fun NewAgentDialog(
     var mcps by remember { mutableStateOf(emptyList<String>()) }
     var personas by remember { mutableStateOf(emptyList<String>()) }
     val codex = spec.command == "codex"
+    val agy = spec.command == "agy"
     var codexModels by remember(host) { mutableStateOf(emptyList<com.yorahm.core.transcript.CodexTranscript.Model>()) }
+    var agyModels by remember(host) { mutableStateOf(emptyList<com.yorahm.core.transcript.AgyTranscript.Model>()) }
     LaunchedEffect(host, codex) {
         if (codex) codexModels = loadCodexModels(host).filter { LaunchSpec.usableModel(it.id) }
+    }
+    LaunchedEffect(host, agy) {
+        if (agy) agyModels = loadAgyModels(host).filter { LaunchSpec.usableModel(it.id) }
     }
     LaunchedEffect(host) { mcps = loadMcps(host).filter(LaunchSpec::usableMcp) }
     // D126: folders first — where this machine's sessions work, and what is under its base folders.
@@ -129,10 +135,11 @@ fun NewAgentDialog(
 
                 // D102 keeps the shell choice unavailable while agent presets select their own launch flags.
                 Label(stringResource(R.string.label_kind), t)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(!codex, { if (codex) choose(LaunchSpec()) }, { Text("Claude") })
-                    FilterChip(false, {}, { Text(stringResource(R.string.kind_later, "bash")) }, enabled = false)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(!codex && !agy, { if (codex || agy) choose(LaunchSpec()) }, { Text("Claude") })
                     FilterChip(codex, { if (!codex) choose(LaunchSpec(command = "codex")) }, { Text("Codex") })
+                    FilterChip(agy, { if (!agy) choose(LaunchSpec(command = "agy")) }, { Text("Antigravity") })
+                    FilterChip(false, {}, { Text(stringResource(R.string.kind_later, "bash")) }, enabled = false)
                 }
 
                 run {
@@ -144,50 +151,68 @@ fun NewAgentDialog(
                         Label(stringResource(R.string.saved_sets), t)
                         Pills(presets.map { it.name }, null, t) { name -> choose(presets.first { it.name == name }.spec) }
                     }
-                    if (codex) {
-                        Label(stringResource(R.string.model), t)
-                        val models = (codexModels.map { it.id } + listOfNotNull(spec.model)).distinct()
-                        Pills(listOf(default) + models, spec.model ?: default, t) {
-                            choose(spec.copy(model = it.takeUnless { v -> v == default }, effort = null))
-                        }
-                        Label(stringResource(R.string.codex_reasoning), t)
-                        val efforts = (codexModels.firstOrNull { it.id == spec.model }?.efforts
-                            ?: codexModels.flatMap { it.efforts }.distinct().ifEmpty { listOf("low", "medium", "high", "xhigh") })
-                            .filter { it in LaunchSpec.CODEX_EFFORTS }
-                        Pills(listOf(default) + (efforts + listOfNotNull(spec.effort)).distinct(), spec.effort ?: default, t) {
-                            choose(spec.copy(effort = it.takeUnless { v -> v == default }))
-                        }
-                        Label(stringResource(R.string.permission_mode), t)
-                        val approveForMe = stringResource(R.string.codex_approve_for_me)
-                        val selectedPermission = if (spec.permissionMode == "approveForMe") approveForMe else default
-                        Pills(listOf(default, approveForMe), selectedPermission, t) {
-                            choose(spec.copy(permissionMode = if (it == approveForMe) "approveForMe" else null))
-                        }
-                    } else {
-                        Label(stringResource(R.string.command_name), t)
-                        Pills(commandNames.filterNot { it == "codex" }, spec.command, t) { choose(spec.copy(command = it)) }
-                        Label(stringResource(R.string.model), t)
-                        Pills(listOf(default) + LaunchSpec.MODELS, spec.model ?: default, t) { choose(spec.copy(model = it.takeIf { v -> v != default })) }
-                        Label("effort", t)
-                        Pills(listOf(default) + LaunchSpec.EFFORTS, spec.effort ?: default, t) { choose(spec.copy(effort = it.takeIf { v -> v != default })) }
-                        Label(stringResource(R.string.permission_mode), t)
-                        Pills(listOf(default) + LaunchSpec.PERMISSION_MODES, spec.permissionMode ?: default, t) { choose(spec.copy(permissionMode = it.takeIf { v -> v != default })) }
-                        if (personas.isNotEmpty() || spec.agent != null) {
-                            Label(stringResource(R.string.persona), t)
-                            Pills(listOf(none) + (personas + listOfNotNull(spec.agent)).distinct(), spec.agent ?: none, t) { choose(spec.copy(agent = it.takeIf { v -> v != none })) }
-                        }
-                        if (mcps.isNotEmpty()) {
-                            Label("MCP", t)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                mcps.forEach { f ->
-                                    val on = f in spec.mcpConfigs
-                                    FilterChip(on, { choose(spec.copy(mcpConfigs = if (on) spec.mcpConfigs - f else spec.mcpConfigs + f)) }, { Text(f.substringAfterLast('/')) })
-                                }
+                    when {
+                        codex -> {
+                            Label(stringResource(R.string.model), t)
+                            val models = (codexModels.map { it.id } + listOfNotNull(spec.model)).distinct()
+                            Pills(listOf(default) + models, spec.model ?: default, t) {
+                                choose(spec.copy(model = it.takeUnless { v -> v == default }, effort = null))
+                            }
+                            Label(stringResource(R.string.codex_reasoning), t)
+                            val efforts = (codexModels.firstOrNull { it.id == spec.model }?.efforts
+                                ?: codexModels.flatMap { it.efforts }.distinct().ifEmpty { listOf("low", "medium", "high", "xhigh") })
+                                .filter { it in LaunchSpec.CODEX_EFFORTS }
+                            Pills(listOf(default) + (efforts + listOfNotNull(spec.effort)).distinct(), spec.effort ?: default, t) {
+                                choose(spec.copy(effort = it.takeUnless { v -> v == default }))
+                            }
+                            Label(stringResource(R.string.permission_mode), t)
+                            val approveForMe = stringResource(R.string.codex_approve_for_me)
+                            val selectedPermission = if (spec.permissionMode == "approveForMe") approveForMe else default
+                            Pills(listOf(default, approveForMe), selectedPermission, t) {
+                                choose(spec.copy(permissionMode = if (it == approveForMe) "approveForMe" else null))
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.telegram_channel), Modifier.weight(1f), style = SctType.row)
-                            Switch(spec.telegram, { choose(spec.copy(telegram = it)) })
+                        agy -> {
+                            Label(stringResource(R.string.model), t)
+                            val models = (agyModels.map { it.id } + listOfNotNull(spec.model)).distinct()
+                            Pills(listOf(default) + models, spec.model ?: default, t) {
+                                choose(spec.copy(model = it.takeUnless { v -> v == default }))
+                            }
+                            Label("effort", t)
+                            Pills(listOf(default) + LaunchSpec.AGY_EFFORTS, spec.effort ?: default, t) {
+                                choose(spec.copy(effort = it.takeUnless { v -> v == default }))
+                            }
+                            Label(stringResource(R.string.permission_mode), t)
+                            Pills(listOf(default) + LaunchSpec.AGY_MODES, spec.permissionMode ?: default, t) {
+                                choose(spec.copy(permissionMode = it.takeUnless { v -> v == default }))
+                            }
+                        }
+                        else -> {
+                            Label(stringResource(R.string.command_name), t)
+                            Pills(commandNames.filterNot { it == "codex" || it == "agy" }, spec.command, t) { choose(spec.copy(command = it)) }
+                            Label(stringResource(R.string.model), t)
+                            Pills(listOf(default) + LaunchSpec.MODELS, spec.model ?: default, t) { choose(spec.copy(model = it.takeIf { v -> v != default })) }
+                            Label("effort", t)
+                            Pills(listOf(default) + LaunchSpec.EFFORTS, spec.effort ?: default, t) { choose(spec.copy(effort = it.takeIf { v -> v != default })) }
+                            Label(stringResource(R.string.permission_mode), t)
+                            Pills(listOf(default) + LaunchSpec.PERMISSION_MODES, spec.permissionMode ?: default, t) { choose(spec.copy(permissionMode = it.takeIf { v -> v != default })) }
+                            if (personas.isNotEmpty() || spec.agent != null) {
+                                Label(stringResource(R.string.persona), t)
+                                Pills(listOf(none) + (personas + listOfNotNull(spec.agent)).distinct(), spec.agent ?: none, t) { choose(spec.copy(agent = it.takeIf { v -> v != none })) }
+                            }
+                            if (mcps.isNotEmpty()) {
+                                Label("MCP", t)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    mcps.forEach { f ->
+                                        val on = f in spec.mcpConfigs
+                                        FilterChip(on, { choose(spec.copy(mcpConfigs = if (on) spec.mcpConfigs - f else spec.mcpConfigs + f)) }, { Text(f.substringAfterLast('/')) })
+                                    }
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.telegram_channel), Modifier.weight(1f), style = SctType.row)
+                                Switch(spec.telegram, { choose(spec.copy(telegram = it)) })
+                            }
                         }
                     }
                     OutlinedTextField(spec.extra, { v -> runCatching { spec.copy(extra = v.replace('\n', ' ')) }.getOrNull()?.let(::choose) }, label = { Text(stringResource(R.string.extra_options)) }, singleLine = true)

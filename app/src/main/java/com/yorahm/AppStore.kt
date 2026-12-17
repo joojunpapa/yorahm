@@ -47,12 +47,16 @@ class AppStore(context: Context) {
         return Setup(config, SshCredentials(key, known))
     }
 
+    /** D241: what the running watch is built from, to tell whether Apply must reconnect. */
+    fun watchInputs(): com.yorahm.watch.WatchInputs? =
+        setup()?.let { com.yorahm.watch.WatchInputs(it.config, it.credentials.privateKey, toggles()) }
+
     // ── machines ──────────────────────────────────────────────────────────────────────────────────────────────
     fun hosts(): Hosts {
         val f = File(dir, "hosts.json").takeIf { it.isFile } ?: return Hosts(emptyList(), "")
         val json = JSONObject(f.readText())
         val a = json.getJSONArray("hosts")
-        val list = (0 until a.length()).map { i -> a.getJSONObject(i).run { SshHost(getString("name"), getString("address"), getString("user")) } }
+        val list = (0 until a.length()).map { i -> a.getJSONObject(i).run { SshHost(getString("name"), getString("address"), getString("user"), optInt("port", 22)) } }
         // D171: the machine picked for the background, or the first one when none is picked or the picked one is gone.
         val picked = json.optString("backgroundHost").takeIf { name -> list.any { it.name == name } }
         return Hosts(list, picked ?: list.firstOrNull()?.name.orEmpty())
@@ -158,6 +162,25 @@ class AppStore(context: Context) {
         }
     }
 
+    internal fun agyLaunch(address: String): AgyLaunch? = prefs.getString("agyLaunch/$address", null)?.let { raw ->
+        runCatching {
+            val entry = JSONObject(raw)
+            AgyLaunch(entry.getString("command"), entry.getString("ticket"), entry.getLong("startedAt"))
+        }.getOrNull()?.takeUnless { System.currentTimeMillis() - it.startedAt > CODEX_LAUNCH_TTL_MS }
+    }
+
+    internal fun saveAgyLaunch(address: String, launch: AgyLaunch?) = prefs.edit {
+        val key = "agyLaunch/$address"
+        if (launch == null) remove(key)
+        else {
+            for (entry in prefs.all.keys.filter { it.startsWith("agyLaunch/") }) {
+                if (agyLaunch(entry.substringAfter('/')) == null) remove(entry)
+            }
+            putString(key, JSONObject().put("command", launch.command).put("ticket", launch.ticket)
+                .put("startedAt", launch.startedAt).toString())
+        }
+    }
+
     fun savePreset(preset: Preset) {
         val kept = presets().filter { it.name != preset.name } + preset
         prefs.edit { putString("presets", JSONArray(kept.map { JSONObject().put("name", it.name).put("spec", json(it.spec)) }).toString()) }
@@ -177,6 +200,15 @@ class AppStore(context: Context) {
     fun saveUsageDisplay(display: UsageDisplay) {
         usageDisplay = display
         prefs.edit { putString("usageDisplay", display.name) }
+    }
+
+    /** D239: single-line last-reply preview for done sessions in the list (default on). */
+    var donePreview by mutableStateOf(prefs.getBoolean("donePreview", true))
+        private set
+
+    fun saveDonePreview(enabled: Boolean) {
+        donePreview = enabled
+        prefs.edit { putBoolean("donePreview", enabled) }
     }
 
     /** D131·D33: the wide screen's panes and tabs, per workspace — restored when the app opens again (D34). */

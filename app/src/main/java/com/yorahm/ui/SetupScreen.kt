@@ -180,6 +180,15 @@ fun SetupScreen(
             }
         }
 
+        // D239: single-line preview of the last reply on done rows in the session list.
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(stringResource(R.string.list_done_preview), color = t.text, style = SctType.row)
+                Text(stringResource(R.string.list_done_preview_note), color = t.muted, style = SctType.meta)
+            }
+            androidx.compose.material3.Switch(store.donePreview, store::saveDonePreview)
+        }
+
         Heading(stringResource(R.string.folders_heading), t)
         Text(stringResource(R.string.folders_note), color = t.muted, style = SctType.meta)
         for (h in store.hosts().list) {

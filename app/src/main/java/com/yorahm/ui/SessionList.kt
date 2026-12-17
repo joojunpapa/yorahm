@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
+import com.yorahm.watch.AgyQuotaReading
+import com.yorahm.watch.AgyQuotaView
 import com.yorahm.watch.CodexQuotaReading
 import com.yorahm.core.hc.WeekUsage
 import androidx.compose.material3.TextButton
@@ -44,6 +46,7 @@ import com.yorahm.core.state.ago
 import com.yorahm.core.state.answeredAtMs
 import com.yorahm.core.state.Section
 import com.yorahm.core.state.boardRows
+import com.yorahm.core.state.cleanPreview
 import com.yorahm.watch.Link
 import com.yorahm.watch.WatchState
 import androidx.compose.ui.res.stringResource
@@ -55,6 +58,7 @@ import com.yorahm.R
 fun SessionList(
     state: WatchState, nowMs: Long, t: Tokens, usage: WeekUsage?,
     display: UsageDisplay, quota: CodexQuotaView, showQuota: Boolean, refreshingQuota: Boolean, refreshQuota: () -> Unit,
+    agyQuota: AgyQuotaView, showAgyQuota: Boolean, refreshingAgyQuota: Boolean, refreshAgyQuota: () -> Unit,
     onOpen: (String) -> Unit, onNew: () -> Unit, onEnd: (String) -> Unit,
     onSettings: () -> Unit, modifier: Modifier = Modifier,
     /** D131: on a wide screen a row can be dragged to a pane; this is the drag. */
@@ -69,6 +73,8 @@ fun SessionList(
     menuOnHover: Boolean = false,
     /** D151: the desk's sidebar sits one step up from the panes, which takes the place of a line between them. */
     background: androidx.compose.ui.graphics.Color = t.background,
+    /** D239: show a single-line last-reply preview on done sessions when available. */
+    donePreview: Boolean = true,
 ) {
     val live = boardRows(state.sessions.values) // D145: waiting, working, the rest — phone and desk, as hcl
     var hovered by remember { mutableStateOf(false) }
@@ -89,6 +95,7 @@ fun SessionList(
     }
     val counts = live.filter { !it.subtask }.groupingBy { it.section }.eachCount()
     val codexReadings = quota.summaries(nowMs)
+    val agyReadings = agyQuota.summaries(nowMs)
     var expandedQuota by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(
         modifier.background(background).then(if (holdWhileHovered) Modifier.hoverFlag { hovered = it } else Modifier),
@@ -120,6 +127,32 @@ fun SessionList(
                 QuotaRefreshButton(refreshingQuota, refreshQuota)
             }
         }
+        for (reading in agyReadings) {
+            val key = "agy-quota:${reading.source}"
+            item(key = key) {
+                AgyUsageRow(
+                    reading, nowMs, display, t, showSource = agyReadings.size > 1,
+                    expanded = expandedQuota == key,
+                    onToggle = { expandedQuota = if (expandedQuota == key) null else key },
+                    refreshing = refreshingAgyQuota, refresh = refreshAgyQuota,
+                )
+            }
+        }
+        if (showAgyQuota && agyReadings.isEmpty()) item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Gap.l), verticalAlignment = Alignment.CenterVertically) {
+                if (!refreshingAgyQuota) {
+                    val reason = when {
+                        agyQuota.unauthenticated() -> R.string.agy_quota_unauthenticated
+                        agyQuota.missing() -> R.string.agy_quota_missing
+                        else -> R.string.agy_quota_unavailable
+                    }
+                    Text(stringResource(reason), Modifier.weight(1f), color = t.muted, style = SctType.meta)
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                AgyQuotaRefreshButton(refreshingAgyQuota, refreshAgyQuota)
+            }
+        }
         if (rows.isEmpty() && state.links.isNotEmpty() && state.links.values.none { it == Link.UP }) item {
             Text(
                 stringResource(R.string.list_connect_failed),
@@ -129,7 +162,7 @@ fun SessionList(
         items(entries, key = { it.first }, contentType = { it.second::class }) { (_, entry) ->
             when (entry) {
                 is Section -> SectionHeader(entry, counts[entry] ?: 0, t)
-                is BoardRow -> SessionRow(entry, state, nowMs, t, onOpen, onEnd, rowModifier, menuOnHover)
+                is BoardRow -> SessionRow(entry, state, nowMs, t, onOpen, onEnd, rowModifier, menuOnHover, donePreview)
             }
         }
         // The board shows live sessions only (like hcl); ended ones that were not removed stay in hc until rm (D98).
@@ -240,6 +273,74 @@ private fun QuotaRefreshButton(refreshing: Boolean, refresh: () -> Unit, modifie
 }
 
 @Composable
+private fun AgyQuotaRefreshButton(refreshing: Boolean, refresh: () -> Unit, modifier: Modifier = Modifier) {
+    TextButton(onClick = refresh, enabled = !refreshing, modifier = modifier) {
+        Text(
+            stringResource(if (refreshing) R.string.agy_quota_refreshing else R.string.agy_quota_refresh),
+            style = SctType.meta,
+        )
+    }
+}
+
+@Composable
+private fun AgyUsageRow(
+    reading: AgyQuotaReading, nowMs: Long, display: UsageDisplay, t: Tokens,
+    showSource: Boolean, expanded: Boolean, onToggle: () -> Unit, refreshing: Boolean, refresh: () -> Unit,
+) {
+    val primaryGroup = reading.groups.firstOrNull { "gemini" in it.name.lowercase() } ?: reading.groups.firstOrNull()
+    val week = primaryGroup?.activeBucket("weekly", nowMs)
+    val title = week?.let {
+        val base = stringResource(R.string.agy_usage_week, display.format(it.used))
+        listOfNotNull(base, it.resetAt?.let { r -> usageResetLabel(r) }).joinToString(" · ")
+    } ?: "Antigravity"
+    val source = if (showSource) reading.source else null
+    val stale = if (reading.stale) stringResource(R.string.codex_quota_last_recorded) else null
+    val label = listOfNotNull(title, source, stale).joinToString(" · ")
+    val action = stringResource(if (expanded) R.string.agy_quota_collapse else R.string.agy_quota_expand)
+    Column(Modifier.fillMaxWidth().padding(horizontal = Gap.l)) {
+        Column(
+            Modifier.fillMaxWidth()
+                .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
+                .padding(vertical = Gap.xs),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(label, Modifier.weight(1f), color = t.muted, style = SctType.meta)
+                Icon(
+                    SctIcons.Down, contentDescription = null,
+                    modifier = Modifier.size(Gap.l).rotate(if (expanded) 180f else 0f), tint = t.muted,
+                )
+            }
+            week?.let { UsageMeter(it.used, t, display) }
+        }
+        if (expanded) {
+            for (group in reading.groups) {
+                val isPrimary = group == primaryGroup
+                val activeBuckets = group.buckets.mapNotNull { it.active(nowMs) }
+                val shownBuckets = if (isPrimary && week != null) activeBuckets.filterNot { it.window == "weekly" } else activeBuckets
+                for (bucket in shownBuckets) {
+                    val windowLabel = when (bucket.window) {
+                        "weekly" -> stringResource(R.string.codex_weekly)
+                        "5h" -> stringResource(R.string.codex_hours, 5)
+                        else -> bucket.name.ifBlank { bucket.window }
+                    }
+                    val prefix = if (reading.groups.size > 1) "${group.name} · " else ""
+                    val reset = bucket.resetAt?.let { " · ${usageResetLabel(it)}" }.orEmpty()
+                    Text(
+                        "$prefix$windowLabel ${display.format(bucket.used)}$reset",
+                        Modifier.padding(top = Gap.xs), color = t.muted, style = SctType.meta,
+                    )
+                    UsageMeter(bucket.used, t, display)
+                }
+            }
+            agyQuotaSourceLabel(reading, includeSource = false)?.let {
+                Text(it, Modifier.padding(top = Gap.xs), color = t.muted, style = SctType.meta)
+            }
+            AgyQuotaRefreshButton(refreshing, refresh, Modifier.align(Alignment.End))
+        }
+    }
+}
+
+@Composable
 private fun UsageBar(label: String, used: Int, t: Tokens, display: UsageDisplay) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Gap.l, vertical = Gap.xs)) {
         Text(label, color = t.muted, style = SctType.meta)
@@ -270,7 +371,7 @@ private fun SectionHeader(section: Section, count: Int, t: Tokens) {
 @Composable
 private fun SessionRow(
     row: BoardRow, state: WatchState, nowMs: Long, t: Tokens, onOpen: (String) -> Unit, onEnd: (String) -> Unit,
-    rowModifier: (String) -> Modifier, menuOnHover: Boolean,
+    rowModifier: (String) -> Modifier, menuOnHover: Boolean, donePreview: Boolean,
 ) {
     val session = state.sessions[row.address]
     val indent = (row.depth * 18).dp
@@ -302,7 +403,17 @@ private fun SessionRow(
                 val sub = listOfNotNull(session?.cwd?.substringAfterLast('/'), row.address.substringBefore('/')).joinToString(" · ")
                 Text(sub + (row.parentElsewhere?.let { "  ← $it" } ?: ""), color = t.muted, style = SctType.meta)
             }
-            if (row.msg.isNotBlank()) Text(row.msg, color = t.muted, style = SctType.meta, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val isDone = !row.subtask && session?.state == DisplayState.DONE
+            val shownMsg = when {
+                row.msg.isBlank() -> ""
+                isDone && !donePreview -> ""
+                isDone -> cleanPreview(row.msg)
+                else -> row.msg
+            }
+            if (shownMsg.isNotBlank()) Text(
+                shownMsg, color = t.muted, style = SctType.meta,
+                maxLines = if (isDone) 1 else 2, overflow = TextOverflow.Ellipsis,
+            )
         }
         if (!row.subtask) RowMenu(row.address, t, onEnd, shown = !menuOnHover || over, Modifier.align(Alignment.CenterVertically))
     }

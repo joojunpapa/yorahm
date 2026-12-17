@@ -5,7 +5,7 @@
 ![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84)
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-**Your Claude Code and Codex sessions on your phone and Samsung DeX, connected straight to your own machines.**
+**Your Claude Code, Codex and Antigravity CLI sessions on your phone and Samsung DeX, connected straight to your own machines.**
 
 <p align="center">
   <img src="docs/images/large-screen.png" alt="Yorahm on a large screen: the session list and five conversations in tab groups and split panes">
@@ -18,12 +18,12 @@
 ## Why Yorahm
 
 - **No server in between.** No Yorahm server, relay or account. Alerts come over the app's own SSH connection, not
-  through Firebase or any other push service. Your agents still talk to Anthropic or OpenAI as usual.
+  through Firebase or any other push service. Your agents still talk to Anthropic, OpenAI or Google as usual.
 - **Reads like a chat.** Tool steps fold into one line, permission prompts and questions get buttons, and pictures
   and files go both ways.
 - **Made for big screens.** On a tablet or DeX: up to six tab groups, up to four panes per tab, and keyboard
   shortcuts for all of it.
-- **Your sessions as they are.** Plain `claude` and `codex` in [herdr-core](https://herdr.dev/core/) (`hc`)
+- **Your sessions as they are.** Plain `claude`, `codex` and `agy` in [herdr-core](https://herdr.dev/core/) (`hc`)
   terminals, with no wrapper command. Sessions from all your machines share one list, the ones waiting for you on top.
 - **The key stays on the phone.** The SSH key is made on the phone and never leaves it. Each machine accepts it only
   from Tailscale addresses, with port forwarding and SSH terminal (PTY) allocation turned off.
@@ -32,11 +32,12 @@
 
 - Android 14 or newer. There is no iOS app.
 - Each machine needs `hc`, and the phone and every machine need [Tailscale](https://tailscale.com/).
-- Claude Code and Codex CLI only. A Codex session already on the shared Codex server can be read in the
-  conversation view; type into it from the terminal view ([Codex](docs/guide.md#codex)).
+- Claude Code, Codex CLI and Antigravity CLI (`agy`) only. A Codex session already on the shared Codex server can be
+  read in the conversation view; type into it from the terminal view ([Codex](docs/guide.md#codex)). In Antigravity
+  CLI, per-session model and effort overrides are set when starting a new session ([Antigravity CLI](docs/guide.md#antigravity-cli)).
 - Alerts while the app is closed need one machine that is always on.
-- Tested on Linux only: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.175, Python 3.10–3.14,
-  Android 16 and 17.
+- Tested on Linux only: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.175, Antigravity CLI 1.5.32,
+  Python 3.10–3.14, Android 16 and 17.
 - Early version, not in a store yet.
 - Under consideration: ways to use it without self-hosting or without Tailscale.
 
@@ -53,7 +54,7 @@ certificate SHA-256 digest: e84fd48388ed46d1c780c25591838ebcf56cc94079565b9c4f2d
 Or [build it yourself](docs/guide.md#build-from-source) with `./gradlew :app:assembleDebug`.
 
 **2. Set up your machines.** First put the phone and every machine on the same Tailscale network, and sign in to
-Claude Code or Codex where you will use them. Then, on a PC that can already SSH into each machine with a key, run:
+Claude Code, Codex or Antigravity CLI where you will use them. Then, on a PC that can already SSH into each machine with a key, run:
 
 ```sh
 git clone https://github.com/joojunpapa/yorahm && cd yorahm
@@ -71,7 +72,7 @@ The app now lists the sessions of every machine. To do it all without an agent, 
 
 ## More
 
-- [Guide](docs/guide.md): screens, Codex, keyboard shortcuts, pairing, how it works, building from source
+- [Guide](docs/guide.md): screens, Codex, Antigravity CLI, keyboard shortcuts, pairing, how it works, building from source
 - [Reporting a problem](docs/guide.md#reporting-a-problem) · [Contributing](CONTRIBUTING.md)
 - Security problems: report them privately under the *Security* tab (*Report a vulnerability*), not in an issue.
 
@@ -80,4 +81,4 @@ The app now lists the sessions of every machine. To do it all without an agent, 
 Copyright (C) 2026 the Yorahm authors. Licensed under the [Apache License 2.0 (Apache-2.0)](LICENSE).
 The libraries it includes and their licenses are listed in the app under Settings → *Open-source licenses*.
 
-Yorahm is an independent project, not affiliated with Herdr, Anthropic or OpenAI.
+Yorahm is an independent project, not affiliated with Herdr, Anthropic, OpenAI or Google.

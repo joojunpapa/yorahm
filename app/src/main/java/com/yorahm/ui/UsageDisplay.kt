@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.yorahm.R
+import com.yorahm.watch.AgyQuotaReading
 import com.yorahm.watch.CodexQuotaReading
 import com.yorahm.watch.WatchState
 import java.time.Instant
@@ -80,5 +81,65 @@ internal fun codexChatUsage(
             "$window ${display.format(limit.used)} · ${usageResetLabel(limit.resetAt)}"
         },
         source = quotaSourceLabel(reading, state, includeSource = false),
+    )
+}
+
+@Composable
+internal fun agyQuotaSourceLabel(reading: AgyQuotaReading, includeSource: Boolean): String? {
+    val source = if (includeSource || reading.stale) reading.source else null
+    val time = reading.checkedAtMs?.let { quotaTime(it / 1000) }
+    val freshness = when {
+        reading.stale && time != null -> stringResource(R.string.codex_quota_last_checked, time)
+        time != null -> stringResource(R.string.codex_quota_checked, time)
+        else -> null
+    }
+    return listOfNotNull(source, freshness).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+}
+
+@Composable
+internal fun agyChatUsage(
+    reading: AgyQuotaReading, now: Long, display: UsageDisplay, activeModel: String? = null,
+): CodexChatUsage? {
+    val activeGroups = reading.groups.mapNotNull { group ->
+        val buckets = group.buckets.mapNotNull { it.active(now) }
+        if (buckets.isEmpty()) null else group.name to buckets
+    }
+    if (activeGroups.isEmpty()) return null
+    val isThirdParty = activeModel?.startsWith("claude-") == true || activeModel?.startsWith("gpt-") == true
+    val primaryGroup = activeGroups.firstOrNull { (name, _) ->
+        if (isThirdParty) "claude" in name.lowercase() || "gpt" in name.lowercase()
+        else "gemini" in name.lowercase()
+    } ?: activeGroups.first()
+    val primaryWeekly = primaryGroup.second.firstOrNull { it.window == "weekly" }
+    val primaryFiveHour = primaryGroup.second.firstOrNull { it.window == "5h" }
+    val summaryParts = buildList {
+        val pairs = listOfNotNull(
+            primaryFiveHour?.let { stringResource(R.string.codex_hours, 5) to it.used },
+            primaryWeekly?.let { stringResource(R.string.codex_weekly) to it.used },
+        ).ifEmpty { primaryGroup.second.map { it.window to it.used } }
+        pairs.forEachIndexed { index, (label, used) ->
+            val pct = if (index == pairs.lastIndex) display.format(used) else "${display.percent(used)}%"
+            add("$label $pct")
+        }
+        if (reading.stale) add(stringResource(R.string.codex_quota_last_recorded))
+    }
+    val detailLines = buildList {
+        for ((groupName, buckets) in activeGroups) {
+            for (bucket in buckets) {
+                val windowLabel = when (bucket.window) {
+                    "weekly" -> stringResource(R.string.codex_weekly)
+                    "5h" -> stringResource(R.string.codex_hours, 5)
+                    else -> bucket.name.ifBlank { bucket.window }
+                }
+                val reset = bucket.resetAt?.let { " · ${usageResetLabel(it)}" }.orEmpty()
+                val prefix = if (activeGroups.size > 1) "$groupName · " else ""
+                add("$prefix$windowLabel ${display.format(bucket.used)}$reset")
+            }
+        }
+    }
+    return CodexChatUsage(
+        summary = summaryParts.joinToString(" · "),
+        windows = detailLines,
+        source = agyQuotaSourceLabel(reading, includeSource = false),
     )
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.yorahm.core.hc.WeekUsage
+import com.yorahm.watch.AgyQuotaView
 import com.yorahm.watch.CodexQuotaView
 import com.yorahm.core.layout.SpawnPlace
 import com.yorahm.core.layout.Command
@@ -82,6 +83,10 @@ fun Desk(
     showQuota: Boolean,
     refreshingQuota: Boolean,
     refreshQuota: () -> Unit,
+    agyQuota: AgyQuotaView,
+    showAgyQuota: Boolean,
+    refreshingAgyQuota: Boolean,
+    refreshAgyQuota: () -> Unit,
     t: Tokens,
     requested: String?,
     onRequestTaken: () -> Unit,
@@ -190,16 +195,19 @@ fun Desk(
     Box(modifier.onPreviewKeyEvent(::onKey).onFocusChanged { holding = it.hasFocus }.focusRequester(keys).focusable()) {
         Row(Modifier.fillMaxSize()) {
             SessionList(
-                state, now, t, usage, app.store.usageDisplay, quota, showQuota, refreshingQuota, refreshQuota,
+                state, now, t, usage, app.store.usageDisplay,
+                quota, showQuota, refreshingQuota, refreshQuota,
+                agyQuota, showAgyQuota, refreshingAgyQuota, refreshAgyQuota,
                 onOpen = ::request, onNew = onNew, onEnd = onEnd, onSettings = onSettings,
                 modifier = Modifier.width(SIDEBAR).fillMaxHeight(),
                 rowModifier = { address -> Modifier.dragSource(Dragged.Session(address), startDrag, moveDrag, endDrag) },
                 holdWhileHovered = true, menuOnHover = true, background = t.raised,
+                donePreview = app.store.donePreview,
             )
             val outlined = Layouts.paneBounds(layout).size > 1
             val drawPane = rememberUpdatedState<@Composable (Pane, Group) -> Unit> { pane, group ->
                 PaneView(
-                    app, sup, control, state, now, started, t, quota, refreshQuota, pane, outlined = outlined && pane.id == layout.focusedPane,
+                    app, sup, control, state, now, started, t, quota, refreshQuota, agyQuota, refreshAgyQuota, pane, outlined = outlined && pane.id == layout.focusedPane,
                     onFocus = { change { Layouts.focusPane(it, pane.id) } },
                     onSwap = { next -> change { Layouts.swap(it, pane.id, next) } },
                     onEnd = onEnd,

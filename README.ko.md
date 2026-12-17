@@ -5,7 +5,7 @@
 ![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84)
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-**요람은 내 기기에서 돌아가는 Claude Code와 Codex 세션을 폰과 삼성 DeX에서 보고 다루는 앱입니다. 중간 서버 없이 내 기기에 바로 연결합니다.**
+**요람은 내 기기에서 돌아가는 Claude Code, Codex, Antigravity CLI 세션을 폰과 삼성 DeX에서 보고 다루는 앱입니다. 중간 서버 없이 내 기기에 바로 연결합니다.**
 
 <p align="center">
   <img src="docs/images/large-screen.png" alt="큰 화면의 요람: 세션 목록과 탭 묶음·창 나누기로 펼친 대화 다섯 개">
@@ -19,12 +19,12 @@
 ## 특징
 
 - **중간 서버 없음.** 요람 서버도, 중계 서버도, 계정도 없습니다. 알림도 앱의 SSH 연결로 받고 Firebase 같은 푸시
-  서비스를 거치지 않습니다. 에이전트가 Anthropic이나 OpenAI와 통신하는 부분은 평소와 같습니다.
+  서비스를 거치지 않습니다. 에이전트가 Anthropic, OpenAI, Google과 통신하는 부분은 평소와 같습니다.
 - **채팅 같은 대화 화면.** 도구 실행 단계는 한 줄로 접히고, 권한 요청과 질문에는 버튼으로 답합니다. 사진과 파일도
   주고받습니다.
 - **큰 화면 지원.** 태블릿과 DeX에서 탭 묶음을 6개까지 띄우고 탭마다 창을 4칸까지 나눕니다. 모든 조작에 단축키가
   있습니다.
-- **쓰던 세션 그대로.** [herdr-core](https://herdr.dev/core/)(`hc`) 터미널에서 실행한 `claude`와 `codex`를 감싸는
+- **쓰던 세션 그대로.** [herdr-core](https://herdr.dev/core/)(`hc`) 터미널에서 실행한 `claude`, `codex`, `agy`를 감싸는
   명령 없이 그대로 씁니다. 여러 기기의 세션이 한 목록에 모이고, 내 응답이 필요한 세션이 위로 올라옵니다.
 - **키는 폰에만.** SSH 키는 폰에서 만들어지고 밖으로 나가지 않습니다. 각 기기는 이 키를 Tailscale 주소에서만
   받아들이고, 포트 포워딩과 SSH 터미널(PTY) 할당은 막혀 있습니다.
@@ -33,11 +33,12 @@
 
 - 안드로이드 14 이상만 지원합니다. iOS 앱은 없습니다.
 - 각 기기에 `hc`가, 폰과 모든 기기에 [Tailscale](https://tailscale.com/)이 있어야 합니다.
-- 에이전트는 Claude Code와 Codex CLI만 지원합니다. 공유 Codex 서버에 이미 있는 Codex 세션은 대화 화면에서 읽고,
-  입력은 터미널 화면에서 합니다([Codex](docs/guide.ko.md#codex)).
+- 에이전트는 Claude Code, Codex CLI, Antigravity CLI(`agy`)만 지원합니다. 공유 Codex 서버에 이미 있는 Codex 세션은
+  대화 화면에서 읽고, 입력은 터미널 화면에서 합니다([Codex](docs/guide.ko.md#codex)). Antigravity CLI의 세션 전용
+  모델과 effort는 새 세션을 열 때 지정합니다([Antigravity CLI](docs/guide.ko.md#antigravity-cli)).
 - 앱을 닫은 동안 알림을 받으려면 항상 켜 두는 기기가 하나 있어야 합니다.
-- 리눅스에서만 시험했습니다: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.175, Python
-  3.10–3.14, 안드로이드 16·17.
+- 리눅스에서만 시험했습니다: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.175, Antigravity CLI
+  1.5.32, Python 3.10–3.14, 안드로이드 16·17.
 - 초기 버전이고 아직 스토어에 없습니다.
 - 검토 중: 셀프호스팅이나 Tailscale 없이 쓰는 방식.
 
@@ -52,8 +53,8 @@ certificate SHA-256 digest: e84fd48388ed46d1c780c25591838ebcf56cc94079565b9c4f2d
 
 `./gradlew :app:assembleDebug`로 [직접 빌드](docs/guide.ko.md#소스에서-빌드)해도 됩니다.
 
-**2. 기기 설정.** 먼저 폰과 모든 기기를 같은 Tailscale 네트워크에 연결하고, 쓰려는 기기에서 Claude Code나 Codex에
-로그인해 둡니다. 그다음 각 기기에 SSH 키로 접속할 수 있는 PC에서 다음을 실행합니다.
+**2. 기기 설정.** 먼저 폰과 모든 기기를 같은 Tailscale 네트워크에 연결하고, 쓰려는 기기에서 Claude Code, Codex,
+Antigravity CLI 중 쓸 에이전트에 로그인해 둡니다. 그다음 각 기기에 SSH 키로 접속할 수 있는 PC에서 다음을 실행합니다.
 
 ```sh
 git clone https://github.com/joojunpapa/yorahm && cd yorahm
@@ -71,7 +72,7 @@ Codex도 같은 문장으로 `codex "..."`를 실행하면 됩니다. 에이전�
 
 ## 더 보기
 
-- [안내서](docs/guide.ko.md): 화면, Codex, 단축키, 짝짓기, 동작 방식, 소스에서 빌드
+- [안내서](docs/guide.ko.md): 화면, Codex, Antigravity CLI, 단축키, 짝짓기, 동작 방식, 소스에서 빌드
 - [문제 신고](docs/guide.ko.md#문제-신고) · [CONTRIBUTING](CONTRIBUTING.md)(영어)
 - 보안 문제는 이슈 대신 저장소의 *Security* 탭(*Report a vulnerability*)으로 비공개로 신고합니다.
 
@@ -80,4 +81,4 @@ Codex도 같은 문장으로 `codex "..."`를 실행하면 됩니다. 에이전�
 Copyright (C) 2026 the Yorahm authors. [Apache License 2.0 (Apache-2.0)](LICENSE)을 따릅니다.
 앱에 든 라이브러리와 그 라이선스는 앱의 설정 → *오픈소스 라이선스*에서 확인할 수 있습니다.
 
-Yorahm은 독립 프로젝트이며 Herdr·Anthropic·OpenAI와 관계가 없습니다.
+Yorahm은 독립 프로젝트이며 Herdr·Anthropic·OpenAI·Google과 관계가 없습니다.

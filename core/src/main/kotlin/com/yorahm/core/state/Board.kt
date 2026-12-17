@@ -82,3 +82,15 @@ private fun word(s: Session) = if (s.state == DisplayState.BACKGROUND) "backgrou
 
 /** One row per line: control characters a message may carry become spaces. */
 private fun clean(text: String) = text.replace(Regex("[\n\r\t\u001f]"), " ")
+
+/**
+ * Strips common Markdown punctuation for a single-line done preview in the session list (D239).
+ */
+fun cleanPreview(text: String): String = text
+    .replace(Regex("""\[([^\]\n]+)]\([^)\n]+\)"""), "$1")
+    .replace(Regex("""^#{1,6}\s+"""), "")
+    .replace("`", "")
+    .replace("**", "")
+    .replace("__", "")
+    .replace(Regex("""\s+"""), " ")
+    .trim()
