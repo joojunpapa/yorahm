@@ -30,6 +30,13 @@ object ActionCommands {
         return helper.command("send", t(terminal), RemotePython.b64(text))
     }
 
+    /** D233: files already on the machine ([paths]) and words, pasted apart as a person would, then Enter. */
+    fun sendFiles(terminal: String, paths: List<String>, text: String): String {
+        require(paths.isNotEmpty() && paths.all { it.startsWith("/") && '\n' !in it })
+        val json = JsonArray(paths.map { kotlinx.serialization.json.JsonPrimitive(it) }).toString()
+        return helper.command("send_files", t(terminal), RemotePython.b64(json), if (text.isBlank()) "-" else RemotePython.b64(text))
+    }
+
     fun keys(terminal: String, keys: List<String>): String = helper.command("keys", t(terminal), *k(keys))
 
     /** A / command that starts no turn — /model, /effort (D103): fast as keys when the input box is empty. */

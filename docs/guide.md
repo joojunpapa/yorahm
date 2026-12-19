@@ -6,7 +6,7 @@
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="images/photo-sent.png" width="280" alt="A reference picture sent from the phone to Claude Code"><br><sub>Send a picture or file to the agent. It is uploaded to <code>~/sct-files</code> on that machine</sub></td>
+    <td align="center" width="50%"><img src="images/photo-sent.png" width="280" alt="A reference picture sent from the phone to Claude Code"><br><sub>Send a picture or file to the agent. It is uploaded to <code>~/yorahm-files</code> on that machine</sub></td>
     <td align="center" width="50%"><img src="images/photo-received.png" width="280" alt="An image from Claude Code shown as a preview on the phone"><br><sub>Pictures the agent makes show up right in the conversation</sub></td>
   </tr>
   <tr>

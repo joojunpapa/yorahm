@@ -116,7 +116,7 @@ class SpawnTest {
     @Test
     fun `the skill names the label and every place word, and keeps the parent`() {
         val text = SpawnSkill.TEXT
-        assertTrue(text.startsWith("---\nname: sct-window\n"), text.take(40))
+        assertTrue(text.startsWith("---\nname: yorahm-window\n"), text.take(40))
         assertTrue("--label sct.place=<place>" in text)
         for (p in SpawnPlace.entries) assertTrue("`${p.word}`" in text, p.word)
         assertTrue("never pass `--no-parent`" in text)

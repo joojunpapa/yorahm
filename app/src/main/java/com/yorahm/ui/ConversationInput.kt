@@ -1,6 +1,21 @@
 package com.yorahm.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import com.yorahm.core.input.Attachments
+import com.yorahm.core.transcript.FileKind
+import com.yorahm.core.transcript.Previews
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,6 +104,11 @@ fun ConversationInput(
     /** D24: files in the session's folder holding the words after @. */
     onMention: suspend (String) -> List<String> = { emptyList() },
     codex: Boolean = false,
+    /** D233: files picked for this message, shown in the box with an × each; they go up when it is sent. */
+    attachments: List<Attachments.Pending> = emptyList(),
+    /** By a card's copy: copying or going up (a turning circle), up (a tick), or failed (a red edge). */
+    attachmentStages: Map<String, Attachments.Stage> = emptyMap(),
+    onTakeBack: (Attachments.Pending) -> Unit = {},
 ) {
     val state = session?.state
     val question = rememberQuestion(prompt as? Prompt.Question, actions)
@@ -120,12 +140,23 @@ fun ConversationInput(
         FileMentions(text, onMention, t) { path -> onText(text.substring(0, text.lastIndexOf('@') + 1) + path + " ") }
         // D151: one rounded box holding +, the words and the send button (the gap between box and button is gone with
         // it). Buttons stay at the bottom while the words grow upward.
-        Row(
+        Column(
             Modifier.fillMaxWidth().background(t.raised, Corner.floating).border(1.dp, t.line, Corner.floating).padding(Gap.xs + 2.dp),
+            verticalArrangement = Arrangement.spacedBy(Gap.xs),
+        ) {
+        if (attachments.isNotEmpty()) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = Gap.xs, top = Gap.xs), horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
+                attachments.forEach { file -> PendingCard(file, attachmentStages[file.local], enabled = !busy, t) { onTakeBack(file) } }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Gap.s),
         ) {
             val blocked = state == DisplayState.BLOCKED && freeAnswer == null
-            val canSend = text.isNotBlank() && !busy && !blocked && (!codex || !menuOpen)
+            // D233: files alone are a message too (a picture with no words).
+            val canSend = (text.isNotBlank() || (attachments.isNotEmpty() && freeAnswer == null)) && !busy &&
+                attachmentStages.values.none { it == Attachments.Stage.COPYING } && !blocked && (!codex || !menuOpen)
             // Cleared first: a refused send (blocked command, open menu) puts the words back (D118·D119).
             val send = {
                 val words = text
@@ -157,8 +188,57 @@ fun ConversationInput(
                 )
             }
         }
+        }
     }
 }
+
+/** D233: a picked file waiting in the box — its picture (or its name), and an × that takes it back. */
+@Composable
+private fun PendingCard(file: Attachments.Pending, stage: Attachments.Stage?, enabled: Boolean, t: Tokens, onTakeBack: () -> Unit) {
+    val kind = Previews.kindOf(file.name)
+    val copying = stage == Attachments.Stage.COPYING
+    val picture by produceState<ImageBitmap?>(null, file.local, copying) {
+        if (copying) return@produceState
+        value = if (kind == FileKind.OTHER) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { localThumb(file.local, kind) }
+    }
+    val edge = if (stage == Attachments.Stage.FAILED) Modifier.border(2.dp, t.error, Corner.control) else Modifier
+    Box(Modifier.size(64.dp).then(edge).clip(Corner.control).background(t.raisedHigh)) {
+        picture?.let { Image(it, file.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+            ?: Column(Modifier.fillMaxSize().padding(4.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(if (kind == FileKind.VIDEO) "🎞" else "📄", style = SctType.sub)
+                Text(file.name, color = t.text, style = SctType.tiny, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        if (kind == FileKind.VIDEO && picture != null && stage == null) Text("▶", Modifier.align(Alignment.Center), color = Color.White, style = SctType.sub)
+        // As the Gemini app shows a picture going up: dimmed, a circle turning in the middle; a tick once it is up.
+        when (stage) {
+            Attachments.Stage.COPYING, Attachments.Stage.UPLOADING -> Box(Modifier.fillMaxSize().background(Color(0x88000000)), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.5.dp)
+            }
+            Attachments.Stage.SENT -> Box(Modifier.fillMaxSize().background(Color(0x44000000)), contentAlignment = Alignment.Center) {
+                Text("✓", color = Color.White, style = SctType.title)
+            }
+            else -> Unit
+        }
+        Box(
+            Modifier.align(Alignment.TopEnd).padding(3.dp).size(22.dp).clip(CircleShape).background(Color(0xCC000000))
+                .clickable(enabled = enabled, onClick = onTakeBack),
+            contentAlignment = Alignment.Center,
+        ) { Text("✕", color = Color.White, style = SctType.tiny) }
+    }
+}
+
+/** A small picture of a file on the phone, made smaller as it is read. */
+private fun localThumb(path: String, kind: FileKind): ImageBitmap? = runCatching {
+    if (kind == FileKind.VIDEO) {
+        android.media.ThumbnailUtils.createVideoThumbnail(java.io.File(path), android.util.Size(192, 192), null).asImageBitmap()
+    } else {
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(path, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= 192 && bounds.outHeight / (sample * 2) >= 192) sample *= 2
+        android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
+    }
+}.getOrNull()
 
 /** The line over the input box: what the session is doing, or what went wrong. */
 @Composable

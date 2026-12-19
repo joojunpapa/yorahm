@@ -144,10 +144,10 @@ class SessionControlTest {
     }
 
     @Test
-    fun `files go to ~ sct-files session, names kept but made path-safe (D14)`() = runTest {
+    fun `files go to ~ yorahm-files session, names kept but made path-safe (D14 D245)`() = runTest {
         val path = control.upload("server/t5", "chat/bot", "../사진 \"1\".jpg", "x".byteInputStream())!!
         // ../ cannot climb out: slashes become _, leading dots go
-        assertTrue(Regex("/home/u/sct-files/chat_bot/\\d{8}-\\d{6}-_사진 _1_\\.jpg").matches(path), path)
+        assertTrue(Regex("/home/u/yorahm-files/chat_bot/\\d{8}-\\d{6}-_사진 _1_\\.jpg").matches(path), path)
         val out = java.io.ByteArrayOutputStream()
         assertEquals(1L, control.download("server/t5", path, out))
         assertEquals(null, control.upload("nas/t8", null, "a", "x".byteInputStream())) // waits, then gives up

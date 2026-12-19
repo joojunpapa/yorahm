@@ -6,7 +6,7 @@
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="images/photo-sent.png" width="280" alt="폰에서 Claude Code로 보낸 참고 사진"><br><sub>에이전트에게 사진이나 파일 보내기. 해당 기기의 <code>~/sct-files</code>에 올라갑니다</sub></td>
+    <td align="center" width="50%"><img src="images/photo-sent.png" width="280" alt="폰에서 Claude Code로 보낸 참고 사진"><br><sub>에이전트에게 사진이나 파일 보내기. 해당 기기의 <code>~/yorahm-files</code>에 올라갑니다</sub></td>
     <td align="center" width="50%"><img src="images/photo-received.png" width="280" alt="Claude Code가 만든 그림을 폰에서 미리보기"><br><sub>에이전트가 만든 그림도 대화 화면에서 바로 보입니다</sub></td>
   </tr>
   <tr>

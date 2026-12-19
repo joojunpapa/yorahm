@@ -42,4 +42,17 @@ class KeyPadRuleTest {
         assertEquals(read, KeyPadRule.kept(read, null, null))
         assertTrue(KeyPadRule.kept(read, Prompt.Other(4, "trust", null), null).open)
     }
+
+    @Test
+    fun `an app-driven model picker is not kept as a terminal menu (D240)`() {
+        val agySwitchModel = Menu(
+            open = true,
+            sideways = true,
+            text = "Switch Model\n> Gemini 4 Carbon\nKeyboard: ↑/↓ Navigate · ←/→ Effort · enter Select · esc Go Back",
+        )
+        assertFalse(KeyPadRule.kept(agySwitchModel, null, null, appPickingBefore = true, appPickingAfter = false).open)
+        assertFalse(KeyPadRule.kept(agySwitchModel, null, null, appPickingBefore = false, appPickingAfter = true).open)
+        assertFalse(KeyPadRule.kept(agySwitchModel, null, null, appPickingBefore = true, appPickingAfter = true).open)
+        assertTrue(KeyPadRule.kept(agySwitchModel, null, null, appPickingBefore = false, appPickingAfter = false).open)
+    }
 }

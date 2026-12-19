@@ -11,7 +11,7 @@ object FilePaths {
     fun ofTool(tool: String, summary: String): String? =
         summary.takeIf { tool in FILE_TOOLS && (it.startsWith("/") || it.startsWith("~/")) }?.let(::remote)
 
-    /** At most this many file cards under one answer (the sct-files skill tells agents, D159). */
+    /** At most this many file cards under one answer (the yorahm-share skill tells agents, D159). */
     const val MAX_IN_TEXT = 5
 
     /** Paths an answer mentions, at most [MAX_IN_TEXT], without repeats. */

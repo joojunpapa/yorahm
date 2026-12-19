@@ -181,6 +181,31 @@ def text(value, maximum=20000):
     return ""
 
 
+# D233: Codex wraps each pasted picture in its own parts — 「<image name=[Image #1] path="/tmp/codex-clipboard-….jpg">」,
+# the image, 「</image>」 (measured 2026-12-18, 0.178). The path is the copy it keeps; the words follow in a last part.
+IMAGE_OPEN = re.compile(r'^<image name=[^>]*?path="([^"]+)">$')
+
+
+def user_message(ident, content):
+    pictures, rest = [], []
+    for part in content if isinstance(content, list) else [content]:
+        if isinstance(part, dict) and "image" in str(part.get("type", "")).lower() and isinstance(part.get("path"), str):
+            pictures.append(part["path"])  # the thread form names a pasted picture by its path
+            continue
+        words = part.get("text") if isinstance(part, dict) else part
+        if not isinstance(words, str):
+            continue
+        opened = IMAGE_OPEN.match(words.strip())
+        if opened:
+            pictures.append(opened.group(1))
+        elif words.strip() != "</image>":
+            rest.append(words)
+    row = {"kind": "user", "id": ident, "text": "\n".join(rest)[:20000]}
+    if pictures:
+        row["pictures"] = pictures[:20]
+    return row
+
+
 RECENT_BYTES = 262144
 
 
@@ -382,8 +407,10 @@ def record(entry, paginated):
         if kind == "item_completed" and paginated:
             item = payload.get("item") or {}
             typ = item.get("type")
-            if typ in ("UserMessage", "AgentMessage"):
-                return {"kind": "user" if typ == "UserMessage" else "assistant", "id": item.get("id"), "text": text(item.get("content"))}
+            if typ == "UserMessage":
+                return user_message(item.get("id"), item.get("content"))
+            if typ == "AgentMessage":
+                return {"kind": "assistant", "id": item.get("id"), "text": text(item.get("content"))}
             if typ == "Reasoning":
                 return {"kind": "thinking", "text": text(item.get("summary"))}
             if typ == "CommandExecution":
@@ -395,7 +422,9 @@ def record(entry, paginated):
         return None
     if entry["type"] != "response_item" or paginated:
         return None
-    if kind == "message" and payload.get("role") in ("user", "assistant"):
+    if kind == "message" and payload.get("role") == "user":
+        return user_message(payload.get("id"), payload.get("content"))
+    if kind == "message" and payload.get("role") == "assistant":
         return {"kind": payload["role"], "id": payload.get("id"), "text": text(payload.get("content"))}
     if kind == "reasoning":
         return {"kind": "thinking", "text": text(payload.get("summary"))}

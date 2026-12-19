@@ -27,13 +27,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  * D86 on the phone: one night of [KeepAliveNight], run by the app itself. Each alarm tick switches the
  * background link's keepalive to the block's value and writes a mark in the format of the battery nights
  * (a script outside this repo); screen and charger changes are logged so touched blocks can be left out.
- * At the end the log goes over SFTP to the watching machine (`~/sct-files/_measure/`), so no cable is needed.
+ * At the end the log goes over SFTP to the watching machine (`~/yorahm-files/_measure/`), so no cable is needed.
  *
  * One complete night, then it stays done. Nothing here asks for a permission: plain allow-while-idle alarms.
  */
 object NightMeasure {
     private const val PREFS = "d86"
-    private const val REMOTE_DIR = "sct-files/_measure"
+    private const val REMOTE_DIR = "yorahm-files/_measure"
 
     /**
      * Called whenever the watch service starts: plans tonight, recovers a run after the process died, retries upload.

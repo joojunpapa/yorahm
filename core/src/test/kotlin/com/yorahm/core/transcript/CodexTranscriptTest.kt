@@ -56,4 +56,34 @@ class CodexTranscriptTest {
         assertEquals(1000L, page.rows.last().window)
         assertEquals(31.5, page.rows.last().limits.single().used)
     }
+
+    @Test
+    fun `a person's pictures - Codex's image parts become the message's pictures, its words stay (D233)`() {
+        val script = CodexTranscript::class.java.getResource("codex.py")!!.readText()
+        val check = """
+import json, sys
+ns = {'__name__': 'codex_test'}
+exec(compile(sys.stdin.read(), 'codex.py', 'exec'), ns)
+# The shape of a real line (Codex 0.178, 2026-12-18): each picture in its own parts, then the words.
+row = ns['record']({'type': 'response_item', 'payload': {'type': 'message', 'role': 'user', 'id': 'u1', 'content': [
+    {'type': 'input_text', 'text': '<image name=[Image #1] path="/tmp/codex-clipboard-A.jpg">'},
+    {'type': 'input_image', 'image_url': 'data:image/jpeg;base64,xx'},
+    {'type': 'input_text', 'text': '</image>'},
+    {'type': 'input_text', 'text': '<image name=[Image #2] path="/tmp/codex-clipboard-B.png">'},
+    {'type': 'input_image', 'image_url': 'data:image/png;base64,xx'},
+    {'type': 'input_text', 'text': '</image>'},
+    {'type': 'input_text', 'text': '[Image #1] [Image #2] 두 장'}]}}, False)
+assert row == {'kind': 'user', 'id': 'u1', 'text': '[Image #1] [Image #2] 두 장', 'pictures': ['/tmp/codex-clipboard-A.jpg', '/tmp/codex-clipboard-B.png']}, row
+plain = ns['record']({'type': 'response_item', 'payload': {'type': 'message', 'role': 'user', 'content': [{'type': 'input_text', 'text': 'hi'}]}}, False)
+assert plain == {'kind': 'user', 'id': None, 'text': 'hi'}, plain
+print('ok')
+"""
+        val p = ProcessBuilder("python3", "-c", check).redirectErrorStream(true).start()
+        p.outputStream.use { it.write(script.toByteArray()) }
+        val out = p.inputStream.bufferedReader().readText()
+        kotlin.test.assertEquals("ok", out.trim(), out)
+        val row = CodexTranscript.Row(offset = 0, kind = "user", text = "[Image #1] 두 장", pictures = listOf("/tmp/codex-clipboard-A.jpg"))
+        val items = fold(listOf(row.record()))
+        kotlin.test.assertEquals(listOf("/tmp/codex-clipboard-A.jpg"), (items.single() as ChatItem.User).pictures)
+    }
 }

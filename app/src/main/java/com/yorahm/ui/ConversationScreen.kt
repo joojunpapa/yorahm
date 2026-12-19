@@ -84,6 +84,10 @@ internal fun ConversationScreen(
     busy: Boolean,
     feedback: String?,
     menuOpen: Boolean,
+    /** D233: files picked for the next message, and taking one back. */
+    attachments: List<com.yorahm.core.input.Attachments.Pending> = emptyList(),
+    attachmentStages: Map<String, com.yorahm.core.input.Attachments.Stage> = emptyMap(),
+    onTakeBack: (com.yorahm.core.input.Attachments.Pending) -> Unit = {},
     /** D119 D: the menu moves sideways — the key pad offers ← →. */
     sideways: Boolean = false,
     /** D127: the open menu's lines from the terminal, shown above the key pad. */
@@ -177,7 +181,7 @@ internal fun ConversationScreen(
             FeedPhase.LOADING -> Text(stringResource(R.string.feed_loading), Modifier.padding(horizontal = Gap.l, vertical = Gap.xs), color = t.muted, style = SctType.meta)
             else -> Unit
         }
-        if (!readOnly) ConversationInput(session, work, prompt, nowMs, busy, feedback, menuOpen, t, actions, draft, onDraft, onAttach, sideways, slashNames, menuText, onMention, codex)
+        if (!readOnly) ConversationInput(session, work, prompt, nowMs, busy, feedback, menuOpen, t, actions, draft, onDraft, onAttach, sideways, slashNames, menuText, onMention, codex, attachments = attachments, attachmentStages = attachmentStages, onTakeBack = onTakeBack)
         else {
             readOnlyNote?.let { Text(it, Modifier.padding(Gap.s), color = t.muted, style = SctType.meta) }
             feedback?.let { Text(it, Modifier.padding(Gap.s), color = t.error, style = SctType.meta) }

@@ -2,7 +2,7 @@ package com.yorahm.core.layout
 
 /**
  * D144: where a session asks the desk to put a session it starts — the value of its `sct.place` label
- * (`hc run --label sct.place=right …`). The agent learns the words from the sct-window skill ([SpawnSkill]).
+ * (`hc run --label sct.place=right …`). The agent learns the words from the yorahm-window skill ([SpawnSkill]).
  */
 enum class SpawnPlace(val word: String) {
     /** Its parent's pane split, the new one on the right (same tab). */

@@ -4,6 +4,10 @@ never through a shell. Python 3.6+ standard library only.
 
   send <terminal> <b64 text>                hc send (hc refuses while a dialog is open, waits for a person's draft) —
                                             not while a menu or picker waits for keys (its Enter would pick)
+  send_files <terminal> <b64 paths json> <b64 text|->
+                                            D233: pictures and files with words, as a person gives them in the
+                                            terminal — each path pasted alone, then the words, then Enter — so every
+                                            agent takes them as attachments; same guards as send, and never onto a draft
   keys <terminal> <key>...                  hc keys — the key pad
   command <terminal> <b64 /command>         a / command that starts no turn (/model·/effort): typed as keys, only into an
                                             empty input box (hc send would wait 5 s for a turn that never starts)
@@ -39,6 +43,11 @@ never through a shell. Python 3.6+ standard library only.
 One output line: {"sct":"done","ok":true|false,"why":…,"address":…,"hc":<hc's JSON>}
 """
 import base64
+import fcntl
+import pty
+import select
+import struct
+import termios
 import glob
 import json
 import os
@@ -427,6 +436,122 @@ def send(terminal, b64):
     emit(ok, None if ok else why(reply), hc=reply)
 
 
+class Attached:
+    """D233: this terminal as a person at it would have it — `hc attach` in a pty of the terminal's own size, so it
+    is not resized for whoever else watches it (another attached screen stays on, measured 2026-12-18). hc send
+    pastes and presses Enter at once, and the agents take a pasted path as a picture only when it comes alone
+    (Codex: one path, the whole paste; Claude Code: a line of paths; agy: one path then words — measured
+    2026-12-18). Pasting each piece apart gives all three the same: [Image #1] [Image #2] words, pictures attached."""
+
+    def __init__(self, terminal):
+        info, ok = hc("get", terminal)
+        if not ok:
+            raise OSError(why(info))
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            os.execv(HC, [HC, "attach", terminal])
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", info.get("rows") or 24, info.get("cols") or 80, 0, 0))
+        self.settle(1.0)
+
+    def settle(self, seconds):
+        """Waits, reading what the terminal draws (unread, the attach would stall)."""
+        end = time.time() + seconds
+        while time.time() < end:
+            ready, _, _ = select.select([self.fd], [], [], 0.05)
+            if ready:
+                try:
+                    os.read(self.fd, 65536)
+                except OSError:
+                    return
+
+    def paste(self, words):
+        os.write(self.fd, b"\x1b[200~" + words.encode("utf-8") + b"\x1b[201~")
+
+    def enter(self):
+        os.write(self.fd, b"\r")
+
+    def close(self):
+        try:
+            os.write(self.fd, b"\x1c")  # ctrl+\ detaches
+            self.settle(0.5)
+        except OSError:
+            pass
+        try:
+            os.waitpid(self.pid, 0)
+        except OSError:
+            pass
+
+
+def agent_box(screen, agent):
+    """What is in the agent's input box (its prompt mark taken off), or None when the box is not where it should be."""
+    lines = [line.strip() for line in screen.splitlines()]
+    mark = {"claude": "\u276f", "codex": "\u203a", "agy": ">"}.get(agent)
+    if not mark:
+        return None
+    marks = [line for line in lines if line.startswith(mark)]
+    return marks[-1][len(mark):].strip() if marks else None
+
+
+# agy shows its mode in the empty box: 「Auto mode: … (shift+tab to cycle)」.
+AGY_BOX_HINT = re.compile(r".*\(shift\+tab to cycle\)$")
+ONE_PICTURE = re.compile(r"\[Image #\d+\]")
+
+
+def send_files(terminal, b64paths, b64):
+    paths = json.loads(text(b64paths))
+    words = "" if b64 == "-" else text(b64).strip()
+    if not paths or not all(isinstance(p, str) and p.startswith("/") and "\n" not in p for p in paths):
+        return emit(False, "input")
+    screen, ok = hc("read", terminal)
+    if not ok:
+        return emit(False, why(screen))
+    shown = screen.get("text") or ""
+    current, known = hc("get", terminal)
+    if not known:
+        return emit(False, why(current))
+    agent = (current.get("foreground") or {}).get("name")
+    agent = {"antigravity": "agy"}.get(agent, agent)
+    if (current.get("status") or {}).get("state") == "blocked":
+        return emit(False, "blocked")
+    if menu_open(shown) or (agent == "codex" and codex_menu(shown)) or (agent == "agy" and agy_menu(shown)):
+        return emit(False, "menu", text=shown)
+    if agent not in ("claude", "codex", "agy"):
+        return emit(False, "input")
+    # Never onto a person's draft. agy shows nothing of a pasted picture in its box, so its box is looked at first;
+    # Claude Code and Codex grey a hint into an empty box that a read cannot tell from words, so theirs is looked at
+    # after the first picture, which replaces a hint but joins a draft.
+    box = agent_box(shown, agent)
+    if agent == "agy" and box not in ("",) and not (box and AGY_BOX_HINT.match(box)):
+        return emit(False, "input")
+    try:
+        term = Attached(terminal)
+    except OSError as e:
+        return emit(False, str(e) or "hc")
+    try:
+        term.paste(paths[0])
+        term.settle(0.8)
+        if agent in ("claude", "codex"):
+            now, ok = hc("read", terminal)
+            first = agent_box(now.get("text") or "", agent) if ok else None
+            if first is None or not ONE_PICTURE.fullmatch(first):
+                if agent == "claude":
+                    term.settle(0.1)
+                    hc("keys", terminal, "backspace")  # takes the picture back (measured); Codex keeps it
+                return emit(False, "input")
+        for path in paths[1:]:
+            term.paste(path)
+            term.settle(0.6)
+        if words:
+            term.paste(words)
+            term.settle(0.6)
+        term.settle(0.4)  # Codex takes an Enter too close behind a paste as part of it (measured)
+        term.enter()
+        term.settle(0.5)
+    finally:
+        term.close()
+    emit(True)
+
+
 def keys(terminal, names):
     reply, ok = hc("keys", terminal, *names)
     emit(ok, None if ok else why(reply), hc=reply)
@@ -719,7 +844,10 @@ def folders(bases):
 
 SKILLS = os.path.join(HOME, ".claude/skills")
 # D144 · D159: the app's skills (core AppSkills) — only these folders are ever written or removed.
-SKILL_NAMES = ("sct-window", "sct-files")
+SKILL_NAMES = ("yorahm-window", "yorahm-share")
+# D244: their names until 2026-12-18. Install and remove take these away too — left, each would run beside its new
+# twin. Only a folder whose SKILL.md says it is that skill is touched.
+OLD_SKILL_NAMES = ("sct-window", "sct-files")
 
 
 def skill(action, b64):
@@ -737,18 +865,39 @@ def skill(action, b64):
                 os.remove(path)
             if os.path.isdir(folder) and not os.listdir(folder):
                 os.rmdir(folder)
+    old = [name for name in OLD_SKILL_NAMES if old_skill(name)]
+    if action in ("install", "remove"):
+        for name in old:
+            path = os.path.join(SKILLS, name, "SKILL.md")
+            os.remove(path)
+            if not os.listdir(os.path.dirname(path)):
+                os.rmdir(os.path.dirname(path))
+        old = []
     there = {name: os.path.isfile(path) for name, path in paths.items()}
 
     def same(name):
         with open(paths[name], encoding="utf-8") as f:
             return f.read() == want.get(name)
-    emit(True, installed=any(there.values()), current=all(there.values()) and all(same(n) for n in SKILL_NAMES))
+    # An old install shows as installed, not current: Update moves it to the new names.
+    emit(True, installed=any(there.values()) or bool(old),
+         current=not old and all(there.values()) and all(same(n) for n in SKILL_NAMES))
+
+
+def old_skill(name):
+    path = os.path.join(SKILLS, name, "SKILL.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read(200).startswith("---\nname: " + name + "\n")
+    except OSError:
+        return False
 
 
 def main(args):
     mode = args[0]
     if mode == "send":
         send(args[1], args[2])
+    elif mode == "send_files":
+        send_files(args[1], args[2], args[3])
     elif mode == "keys":
         keys(args[1], args[2:])
     elif mode == "codex_answer":

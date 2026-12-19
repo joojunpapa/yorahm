@@ -35,7 +35,7 @@
     <string name="folders_note">Where a new session\'s folder is picked from. Empty = the parent folders of the folders that machine\'s sessions use. Separate several with commas.</string>
     <string name="folders_label">%1$s — empty = automatic</string>
     <string name="skills_heading">5. Claude skills</string>
-    <string name="skills_note">Claude skills: ask a session “open a child session in a pane on the right” and it opens beside it — in a pane, a new tab or a new tab group (sct-window); ask “take a photo and send it” and the file shows in the conversation as a photo card (sct-files). Each machine gets only these two folders under ~/.claude/skills, and Remove takes them away. CLAUDE.md is not touched.</string>
+    <string name="skills_note">Claude skills: ask a session “open a child session in a pane on the right” and it opens beside it — in a pane, a new tab or a new tab group (yorahm-window); ask “take a photo and send it” and the file shows in the conversation as a photo card (yorahm-share). Each machine gets only these two folders under ~/.claude/skills, and Remove takes them away. CLAUDE.md is not touched.</string>
     <string name="skills_checking">Checking…</string>
     <string name="skills_unknown">Couldn\'t check</string>
     <string name="skills_none">Not installed</string>

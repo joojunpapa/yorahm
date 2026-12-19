@@ -6,13 +6,6 @@ import kotlin.test.assertNull
 
 class AttachmentsTest {
     @Test
-    fun `paths go in after what is typed, in the order picked`() {
-        assertEquals("look at these a.jpg b.jpg c.jpg", Attachments.draftWith("  look at these ", listOf("a.jpg", "b.jpg", "c.jpg")))
-        assertEquals("a.jpg b.jpg", Attachments.draftWith("", listOf("a.jpg", "b.jpg")))
-        assertEquals("words", Attachments.draftWith("words", emptyList()))
-    }
-
-    @Test
     fun `all in - nothing to say`() {
         assertNull(Attachments.report(picked = 3, uploaded = 3, tooLarge = 0))
     }
@@ -42,4 +35,13 @@ class AttachmentsTest {
         assertEquals(listOf("Makefile", "Makefile-2", ".env", ".env-2"), Attachments.uniqueNames(listOf("Makefile", "Makefile", ".env", ".env")))
         assertEquals(listOf("a-2.txt", "a.txt", "a-2-2.txt"), Attachments.uniqueNames(listOf("a-2.txt", "a.txt", "a-2.txt")))
     }
+
+    @Test
+    fun `waiting files - room left, names apart from the waiting ones (D233)`() {
+        val held = listOf(Attachments.Pending("/c/1", "a.jpg"), Attachments.Pending("/c/2", "b.jpg"))
+        assertEquals(8, Attachments.room(2))
+        assertEquals(0, Attachments.room(12))
+        assertEquals(listOf("a-2.jpg", "c.jpg", "c-2.jpg"), Attachments.namesFor(held, listOf("a.jpg", "c.jpg", "c.jpg")))
+    }
+
 }

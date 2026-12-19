@@ -21,12 +21,15 @@
     <string name="place_empty_pane">빈 창</string>
     <string name="place_hint">숫자 1~%1$d · 화살표로 고르고 Enter · Esc 닫기 · 다른 세션을 누르면 그걸로 바뀌어요</string>
     <string name="slash_blocked">/%1$s 는 앱에서 막아 뒀어요 — 그 기기에서 직접 하세요</string>
-    <string name="uploading_n">올리는 중 %1$d/%2$d</string>
     <string name="subagent_title">서브에이전트 · %1$s</string>
     <string name="file_too_large">100MB 넘는 파일이라 받지 않았어요 (%1$dMB)</string>
     <string name="file_fetch_failed">파일을 받지 못했어요</string>
     <string name="file_save_failed">저장하지 못했어요</string>
     <string name="file_saved">다운로드에 저장했어요 · %1$s</string>
+    <string name="transfer_running_share">받는 중 %1$d%% · %2$s / %3$s</string>
+    <string name="transfer_running">받는 중 · %1$s</string>
+    <string name="transfer_saved">다운로드에 저장했어요 · %1$s</string>
+    <string name="transfer_ready">받았어요 · %1$s</string>
     <string name="file_no_app">이 파일을 열 앱이 없어요</string>
     <string name="media_downloading">받는 중</string>
     <string name="media_open_with">다른 앱</string>

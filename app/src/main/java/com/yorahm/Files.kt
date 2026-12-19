@@ -68,8 +68,11 @@ object Files {
         files.filter { it.path in gone }.forEach { f -> f.delete(); f.parentFile?.takeIf { it.list()?.isEmpty() == true }?.delete() }
     }
 
+    /** What a copy into Downloads came to: [message] says it in words, [ok] colours it (D237). */
+    data class Saved(val ok: Boolean, val message: String)
+
     /** D147: the cached copy into the phone's Downloads, as it is (no second transfer). */
-    suspend fun copyToDownloads(context: Context, file: File): String = withContext(Dispatchers.IO) {
+    suspend fun copyToDownloads(context: Context, file: File): Saved = withContext(Dispatchers.IO) {
         val name = file.name
         val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "application/octet-stream"
         val resolver = context.contentResolver
@@ -79,11 +82,11 @@ object Files {
             put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
             put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
         }
-        val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return@withContext context.getString(R.string.file_save_failed)
+        val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return@withContext Saved(false, context.getString(R.string.file_save_failed))
         val ok = runCatching { resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } != null }.getOrDefault(false)
-        if (!ok) { resolver.delete(uri, null, null); return@withContext context.getString(R.string.file_save_failed) }
+        if (!ok) { resolver.delete(uri, null, null); return@withContext Saved(false, context.getString(R.string.file_save_failed)) }
         resolver.update(uri, android.content.ContentValues().apply { put(android.provider.MediaStore.Downloads.IS_PENDING, 0) }, null, null)
-        context.getString(R.string.file_saved, name)
+        Saved(true, context.getString(R.string.file_saved, name))
     }
 
     /** Another app for the cached copy — to view it there or to share it (D14's share sheet). Null, or why not. */

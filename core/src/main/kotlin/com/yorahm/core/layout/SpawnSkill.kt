@@ -2,7 +2,7 @@ package com.yorahm.core.layout
 
 /**
  * D144: the Claude Code skill that teaches an agent the `sct.place` label. The app installs it on a machine when the
- * person asks (~/.claude/skills/sct-window/SKILL.md) and can take it off again. Tried on a dummy session before it was
+ * person asks (~/.claude/skills/yorahm-window/SKILL.md; sct-window until 2026-12-18, D244) and can take it off again. Tried on a dummy session before it was
  * built (2026-12-03): Haiku and Opus both loaded it for "split the window to the right and open a child session …"
  * and "in a new tab below the current one …" (asked in Korean) and labelled the child right / tab-down; a template in
  * hc's folder was never looked at. Through a shell because hc starts programs without the login shell's setup: a bare
@@ -12,7 +12,7 @@ package com.yorahm.core.layout
  * not only for a token in .bashrc — a browser login keeps its credentials in a file any shell finds.
  */
 object SpawnSkill {
-    const val NAME = "sct-window"
+    const val NAME = "yorahm-window"
 
     val TEXT: String = """
 ---

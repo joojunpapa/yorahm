@@ -7,6 +7,8 @@ import com.yorahm.core.transcript.FilePaths
  * D144 · D159: the Claude Code skills the app puts on a machine when the person presses (settings 5), together — one
  * button, one call. The names must equal actions.py SKILL_NAMES, the only folders it writes or removes (ActionsTest).
  * The texts name the app by its release name, Yorahm (D3 — its Korean name on a phone set to Korean): renamed, these change with it.
+ * D244: the skills' own names took it too (they sit in the person's ~/.claude/skills) — sct-window and sct-files
+ * until 2026-12-18; installing takes the old folders away, so the two never run side by side.
  */
 object AppSkills {
     val ALL: Map<String, String> = linkedMapOf(SpawnSkill.NAME to SpawnSkill.TEXT, FilesSkill.NAME to FilesSkill.TEXT)
@@ -18,7 +20,7 @@ object AppSkills {
  * conversation screen shows files.
  */
 object FilesSkill {
-    const val NAME = "sct-files"
+    const val NAME = "yorahm-share"
 
     val TEXT: String = """
 ---

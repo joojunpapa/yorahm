@@ -42,25 +42,46 @@ class ActionsTest {
         if (!FakeHome.available) return
         val other = File(home.dir, ".claude/skills/mine/SKILL.md").apply { parentFile.mkdirs(); writeText("mine") }
         val texts = mapOf(
-            "sct-window" to "---\nname: sct-window\n---\n한글 본문 `코드` \$HC_TERMINAL_ID\n",
-            "sct-files" to "---\nname: sct-files\n---\n경로를 적는다\n",
+            "yorahm-window" to "---\nname: yorahm-window\n---\n한글 본문 `코드` \$HC_TERMINAL_ID\n",
+            "yorahm-share" to "---\nname: yorahm-share\n---\n경로를 적는다\n",
             "../../mine" to "not ours", // a name the helper does not know is never written
         )
         val file = { name: String -> File(home.dir, ".claude/skills/$name/SKILL.md") }
         fun state(r: ActionResult) = Triple(r.ok, r.installed, r.current)
         assertEquals(Triple(true, false, false), state(run(ActionCommands.skill("status", texts))))
         assertEquals(Triple(true, true, true), state(run(ActionCommands.skill("install", texts))))
-        assertEquals(texts["sct-window"], file("sct-window").readText())
-        assertEquals(texts["sct-files"], file("sct-files").readText())
+        assertEquals(texts["yorahm-window"], file("yorahm-window").readText())
+        assertEquals(texts["yorahm-share"], file("yorahm-share").readText())
         assertEquals("mine", other.readText())
-        assertEquals(false, run(ActionCommands.skill("status", texts + ("sct-files" to "새 판"))).current)
+        assertEquals(false, run(ActionCommands.skill("status", texts + ("yorahm-share" to "새 판"))).current)
         // An older install with only the first skill: there, not current — Update puts both.
-        file("sct-files").delete()
+        file("yorahm-share").delete()
         assertEquals(Triple(true, true, false), state(run(ActionCommands.skill("status", texts))))
         assertEquals(Triple(true, false, false), state(run(ActionCommands.skill("remove"))))
-        assertFalse(file("sct-window").parentFile.exists())
+        assertFalse(file("yorahm-window").parentFile.exists())
         assertEquals("mine", other.readText())
         assertFailsWith<IllegalArgumentException> { ActionCommands.skill("rm -rf") }
+    }
+
+    @Test
+    fun `skill - an install under the old names moves to the new ones, nobody else's folder is touched (D244)`() {
+        if (!FakeHome.available) return
+        val texts = mapOf("yorahm-window" to "---\nname: yorahm-window\n---\nw\n", "yorahm-share" to "---\nname: yorahm-share\n---\ns\n")
+        val skills = File(home.dir, ".claude/skills")
+        fun put(name: String, text: String) = File(skills, "$name/SKILL.md").apply { parentFile.mkdirs(); writeText(text) }
+        put("sct-window", "---\nname: sct-window\n---\nold\n")
+        put("sct-files", "---\nname: sct-files\n---\nold\n")
+        fun state(r: ActionResult) = r.installed to r.current
+        assertEquals(true to false, state(run(ActionCommands.skill("status", texts)))) // shows Update
+        assertEquals(true to true, state(run(ActionCommands.skill("install", texts))))
+        assertFalse(File(skills, "sct-window").exists())
+        assertFalse(File(skills, "sct-files").exists())
+        // A folder of that name that is not ours (another name inside) stays.
+        put("sct-files", "---\nname: something-else\n---\n")
+        assertEquals(true to true, state(run(ActionCommands.skill("status", texts))))
+        run(ActionCommands.skill("remove"))
+        assertTrue(File(skills, "sct-files/SKILL.md").exists())
+        assertFalse(File(skills, "yorahm-window").exists())
     }
 
     @Test
@@ -70,6 +91,62 @@ class ActionsTest {
         assertEquals(names, AppSkills.ALL.keys.toList())
         AppSkills.ALL.forEach { (name, text) -> assertTrue(text.startsWith("---\nname: $name\n"), name) }
         assertTrue("At most ${FilePaths.MAX_IN_TEXT} per answer" in FilesSkill.TEXT)
+    }
+
+    private fun screenJson(text: String) = "{\"text\":" + kotlinx.serialization.json.JsonPrimitive(text) + "}"
+    private fun agent(name: String) = """{"address":"t5","state":"live","turn":3,"cols":120,"rows":40,"foreground":{"name":"$name"},"status":{"state":"idle"}}"""
+    private val rule = "─".repeat(40)
+    private fun paste(s: String) = "\u001b[200~$s\u001b[201~"
+
+    @Test
+    fun `send_files - each path pasted alone, then the words, then Enter, into the attached terminal (D233)`() {
+        if (!FakeHome.available) return
+        home.recordingHc(
+            mapOf("read" to screenJson("$rule\n\u276f\n$rule"), "get" to agent("claude")),
+            later = mapOf("read" to listOf(screenJson("$rule\n\u276f [Image #1]\n$rule"))),
+        )
+        assertTrue(run(ActionCommands.sendFiles("t5", listOf("/h/yorahm-files/a.jpg", "/h/yorahm-files/b 사진.jpg"), " 두 장 봐 줘 ")).ok)
+        assertEquals(paste("/h/yorahm-files/a.jpg") + paste("/h/yorahm-files/b 사진.jpg") + paste("두 장 봐 줘") + "\r\u001c", home.attached)
+        assertTrue(call("attach", "t5") in home.hcCalls)
+    }
+
+    @Test
+    fun `send_files - pictures alone, no words (D233)`() {
+        if (!FakeHome.available) return
+        home.recordingHc(
+            mapOf("read" to screenJson("\u203a Ask Codex to do anything"), "get" to agent("codex")),
+            later = mapOf("read" to listOf(screenJson("\u203a [Image #1]"))),
+        )
+        assertTrue(run(ActionCommands.sendFiles("t5", listOf("/h/a.jpg"), "")).ok)
+        assertEquals(paste("/h/a.jpg") + "\r\u001c", home.attached)
+    }
+
+    @Test
+    fun `send_files - never onto a person's draft (D233)`() {
+        if (!FakeHome.available) return
+        // Claude Code: the first picture joined words already in the box — taken back with a backspace, nothing sent.
+        home.recordingHc(
+            mapOf("read" to screenJson("\u276f hello"), "get" to agent("claude")),
+            later = mapOf("read" to listOf(screenJson("\u276f hello[Image #1]"))),
+        )
+        assertEquals("input", run(ActionCommands.sendFiles("t5", listOf("/h/a.jpg"), "글")).why)
+        assertEquals(paste("/h/a.jpg") + "\u001c", home.attached)
+        assertTrue(call("keys", "t5", "backspace", "--json") in home.hcCalls)
+    }
+
+    @Test
+    fun `send_files - agy's box is looked at first, a waiting menu or dialog stops it (D233)`() {
+        if (!FakeHome.available) return
+        home.recordingHc(mapOf("read" to screenJson("$rule\n> hello\n$rule"), "get" to agent("agy")))
+        assertEquals("input", run(ActionCommands.sendFiles("t5", listOf("/h/a.jpg"), "글")).why)
+        assertEquals("", home.attached)
+        val empty = FakeHome().apply { recordingHc(mapOf("read" to screenJson("$rule\n> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)\n$rule"), "get" to agent("agy"))) }
+        assertTrue(ActionResult.parse(empty.run(ActionCommands.sendFiles("t5", listOf("/h/a.jpg"), "글")).joinToString("\n")).ok)
+        assertEquals(paste("/h/a.jpg") + paste("글") + "\r\u001c", empty.attached)
+        val menu = FakeHome().apply { recordingHc(mapOf("read" to screenJson("  a\n  Enter to select · Esc to cancel"), "get" to agent("claude"))) }
+        assertEquals("menu", ActionResult.parse(menu.run(ActionCommands.sendFiles("t5", listOf("/h/a.jpg"), "글")).joinToString("\n")).why)
+        val asking = FakeHome().apply { recordingHc(mapOf("read" to screenJson("\u276f"), "get" to blocked(3, "permission"))) }
+        assertEquals("blocked", ActionResult.parse(asking.run(ActionCommands.sendFiles("t5", listOf("/h/a.jpg"), "글")).joinToString("\n")).why)
     }
 
     @Test

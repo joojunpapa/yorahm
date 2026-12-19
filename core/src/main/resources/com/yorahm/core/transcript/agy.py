@@ -131,8 +131,14 @@ def records(entry):
     out = []
     if typ == "USER_INPUT":
         text = unwrap_user(entry.get("content"))
-        if text:
-            out.append({"kind": "user", "id": key, "text": text[:20000], "at": at})
+        # D233: pictures sent with it, as agy keeps them (its own uploaded copies).
+        pictures = [m.get("uri") for m in (entry.get("media") or []) if isinstance(m, dict)
+                    and isinstance(m.get("uri"), str) and str(m.get("mime_type") or "").startswith("image/")]
+        if text or pictures:
+            row = {"kind": "user", "id": key, "text": text[:20000], "at": at}
+            if pictures:
+                row["pictures"] = pictures[:20]
+            out.append(row)
         return out
     if typ == "PLANNER_RESPONSE":
         model = entry.get("model") if isinstance(entry.get("model"), str) else None

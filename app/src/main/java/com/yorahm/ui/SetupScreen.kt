@@ -54,7 +54,7 @@ import kotlinx.coroutines.withContext
 fun SetupScreen(
     store: AppStore, t: Tokens, onDone: () -> Unit, modifier: Modifier = Modifier, doneLabel: String = stringResource(R.string.start),
     onTheme: (ThemeChoice) -> Unit = {},
-    /** D144: the sct-window skill on a machine (status, install, remove); null on first setup — nothing is linked yet. */
+    /** D144: the app's skills on a machine (status, install, remove); null on first setup — nothing is linked yet. */
     skill: (suspend (host: String, action: String) -> SessionControl.SkillState?)? = null,
 ) {
     val scope = rememberCoroutineScope()

@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import com.yorahm.core.hc.ActionResult
 import com.yorahm.core.input.Attachments
+import com.yorahm.core.cache.ProgressGate
+import com.yorahm.core.cache.Transfer
 import com.yorahm.core.hc.Pickers
 import com.yorahm.core.hc.QuestionScreen
 import com.yorahm.core.hc.SlashCommands
@@ -157,6 +159,12 @@ fun ConversationPane(
     var sends by remember(address) { androidx.compose.runtime.mutableIntStateOf(0) }
     val session = state.sessions[base]
     var feedback by remember(address) { mutableStateOf<String?>(null) }
+    // D233: files picked for the next message, kept like the draft across tabs and restarts.
+    var pending by remember(address) { mutableStateOf(app.drafts.attachments(address)) }
+    // Where each is on its way (by its copy's path), and what went up already — a send tried again reuses those.
+    var stages by remember(address) { mutableStateOf(mapOf<String, Attachments.Stage>()) }
+    var uploaded by remember(address) { mutableStateOf(mapOf<String, String>()) }
+    LaunchedEffect(address, pending) { app.drafts.putAttachments(address, pending) }
     // Kept outside the screen: a tab not shown, the background or a restart drops the screen with all it remembers.
     var draft by remember(address) { mutableStateOf(app.drafts.get(address)) }
     LaunchedEffect(address, draft) { app.drafts.put(address, draft) }
@@ -169,8 +177,11 @@ fun ConversationPane(
     var agyApproval by remember(address) { mutableStateOf<Prompt.Permission?>(null) }
     // Read inside coroutines that outlive a recomposition: the session as it is when each read begins and ends.
     val current by androidx.compose.runtime.rememberUpdatedState(session)
-    // D173: a menu read while a question or permission dialog shows is that dialog's own footer, not one to keep.
+    val appPicking by androidx.compose.runtime.rememberUpdatedState(picking || agyModelNotice)
+    // D173 · D240: a menu read while a question/permission dialog or the app's own model picker shows is not kept.
     suspend fun readMenu(): SessionControl.Menu? {
+        val pickingBefore = appPicking || (agy && control.isAgyPickerRunning())
+        if (pickingBefore) return null
         if (codex) {
             val screen = control.codexScreen(base) ?: return null
             val lines = screen.lines().map(String::trimEnd)
@@ -201,10 +212,14 @@ fun ConversationPane(
                 else lines.filter(String::isNotBlank).takeLast(15)
             val open = (current?.state == DisplayState.BLOCKED && agyApproval == null) ||
                 tail.takeLast(5).any { AGY_MENU.containsMatchIn(it) }
-            return SessionControl.Menu(open, open, if (open) tail.joinToString("\n") else null)
+            val raw = SessionControl.Menu(open, open, if (open) tail.joinToString("\n") else null)
+            val pickingAfter = appPicking || control.isAgyPickerRunning()
+            return KeyPadRule.kept(raw, before = null, after = null, appPickingBefore = pickingBefore, appPickingAfter = pickingAfter)
         }
         val before = current?.let(::promptOf)
-        return control.menuOnScreen(base)?.let { KeyPadRule.kept(it, before, current?.let(::promptOf)) }
+        return control.menuOnScreen(base)?.let {
+            KeyPadRule.kept(it, before, current?.let(::promptOf), appPickingBefore = pickingBefore, appPickingAfter = appPicking)
+        }
     }
     // A failed read leaves the menu as it was: closing it took the keys away with a dialog still open.
     fun checkMenu() { scope.launch { delay(900); readMenu()?.let { menu = it } } }
@@ -232,8 +247,58 @@ fun ConversationPane(
             if (result.ok) checkMenu()
         }
     }
+    fun takeBack(file: Attachments.Pending) {
+        pending = pending - file
+        stages = stages - file.local
+        uploaded = uploaded - file.local
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { java.io.File(file.local).delete() }
+    }
+    /** D233: the waiting files up to the machine, then pasted with [words]; nothing sent if one fails to go up. */
+    fun sendWithFiles(words: String) {
+        if (busy) return
+        val files = pending
+        busy = true
+        scope.launch {
+            val paths = mutableListOf<String>()
+            feedback = null
+            for (f in files) {
+                uploaded[f.local]?.let { paths += it; continue }
+                stages = stages + (f.local to Attachments.Stage.UPLOADING)
+                val path = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { java.io.File(f.local).inputStream().use { control.upload(base, session?.name, f.name, it) } }.getOrNull()
+                }
+                if (path == null) {
+                    busy = false
+                    stages = stages + (f.local to Attachments.Stage.FAILED)
+                    feedback = resources.getString(R.string.upload_one_failed)
+                    if (draft.isBlank()) draft = words // the message did not go: the words and the cards stay
+                    return@launch
+                }
+                uploaded = uploaded + (f.local to path)
+                stages = stages + (f.local to Attachments.Stage.SENT)
+                paths += path
+            }
+            // D233: pasted apart as a person does in the terminal — every agent then takes them as pictures.
+            val r = control.sendFiles(base, paths, words)
+            busy = false
+            if (!r.ok) {
+                report(r)
+                if (draft.isBlank()) draft = words // up already (kept for a retry), not sent: the words come back
+                if (r.why == "menu") { menu = menu.copy(open = true); checkMenu() }
+                return@launch
+            }
+            sends++ // D149: the conversation goes to the newest
+            feedback = null
+            pending = emptyList()
+            stages = emptyMap()
+            uploaded = emptyMap()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { files.forEach { java.io.File(it.local).delete() } }
+        }
+    }
     val actions = object : ConversationActions {
         override fun send(text: String) {
+            // D233: waiting files go up first, then the message with their paths — not with a / command.
+            if (pending.isNotEmpty() && !text.trimStart().startsWith("/")) { sendWithFiles(text); return }
             sends++ // D149: the conversation goes to the newest
             val sent: (ActionResult) -> Unit = { r ->
                 report(r)
@@ -415,55 +480,75 @@ fun ConversationPane(
         )
     }
     val idle = session?.state == DisplayState.DONE || session?.state == DisplayState.IDLE
-    // D14·D24: files. Attach = Android's own picker (no storage permission) → ~/sct-files/<session>/ on that machine →
-    // its path into the input box for the person to send with words. Fetch = a tapped path → app cache → a viewer app.
-    // D150: one after another in the order picked, so the paths (and Claude Code's [Image #n]) keep that order.
-    fun upload(picked: List<android.net.Uri>) {
+    // D14·D24: files. Attach = Android's own picker (no storage permission). D233: a pick waits on the phone, as a
+    // card over the input box with its ×, and goes up to ~/yorahm-files/<session>/ on that machine only when the message
+    // is sent — a file taken back never reaches it. D150: in the order picked, so Claude Code's [Image #n] keep it.
+    fun attach(picked: List<android.net.Uri>) {
         if (picked.isEmpty() || busy) return
         busy = true
         scope.launch {
-            val uris = picked.take(Attachments.MAX_PICKS)
+            val uris = picked.take(Attachments.room(pending.size))
             val described = uris.map { Files.describe(context, it) }
-            val names = Attachments.uniqueNames(described.map { it.first })
-            val paths = mutableListOf<String>()
+            val names = Attachments.namesFor(pending, described.map { it.first })
+            var added = 0
             var tooLarge = 0
+            val folder = java.io.File(app.drafts.attachDir, address.replace(Regex("[^A-Za-z0-9._-]"), "_"))
             uris.forEachIndexed { i, uri ->
-                if (uris.size > 1) feedback = resources.getString(R.string.uploading_n, i + 1, uris.size)
                 val size = described[i].second
                 if (size != null && size > Files.MAX_BYTES) { tooLarge++; return@forEachIndexed }
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { control.upload(base, session?.name, names[i], it) }
-                }?.let(paths::add)
+                val copy = java.io.File(folder, "${System.currentTimeMillis()}-$i-${names[i].replace(Regex("[/\\\\]"), "_")}")
+                val card = Attachments.Pending(copy.path, names[i])
+                // The card shows at once with a turning circle; a large video takes a moment to copy.
+                pending = pending + card
+                stages = stages + (card.local to Attachments.Stage.COPYING)
+                val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching {
+                        folder.mkdirs()
+                        context.contentResolver.openInputStream(uri)?.use { input -> copy.outputStream().use { input.copyTo(it) } } != null
+                    }.getOrDefault(false)
+                }
+                stages = stages - card.local
+                if (ok && copy.length() <= Files.MAX_BYTES) added++
+                else { if (ok) tooLarge++; pending = pending - card; copy.delete() }
             }
             busy = false
-            draft = Attachments.draftWith(draft, paths)
-            feedback = Attachments.report(picked.size, paths.size, tooLarge, overLimit = picked.size - uris.size)?.let { uploadMessage(context, it) }
+            feedback = Attachments.report(picked.size, added, tooLarge, overLimit = picked.size - uris.size)?.let { uploadMessage(context, it) }
         }
     }
     // Two pickers, the person chooses: photos and videos, or any files. Neither needs a storage permission.
-    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), ::upload)
-    val media = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(Attachments.MAX_PICKS), ::upload)
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), ::attach)
+    val media = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(Attachments.MAX_PICKS), ::attach)
     // D147: a photo or video opens full screen in the app (fetched once into the cache, then shown from it); other
     // files go to another app. Download copies the cached file to the phone's Downloads. Pictures in the chat: D113.
     var viewing by remember(address) { mutableStateOf<String?>(null) }
     var viewerState by remember(address) { mutableStateOf<com.yorahm.ui.ViewerState>(com.yorahm.ui.ViewerState.Loading(0, null)) }
     var viewerNote by remember(address) { mutableStateOf<String?>(null) }
     val host = base.substringBefore('/')
-    suspend fun fetch(path: String, progress: (Long) -> Unit = {}): Files.Fetched =
-        Files.cached(context, host, path, control.size(base, path), { out -> control.download(base, path, out) }, progress)
+    // D237: each file's fetch, shown on its card. Fetches run beside the conversation — the input stays free — and a
+    // file already coming in is not asked for twice.
+    val transfers = remember(address) { androidx.compose.runtime.mutableStateMapOf<String, Transfer>() }
+    suspend fun fetchShown(path: String): Files.Fetched {
+        transfers[path] = Transfer.Running(0, null)
+        val total = control.size(base, path)
+        transfers[path] = Transfer.Running(0, total)
+        val gate = ProgressGate()
+        val got = Files.cached(context, host, path, total, { out -> control.download(base, path, out) }) { n ->
+            val now = Transfer.Running(n, total)
+            if (gate.pass(now, android.os.SystemClock.elapsedRealtime())) transfers[path] = now
+        }
+        if (got is Files.Fetched.Failed) transfers[path] = Transfer.Failed(got.why)
+        return got
+    }
     val fileHooks = remember(base, control) {
         object : com.yorahm.ui.FileHooks {
             override fun open(path: String) {
                 val kind = com.yorahm.core.transcript.Previews.kindOf(path)
                 if (kind == com.yorahm.core.transcript.FileKind.OTHER) {
-                    if (busy) return
-                    busy = true
+                    if (transfers[path] is Transfer.Running) return
                     scope.launch {
-                        feedback = when (val got = fetch(path)) {
-                            is Files.Fetched.Ready -> Files.openWith(context, got.file)
-                            is Files.Fetched.Failed -> got.why
-                        }
-                        busy = false
+                        val got = fetchShown(path) as? Files.Fetched.Ready ?: return@launch
+                        transfers[path] = Files.openWith(context, got.file)?.let { Transfer.Failed(it) }
+                            ?: Transfer.Done(got.file.length(), saved = false)
                     }
                     return
                 }
@@ -483,13 +568,14 @@ fun ConversationPane(
                 }
             }
             override fun save(path: String) {
+                if (transfers[path] is Transfer.Running) return
                 scope.launch {
-                    feedback = when (val got = fetch(path)) {
-                        is Files.Fetched.Ready -> Files.copyToDownloads(context, got.file)
-                        is Files.Fetched.Failed -> got.why
-                    }
+                    val got = fetchShown(path) as? Files.Fetched.Ready ?: return@launch
+                    val saved = Files.copyToDownloads(context, got.file)
+                    transfers[path] = if (saved.ok) Transfer.Done(got.file.length(), saved = true) else Transfer.Failed(saved.message)
                 }
             }
+            override fun transfer(path: String) = transfers[path]
             override suspend fun thumbnail(path: String) = Thumbs.of(control, base, path)?.asImageBitmap()
         }
     }
@@ -497,7 +583,7 @@ fun ConversationPane(
         com.yorahm.ui.MediaViewer(
             name = path.substringAfterLast('/'), kind = com.yorahm.core.transcript.Previews.kindOf(path), state = viewerState, feedback = viewerNote,
             onClose = { viewing = null },
-            onSave = { file -> scope.launch { viewerNote = Files.copyToDownloads(context, file) } },
+            onSave = { file -> scope.launch { viewerNote = Files.copyToDownloads(context, file).message } },
             onOpenWith = { file -> viewerNote = Files.openWith(context, file) },
         )
     }
@@ -546,7 +632,7 @@ fun ConversationPane(
     back?.let { BackHandler(onBack = it) }
     ConversationScreen(
         base, session, state.workTimes[base], view, now,
-        prompt = activePrompt, busy = busy, feedback = feedback, menuOpen = menu.open && codexPicker == null, sideways = menu.sideways, menuText = menu.text,
+        prompt = activePrompt, busy = busy, feedback = feedback, attachments = pending, attachmentStages = stages, onTakeBack = ::takeBack, menuOpen = menu.open && codexPicker == null, sideways = menu.sideways, menuText = menu.text,
         slashNames = when {
             codex -> listOf("model", "status", "permissions")
             agy -> listOf("usage", "clear", "compact", "help")

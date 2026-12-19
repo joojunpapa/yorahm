@@ -35,7 +35,7 @@
     <string name="folders_note">새 세션을 만들 때 폴더를 고르는 곳이에요. 비우면 그 기기 세션들이 쓰는 폴더의 부모 폴더로 짐작해요. 여러 개면 쉼표로.</string>
     <string name="folders_label">%1$s — 비워 두면 자동</string>
     <string name="skills_heading">5. Claude 스킬</string>
-    <string name="skills_note">세션에게 「오른쪽으로 창 나눠서 자식 세션 열어」처럼 말하면 그 세션 옆 창·새 탭·새 탭 묶음에 열리고(sct-window), 「사진 찍어서 보내줘」처럼 말하면 그 파일을 대화에 사진 카드로 보여 주게(sct-files) 하는 Claude 스킬이에요. 기기마다 ~/.claude/skills 아래 이 두 폴더만 만들고, 지우기로 없앨 수 있어요. CLAUDE.md 는 건드리지 않아요.</string>
+    <string name="skills_note">세션에게 「오른쪽으로 창 나눠서 자식 세션 열어」처럼 말하면 그 세션 옆 창·새 탭·새 탭 묶음에 열리고(yorahm-window), 「사진 찍어서 보내줘」처럼 말하면 그 파일을 대화에 사진 카드로 보여 주게(yorahm-share) 하는 Claude 스킬이에요. 기기마다 ~/.claude/skills 아래 이 두 폴더만 만들고, 지우기로 없앨 수 있어요. CLAUDE.md 는 건드리지 않아요.</string>
     <string name="skills_checking">확인 중…</string>
     <string name="skills_unknown">확인 못 함</string>
     <string name="skills_none">없음</string>

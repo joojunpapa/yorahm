@@ -16,10 +16,18 @@ object KeyPadRule {
         !ownButtons(prompt) && (menuOpen || state == DisplayState.BLOCKED)
 
     /**
-     * D173: the menu to keep from a screen read while the session showed [before] (when the read began) and [after]
-     * (when it came back). A question or permission dialog's own footer (「Esc to cancel」) reads as a menu; kept, it
-     * outlived the dialog — once answered, its text and the key pad showed until the next read (2026-12-05).
+     * D173 · D240: the menu to keep from a screen read while the session showed [before] (when the read began) and
+     * [after] (when it came back). A question or permission dialog's own footer (「Esc to cancel」) reads as a menu;
+     * kept, it outlived the dialog (2026-12-05). Likewise, a `/model` or `/effort` picker opened by the app's own
+     * model dialog ([appPickingBefore] / [appPickingAfter]) must not pop up the terminal key pad behind the dialog
+     * and stay stuck after the dialog closes it (2026-12-18).
      */
-    fun kept(read: Menu, before: Prompt?, after: Prompt?): Menu =
-        if (ownButtons(before) || ownButtons(after)) Menu(false, read.sideways) else read
+    fun kept(
+        read: Menu,
+        before: Prompt?,
+        after: Prompt?,
+        appPickingBefore: Boolean = false,
+        appPickingAfter: Boolean = false,
+    ): Menu =
+        if (ownButtons(before) || ownButtons(after) || appPickingBefore || appPickingAfter) Menu(false, read.sideways) else read
 }

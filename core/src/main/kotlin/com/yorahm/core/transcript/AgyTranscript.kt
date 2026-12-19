@@ -114,12 +114,17 @@ object AgyTranscript {
         val effort: String? = null,
         val tokens: Long? = null,
         val at: String? = null,
+        /** D233: the pictures a person's message carried — agy keeps them as uploaded copies in its own folder. */
+        val pictures: List<String> = emptyList(),
     ) {
         fun entries(): List<Entry> {
             val value = text.orEmpty()
             val key = id ?: "$offset:$part"
             return when (kind) {
-                "user" -> listOfNotNull(value.takeIf(String::isNotBlank)?.let { Entry.UserText(it, null) })
+                "user" -> listOfNotNull(
+                    value.takeIf { it.isNotBlank() || pictures.isNotEmpty() }?.let { Entry.UserText(it, null) },
+                    pictures.takeIf { it.isNotEmpty() }?.let { Entry.UserPictures(it) },
+                )
                 "assistant" -> listOfNotNull(value.takeIf(String::isNotBlank)?.let { Entry.AssistantText(key, it) })
                 "thinking" -> listOf(Entry.Thinking(key, value.takeIf(String::isNotBlank)))
                 "tool" -> listOf(Entry.ToolUse(key, name ?: "tool", value))

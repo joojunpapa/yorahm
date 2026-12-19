@@ -49,6 +49,21 @@ class FakeHome {
                 with open(os.path.join(d, "hc.log"), "a") as f:
                     f.write(json.dumps(sys.argv[1:], ensure_ascii=False, separators=(",", ":")) + "\n")
                 sub = sys.argv[1]
+                if sub == "attach":  # a person's terminal: what was typed into it, raw, until ctrl+\ detaches
+                    import tty
+                    try:
+                        tty.setraw(0)
+                    except Exception:
+                        pass
+                    got = b""
+                    while b"\x1c" not in got:
+                        chunk = os.read(0, 4096)
+                        if not chunk:
+                            break
+                        got += chunk
+                    with open(os.path.join(d, "attach.log"), "ab") as f:
+                        f.write(got)
+                    sys.exit(0)
                 n = sum(1 for l in open(os.path.join(d, "hc.log")) if json.loads(l)[0] == sub)
                 later = sorted(int(f.split(".")[1]) for f in os.listdir(d) if f.startswith("reply-" + sub + ".") and f.count(".") == 2)
                 p = os.path.join(d, "reply-%s.%d.json" % (sub, min(n, later[-1]))) if later and n >= 2 else os.path.join(d, "reply-" + sub + ".json")
@@ -60,6 +75,9 @@ class FakeHome {
             setExecutable(true)
         }
     }
+
+    /** What was typed into an attached terminal (D233), raw. */
+    val attached: String get() = File(dir, ".local/bin/attach.log").takeIf { it.exists() }?.readText().orEmpty()
 
     val hcCalls: List<String> get() = File(dir, ".local/bin/hc.log").takeIf { it.exists() }?.readLines().orEmpty()
 

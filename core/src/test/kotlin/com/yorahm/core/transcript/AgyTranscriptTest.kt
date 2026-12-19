@@ -127,6 +127,14 @@ exec(compile(${'"'}${'"'}${'"'}${script.replace("\\", "\\\\").replace("\"\"\"", 
 # 1. User request unwrapping
 user = ns['records']({'type': 'USER_INPUT', 'step_index': 0, 'content': '<USER_REQUEST>\nHello AGY\n</USER_REQUEST>\n<ADDITIONAL_METADATA>time</ADDITIONAL_METADATA>'})
 assert len(user) == 1 and user[0]['kind'] == 'user' and user[0]['text'] == 'Hello AGY', user
+assert 'pictures' not in user[0], user
+
+# 1b. D233: pictures sent with a message, as agy 1.6.0 keeps them (media uris of its uploaded copies)
+sent = ns['records']({'type': 'USER_INPUT', 'step_index': 9, 'content': '<USER_REQUEST>\n두 장\n</USER_REQUEST>\n<ADDITIONAL_METADATA>\nThe user has uploaded 2 image(s)\n</ADDITIONAL_METADATA>',
+    'media': [{'mime_type': 'image/jpeg', 'uri': '/h/brain/c/.user_uploaded/uploaded_media_0_1.jpg'},
+              {'mime_type': 'image/png', 'uri': '/h/brain/c/.user_uploaded/uploaded_media_1_1.png'},
+              {'mime_type': 'application/pdf', 'uri': '/h/x.pdf'}]})
+assert sent[0]['text'] == '두 장' and sent[0]['pictures'] == ['/h/brain/c/.user_uploaded/uploaded_media_0_1.jpg', '/h/brain/c/.user_uploaded/uploaded_media_1_1.png'], sent
 
 # 2. Planner response with thinking + tool_calls + assistant content
 planner = ns['records']({

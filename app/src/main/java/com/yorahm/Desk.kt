@@ -125,6 +125,8 @@ fun Desk(
     // The group lit in the picker, by id: keys and the strips' × still work under it, so groups may go or reorder.
     var pickerHover by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(placing) { pickerHover = null }
+    // DeX can hand Esc to the app as Back: with the picker up, Back closes the picker, not the app (2026-12-18, phone).
+    androidx.activity.compose.BackHandler(enabled = placing != null) { placing = null }
     fun place(address: String, group: Int) { change { Layouts.open(it, address, Place.In(group)) }; placing = null }
     fun request(address: String) {
         val direct = Layouts.direct(layout, address)

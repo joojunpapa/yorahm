@@ -21,12 +21,16 @@
     <string name="place_empty_pane">Empty pane</string>
     <string name="place_hint">Numbers 1–%1$d or arrows and Enter to pick · Esc to close · tap another session to switch to it</string>
     <string name="slash_blocked">/%1$s is blocked in the app — run it on that machine</string>
-    <string name="uploading_n">Uploading %1$d/%2$d</string>
     <string name="subagent_title">Subagent · %1$s</string>
     <string name="file_too_large">Not downloaded: over 100 MB (%1$d MB)</string>
     <string name="file_fetch_failed">Couldn\'t download the file</string>
     <string name="file_save_failed">Couldn\'t save it</string>
     <string name="file_saved">Saved to Downloads · %1$s</string>
+    <!-- D237: a file's card while it comes in and after -->
+    <string name="transfer_running_share">Downloading %1$d%% · %2$s / %3$s</string>
+    <string name="transfer_running">Downloading · %1$s</string>
+    <string name="transfer_saved">Saved to Downloads · %1$s</string>
+    <string name="transfer_ready">Downloaded · %1$s</string>
     <string name="file_no_app">No app can open this file</string>
     <string name="media_downloading">Downloading</string>
     <string name="media_open_with">Open with</string>

@@ -107,12 +107,17 @@ object CodexTranscript {
         val limits: List<Limit> = emptyList(),
         val ms: Long? = null,
         val at: String? = null,
+        /** D233: the pictures a person's message carried — Codex keeps them as copies in /tmp (codex-clipboard-…). */
+        val pictures: List<String> = emptyList(),
     ) {
         fun record(): HelperLine.Record {
             val value = text.orEmpty()
             val key = id ?: offset.toString()
             val entries = when (kind) {
-                "user" -> listOfNotNull(value.takeIf(String::isNotBlank)?.let { Entry.UserText(it, null) })
+                "user" -> listOfNotNull(
+                    value.takeIf { it.isNotBlank() || pictures.isNotEmpty() }?.let { Entry.UserText(it, null) },
+                    pictures.takeIf { it.isNotEmpty() }?.let { Entry.UserPictures(it) },
+                )
                 "assistant" -> listOfNotNull(value.takeIf(String::isNotBlank)?.let { Entry.AssistantText(key, it) })
                 "thinking" -> listOf(Entry.Thinking(key, value.takeIf(String::isNotBlank)))
                 "tool" -> listOfNotNull(Entry.ToolUse(key, name ?: "tool", value), result?.let { Entry.ToolResult(key, it, error) })

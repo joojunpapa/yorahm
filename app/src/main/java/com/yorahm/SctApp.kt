@@ -58,6 +58,7 @@ class SctApp : Application() {
         super.onCreate()
         store = AppStore(this)
         scope.launch { feedDisk.trim(System.currentTimeMillis()) } // a week unopened, or past 50MB
+        scope.launch { drafts.sweepAttachments() } // D233: copies of picks sent, taken back or a week old
     }
 
     /** Null until the machines and the key are set up (D87 — F step); the screen then says what is missing. */

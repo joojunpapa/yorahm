@@ -36,7 +36,7 @@
   read in the conversation view; type into it from the terminal view ([Codex](docs/guide.md#codex)). In Antigravity
   CLI, per-session model and effort overrides are set when starting a new session ([Antigravity CLI](docs/guide.md#antigravity-cli)).
 - Alerts while the app is closed need one machine that is always on.
-- Tested on Linux only: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.175, Antigravity CLI 1.5.32,
+- Tested on Linux only: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.178, Antigravity CLI 1.5.32–1.6.0,
   Python 3.10–3.14, Android 16 and 17.
 - Early version, not in a store yet.
 - Under consideration: ways to use it without self-hosting or without Tailscale.

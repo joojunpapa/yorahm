@@ -37,8 +37,8 @@
   대화 화면에서 읽고, 입력은 터미널 화면에서 합니다([Codex](docs/guide.ko.md#codex)). Antigravity CLI의 세션 전용
   모델과 effort는 새 세션을 열 때 지정합니다([Antigravity CLI](docs/guide.ko.md#antigravity-cli)).
 - 앱을 닫은 동안 알림을 받으려면 항상 켜 두는 기기가 하나 있어야 합니다.
-- 리눅스에서만 시험했습니다: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.175, Antigravity CLI
-  1.5.32, Python 3.10–3.14, 안드로이드 16·17.
+- 리눅스에서만 시험했습니다: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.178, Antigravity CLI
+  1.5.32–1.6.0, Python 3.10–3.14, 안드로이드 16·17.
 - 초기 버전이고 아직 스토어에 없습니다.
 - 검토 중: 셀프호스팅이나 Tailscale 없이 쓰는 방식.
 

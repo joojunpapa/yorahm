@@ -32,6 +32,9 @@ import kotlinx.coroutines.withContext
 class SessionControl(private val connection: suspend (host: String) -> SshConnection?) {
     suspend fun send(address: String, text: String) = on(address) { ActionCommands.send(it, text) }
 
+    /** D233: uploaded files and words, as a person pastes them (see actions.py send_files). */
+    suspend fun sendFiles(address: String, paths: List<String>, text: String) = on(address) { ActionCommands.sendFiles(it, paths, text) }
+
     suspend fun screen(address: String): String? =
         on(address) { ActionCommands.read(it, history = 120) }.text
 
@@ -120,6 +123,9 @@ class SessionControl(private val connection: suspend (host: String) -> SshConnec
 
     /** A picker this app opened and has not seen closed (guarded by [agyPicker]). */
     private var agyPickerUp = false
+
+    /** True while this app is driving an agy `/model` or `/effort` picker on the terminal (D240). */
+    fun isAgyPickerRunning(): Boolean = agyPicker.isLocked
 
     private suspend fun <T> inAgyPicker(address: String, body: suspend () -> T): T = agyPicker.withLock {
         try {
@@ -214,16 +220,17 @@ class SessionControl(private val connection: suspend (host: String) -> SshConnec
     suspend fun rm(address: String) = on(address) { ActionCommands.rm(it) }
 
     /**
-     * D14: a phone file up to the session's machine, into ~/sct-files/<session>/ — outside the project (git stays
+     * D14: a phone file up to the session's machine, into ~/yorahm-files/<session>/ — outside the project (git stays
      * clean) and outside hc's own file folder (hc rm would delete it, and it renames Korean names). Returns the
-     * absolute path, or null when the machine is not up.
+     * absolute path, or null when the machine is not up. D245: the folder takes the product's name (it was
+     * ~/sct-files until 2026-12-18; what is there stays, older messages name it).
      */
     suspend fun upload(address: String, sessionName: String?, fileName: String, input: java.io.InputStream): String? {
         // The picker is another app: while it is open this app is in the background and only the background machine stays connected
         // (D47). Coming back, the other machines reconnect within seconds — wait for them instead of failing.
         val c = connectionWithin(ownerOf(address), RECONNECT_WAIT_MS) ?: return null
         val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
-        return runCatching { c.upload("sct-files/${safeName(sessionName ?: address.substringAfter('/'))}/$stamp-${safeName(fileName)}", input) }.getOrNull()
+        return runCatching { c.upload("$UPLOAD_DIR/${safeName(sessionName ?: address.substringAfter('/'))}/$stamp-${safeName(fileName)}", input) }.getOrNull()
     }
 
     /** D113: a file's size on the session's machine; null when it cannot be reached or there is no such file. */
@@ -425,6 +432,8 @@ class SessionControl(private val connection: suspend (host: String) -> SshConnec
 
     private companion object {
         val OFFLINE = ActionResult(false, "offline", null, emptyList())
+        /** D245: where phone files go on a machine, under the login's home. */
+        const val UPLOAD_DIR = "yorahm-files"
         const val PICKER_WAIT_MS = 4_000L
         const val POLL_MS = 150L
         const val MAX_DOWNLOAD = 100L * 1024 * 1024 // D14
