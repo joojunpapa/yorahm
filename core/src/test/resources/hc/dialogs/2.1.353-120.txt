@@ -1,0 +1,42 @@
+Claude Code 2.1.353 at 120 columns, 40 rows: the whole screen of the real program, with a local stand-in for the model (2026-12-23).
+=== single
+
+ ▐▛███▛█   Claude Code v2.1.353
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+  ❯ 1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel

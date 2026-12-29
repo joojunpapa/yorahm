@@ -9,6 +9,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yorahm.core.hc.Pickers
 import androidx.compose.ui.res.stringResource
@@ -29,6 +31,9 @@ fun ModelEffortDialog(
     t: Tokens,
     onModel: (Pickers.ModelOption) -> Unit,
     onEffort: (String) -> Unit,
+    /** Whether Claude Code spreads each task of this session over many agents, at any effort. Null: not known, so there is nothing to switch. */
+    ultracode: Boolean?,
+    onUltracode: (Boolean) -> Unit,
     onDismiss: () -> Unit,
     /** Claude Code's 「Switch model?」 warning waiting for an answer (its words), and the answer. */
     confirm: String? = null,
@@ -45,6 +50,13 @@ fun ModelEffortDialog(
                     // Both pickers live on the session's one screen: nothing else may press keys there while the
                     // model list is being read (an effort change racing it could land its keys in the model picker).
                     Pickers.EFFORTS.forEach { e -> FilterChip(e == effort, { if (!busy && models != null && e != effort) onEffort(e) }, { Text(e) }, enabled = models != null) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Ultracode", style = SctType.row)
+                        Text(stringResource(R.string.ultracode_note), color = t.muted, style = SctType.meta)
+                    }
+                    OnOff(ultracode == true, t, enabled = !busy && ultracode != null, onChange = onUltracode)
                 }
                 Text(stringResource(R.string.model), color = t.muted, style = SctType.meta)
                 if (models == null) Text(stringResource(R.string.loading), color = t.muted, style = SctType.sub)
@@ -66,6 +78,3 @@ fun ModelEffortDialog(
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
-
-/** 「Sonnet 5.5 · Efficient…」 → Sonnet 5.5, the words Claude Code prints when the model changes. */
-val Pickers.ModelOption.shownAs: String get() = detail.substringBefore(" ·").trim()

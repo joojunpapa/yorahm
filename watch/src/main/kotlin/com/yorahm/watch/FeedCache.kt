@@ -2,6 +2,7 @@ package com.yorahm.watch
 
 import com.yorahm.core.cache.CacheEntry
 import com.yorahm.core.cache.CachePolicy
+import com.yorahm.core.system.SessionSystems
 import com.yorahm.core.transcript.TranscriptCommands
 import com.yorahm.ssh.SshConnection
 import kotlinx.coroutines.CoroutineScope
@@ -71,24 +72,32 @@ class FeedDisk(
 
 /**
  * D148: the conversations' readers, kept for the app's life so a conversation comes back as it was — the [keep]
- * most recently opened in memory; one pushed out, or one closed, is written to [disk] for after a restart.
+ * most recently opened in memory, and all that are on the screen; one pushed out, or one closed, is written to [disk] for after a restart.
  */
 class FeedStore(
     private val scope: CoroutineScope,
     private val disk: FeedDisk?,
     private val keep: Int = 10,
     private val clock: () -> Long = System::currentTimeMillis,
+    systems: SessionSystems = SessionSystems.KNOWN,
 ) {
+    private val commands = TranscriptCommands(systems)
     private val feeds = LinkedHashMap<String, ConversationFeed>(16, 0.75f, true)
+
+    /**
+     * In how many places on the screen each one is read. On a desk that can be more than one: two workspaces show the same session, and of
+     * the pane that goes and the one that comes neither knows of the other.
+     */
+    private val readers = mutableMapOf<ConversationFeed, Int>()
 
     @Synchronized
     fun get(address: String, agentId: String?, connection: suspend (host: String) -> SshConnection?): ConversationFeed {
         val key = keyOf(address, agentId)
         feeds[key]?.let { return it }
-        val feed = ConversationFeed(address, connection, scope, agentId = agentId, preload = disk?.let { d -> { d.load(key, clock()) } })
+        val feed = ConversationFeed(address, connection, scope, agentId = agentId, preload = disk?.let { d -> { d.load(key, clock()) } }, commands = commands)
         feeds[key] = feed
         while (feeds.size > keep) {
-            val (k, out) = feeds.entries.first()
+            val (k, out) = feeds.entries.firstOrNull { it.value !in readers && it.value !== feed } ?: break
             feeds.remove(k)
             out.stop()
             write(k, out)
@@ -96,12 +105,21 @@ class FeedStore(
         return feed
     }
 
-    /** The conversation left the screen (or the app went to the background): stop reading, keep it on disk too. */
-    fun release(address: String, agentId: String?) {
-        val key = keyOf(address, agentId)
-        val feed = synchronized(this) { feeds[key] } ?: return
-        feed.stop()
-        write(key, feed)
+    /** [feed] is on the screen in one place more, and the app in front: it is read until each of them has let it go ([release]). */
+    fun follow(feed: ConversationFeed, connection: suspend (host: String) -> SshConnection?) {
+        synchronized(this) { readers[feed] = (readers[feed] ?: 0) + 1 }
+        feed.start(connection)
+    }
+
+    /** It left the screen there, or the app went to the background: with the last one it is no longer read, and kept on disk too. */
+    fun release(feed: ConversationFeed, address: String, agentId: String?) {
+        synchronized(this) {
+            val left = (readers[feed] ?: 0) - 1
+            if (left > 0) { readers[feed] = left; return }
+            readers.remove(feed)
+            feed.stop()
+        }
+        write(keyOf(address, agentId), feed)
     }
 
     private fun write(key: String, feed: ConversationFeed) {

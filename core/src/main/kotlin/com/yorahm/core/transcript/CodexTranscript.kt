@@ -1,31 +1,33 @@
 package com.yorahm.core.transcript
 
-import com.yorahm.core.hc.RemotePython
+import com.yorahm.core.hc.SystemScripts
+import com.yorahm.core.system.Adapter
+import com.yorahm.core.system.SessionSystems
 import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-object CodexTranscript {
-    private val remote = RemotePython("codex.py", CodexTranscript::class.java)
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
-    private val terminalName = Regex("[a-z0-9][a-z0-9._-]{0,31}")
-    private val threadId = Regex("[0-9a-f-]{36}")
-
-    fun page(terminal: String, known: String?, start: Long, end: Long = -1): String {
-        require(terminalName.matches(terminal))
-        return remote.command("page", terminal, known?.takeIf(threadId::matches) ?: "-", start, end)
+open class CodexTranscript(private val systems: SessionSystems) {
+    /** For all the session systems that the app knows. */
+    companion object : CodexTranscript(SessionSystems.KNOWN) {
+        // A page is asked for every 1.5 s while the conversation is open, the rest now and then. Only linking types something.
+        private const val HOME = "/com/yorahm/core/hc/codex_home.py"
+        private fun parts(needs: (Adapter) -> List<String>?, vararg files: String) = SystemScripts(CodexTranscript::class.java, needs, HOME, *files, "codex.py")
+        private val pages = parts(Adapter::knows, "pages.py")
+        private val quota = parts(Adapter::knows, "pages.py", "codex_quota.py")
+        private val linking = parts(Adapter::presses, "/com/yorahm/core/hc/replies.py", "/com/yorahm/core/hc/press.py", "/com/yorahm/core/hc/agent_box.py", "pages.py", "codex_link.py")
+        private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+        private val threadId = Regex("[0-9a-f-]{36}")
     }
 
-    fun link(terminal: String): String {
-        require(terminalName.matches(terminal))
-        return remote.command("link", terminal)
-    }
+    fun page(terminal: String, known: String?, start: Long, end: Long = -1): String =
+        pages.command("page", systems.terminal(terminal), known?.takeIf(threadId::matches) ?: "-", start, end)
 
-    fun accountUsage(terminals: List<String>): String {
-        require(terminals.all(terminalName::matches))
-        return remote.command("account_usage", *terminals.toTypedArray())
-    }
+    fun link(terminal: String): String = linking.command("link", systems.terminal(terminal))
+
+    /** For the accounts that these [terminals] use, all of one session system, and for the one that is usual on that machine. */
+    fun accountUsage(terminals: List<String>): String = quota.command("account_usage", terminals.map(systems::terminal))
 
     fun parseAccountUsage(output: String): AccountUsageBatch? =
         runCatching { json.decodeFromString<AccountUsageBatch>(output) }.getOrNull()
@@ -38,6 +40,12 @@ object CodexTranscript {
         val recent: Map<String, UsageReport> = emptyMap(),
     ) {
         val retryable: Boolean get() = profiles.values.any { it.status == "retry" }
+
+        /** With what the same machine says of the terminals of another session system. Both have asked its usual account: an answer counts, a failure not. */
+        fun and(other: AccountUsageBatch) = copy(
+            profiles = other.profiles + profiles.filter { (name, quota) -> quota.status != "retry" || name !in other.profiles },
+            terminals = terminals + other.terminals, recent = recent + other.recent,
+        )
     }
 
     @Serializable
@@ -57,7 +65,7 @@ object CodexTranscript {
             }
     }
 
-    fun models() = remote.command("models")
+    fun models() = quota.alone.command("models")
     fun parse(output: String): Page? = runCatching { json.decodeFromString<Page>(output) }.getOrNull()
     fun parseModels(output: String): List<Model> =
         runCatching { json.decodeFromString<List<Model>>(output) }.getOrDefault(emptyList())
@@ -65,16 +73,7 @@ object CodexTranscript {
     @Serializable
     data class Model(val id: String, val efforts: List<String> = emptyList())
 
-    @Serializable
-    data class Page(
-        val state: String,
-        val id: String? = null,
-        val from: Long = 0,
-        val to: Long = 0,
-        val reset: Boolean = false,
-        val linked: Boolean = false,
-        val rows: List<Row> = emptyList(),
-    )
+    typealias Page = TranscriptPage<Row>
 
     @Serializable
     data class Limit(
@@ -123,11 +122,15 @@ object CodexTranscript {
                 "tool" -> listOfNotNull(Entry.ToolUse(key, name ?: "tool", value), result?.let { Entry.ToolResult(key, it, error) })
                 "result" -> listOf(Entry.ToolResult(key, value, error))
                 "compacted" -> listOf(Entry.Compacted)
-                "interrupted" -> listOf(Entry.Notice("", NoteKind.INTERRUPTED))
-                "took" -> listOfNotNull(ms?.let { Entry.TurnTook(it, runCatching { Instant.parse(at).toEpochMilli() }.getOrNull()) })
+                // The end of a turn: with words where an error is what has ended it.
+                "interrupted" -> listOfNotNull(Entry.Notice("", NoteKind.INTERRUPTED), failure())
+                "took" -> listOfNotNull(failure(), ms?.let { Entry.TurnTook(it, runCatching { Instant.parse(at).toEpochMilli() }.getOrNull()) })
+                "failed" -> listOfNotNull(failure())
                 else -> emptyList()
             }
             return HelperLine.Record(offset, entries, model = model, effort = effort, contextTokens = tokens)
         }
+
+        private fun failure() = text?.takeIf(String::isNotBlank)?.let { Entry.Notice(it, NoteKind.FAILED) }
     }
 }

@@ -64,7 +64,8 @@ sealed interface Entry {
     data class Command(val name: String) : Entry
     data object Compacted : Entry
     /** A turn ended: how long it took, and when ([atMs], from the record's timestamp) — D21. */
-    data class TurnTook(val ms: Long, val atMs: Long?) : Entry
+    /** [ms] null: how long is not known, for its beginning is on an earlier page. */
+    data class TurnTook(val ms: Long?, val atMs: Long?) : Entry
 }
 
 /**
@@ -174,6 +175,9 @@ object TranscriptParser {
             // Claude Code 2.1.33x writes / commands and what they print here, not as user lines (/context, /model —
             // the app showed nothing for them, D119 B, 2026-12-02); the same tags as the user lines.
             "local_command" -> o.str("content")?.let { localCommand(it) } ?: emptyList()
+            // Said to the person beside any answer: 「Unknown command: /effrt. Did you mean /effort?」, and nothing else is written of that
+            // command; 「Usage limit reached · continuing automatically at 3pm」.
+            "informational" -> listOfNotNull(o.str("content")?.takeIf { it.isNotBlank() && o.bool("isMeta") != true }?.let { Entry.Notice(it) })
             else -> emptyList() // away_summary, …: nothing for the conversation
         }
         "attachment" -> {
@@ -252,9 +256,9 @@ object TranscriptParser {
         }
         if (meta) return pictureSources(raw) ?: emptyList() // reminders and caveats Claude Code adds for the model
         return when (TAGGED.find(raw)?.groupValues?.get(1)) {
-            "command-name", "local-command-stdout" -> localCommand(raw)
+            "command-name", "bash-input", in PRINTED -> localCommand(raw)
             "local-command-caveat", "system-reminder" -> emptyList()
-            "task-notification" -> listOf(tag(raw, "summary")?.let { Entry.Notice(it) } ?: Entry.Notice("", NoteKind.BACKGROUND_TASK))
+            "task-notification" -> listOf(tag(raw, "summary")?.let { Entry.Notice(plain(it)) } ?: Entry.Notice("", NoteKind.BACKGROUND_TASK))
             // Claude Code records a stop as a user line (「[Request interrupted by user…]」) — it is a note, not a message.
             else -> if (raw.startsWith(INTERRUPTED)) listOf(Entry.Notice("", NoteKind.INTERRUPTED))
             else PASTED.replace(REMINDER.replace(raw, ""), "").trim().takeIf { it.isNotEmpty() }?.let { listOf(Entry.UserText(it, null)) } ?: emptyList()
@@ -262,13 +266,27 @@ object TranscriptParser {
     }
 
     private val ANSI = Regex("\u001B\\[[0-9;]*[A-Za-z]")
+    private val NAMED = Regex("(`+)(.+?)\\1")
+    private val PRINTED = listOf("local-command-stdout", "local-command-stderr", "bash-stdout", "bash-stderr")
 
-    /** A / command (marker) or what it printed (a note, terminal colours removed). */
+    /** A / command, or one that somebody at the desk gave the shell (「!ls」), as a marker; what either has printed as a note. */
     private fun localCommand(raw: String): List<Entry> = when (TAGGED.find(raw)?.groupValues?.get(1)) {
         "command-name" -> listOf(Entry.Command(tag(raw, "command-name") ?: "?"))
-        "local-command-stdout" -> tag(raw, "local-command-stdout")?.let { ANSI.replace(it, "").trim() }?.takeIf { it.isNotEmpty() }?.let { listOf(Entry.Notice(it)) } ?: emptyList()
-        else -> emptyList()
+        "bash-input" -> listOf(Entry.Command("! " + tag(raw, "bash-input").orEmpty()))
+        else -> PRINTED.mapNotNull { by -> tag(raw, by)?.let { printed(it, shell = by.startsWith("bash")) }?.takeIf(String::isNotEmpty)?.let { Entry.Notice(it) } }
     }
+
+    /**
+     * As it stands on the terminal: without colours, and without the backticks that Claude Code puts round a name (「Kept model as `Haiku 5.5`」;
+     * two of them where the name has one itself) and draws bold. What the [shell] printed it leaves as it is.
+     */
+    private fun printed(text: String, shell: Boolean): String {
+        val words = ANSI.replace(text, "")
+        return plain(if (shell) words else NAMED.replace(words) { it.groupValues[2].removeSurrounding(" ") }).trim()
+    }
+
+    /** Claude Code writes the words of a notice, of an error and of the shell as XML: 「make &amp;&amp; make test」. */
+    private fun plain(xml: String) = xml.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 
     private fun assistant(message: JsonObject): List<Entry> {
         val id = message.str("id")!!

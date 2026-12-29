@@ -10,10 +10,12 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.yorahm.ui.UsageDisplay
 import com.yorahm.core.hc.LaunchSpec
-import com.yorahm.ssh.HostKey
+import com.yorahm.core.hc.LaunchTicket
+import com.yorahm.ssh.KeyFiles
 import com.yorahm.ssh.KeySeal
+import com.yorahm.ssh.MachineFiles
+import com.yorahm.ssh.Machines
 import com.yorahm.ssh.SshCredentials
-import com.yorahm.ssh.SshHost
 import com.yorahm.ssh.SshKeys
 import com.yorahm.watch.Toggles
 import com.yorahm.watch.WatchConfig
@@ -27,68 +29,42 @@ import javax.crypto.SecretKey
 
 /**
  * Settings and connection setup, all inside the app's private storage (backups and device transfer are off — D87).
- * files/ssh/hosts.json machines · id.sealed the SSH private key sealed with an Android Keystore key · id.pub the
- * authorized_keys line · known_hosts host keys a person confirmed.
+ * files/ssh/id.sealed the SSH private key sealed with an Android Keystore key · id.pub the authorized_keys line · hosts.json
+ * and known_hosts the machines and their keys, whose rules are in the ssh module ([KeyFiles], [MachineFiles]), where they are tested.
  */
 class AppStore(context: Context) {
     private val prefs = context.getSharedPreferences("sct", Context.MODE_PRIVATE)
     private val dir = File(context.filesDir, "ssh").apply { mkdirs() }
-    private val seal = KeySeal(::sealKey)
+    private val sshKey = KeyFiles(dir, KeySeal(::sealKey))
+    private val machines = MachineFiles(dir)
 
     class Setup(val config: WatchConfig, val credentials: SshCredentials)
-    data class Hosts(val list: List<SshHost>, val backgroundHost: String)
 
+    /** Null until there is a machine to go to. One whose fingerprint is still to be checked does not hold up the others: it shows as such in the list. */
     fun setup(): Setup? {
-        val hosts = hosts().takeIf { it.list.isNotEmpty() } ?: return null
-        val key = privateKey() ?: return null
-        val known = File(dir, "known_hosts")
-        if (hosts.list.any { !knows(it) }) return null
+        val hosts = hosts().takeIf { all -> all.list.any { it.hostKeys.isNotEmpty() } } ?: return null
+        val key = sshKey.privateKey() ?: return null
         val config = WatchConfig(hosts.list, hosts.backgroundHost, keepAliveSec = 60, workingInBackground = toggles().showWorking)
-        return Setup(config, SshCredentials(key, known))
+        return Setup(config, SshCredentials(key))
     }
 
-    /** D241: what the running watch is built from, to tell whether Apply must reconnect. */
+    /** What the connections would be built from now. When the settings are left, that is compared with what those that run were built from (D241). */
     fun watchInputs(): com.yorahm.watch.WatchInputs? =
         setup()?.let { com.yorahm.watch.WatchInputs(it.config, it.credentials.privateKey, toggles()) }
 
     // ── machines ──────────────────────────────────────────────────────────────────────────────────────────────
-    fun hosts(): Hosts {
-        val f = File(dir, "hosts.json").takeIf { it.isFile } ?: return Hosts(emptyList(), "")
-        val json = JSONObject(f.readText())
-        val a = json.getJSONArray("hosts")
-        val list = (0 until a.length()).map { i -> a.getJSONObject(i).run { SshHost(getString("name"), getString("address"), getString("user"), optInt("port", 22)) } }
-        // D171: the machine picked for the background, or the first one when none is picked or the picked one is gone.
-        val picked = json.optString("backgroundHost").takeIf { name -> list.any { it.name == name } }
-        return Hosts(list, picked ?: list.firstOrNull()?.name.orEmpty())
-    }
+    fun hosts(): Machines = machines.read()
 
-    fun setHosts(h: Hosts) {
-        val a = JSONArray().apply { h.list.forEach { put(JSONObject().put("name", it.name).put("address", it.address).put("user", it.user)) } }
-        File(dir, "hosts.json").writeText(JSONObject().put("hosts", a).put("backgroundHost", h.backgroundHost).toString())
-    }
+    fun setHosts(all: Machines) = machines.write(all)
 
     // ── SSH key (D87) ─────────────────────────────────────────────────────────────────────────────────────────
-    fun publicLine(): String? = File(dir, "id.pub").takeIf { it.isFile }?.readText()?.trim()
+    fun publicLine(): String? = sshKey.publicLine()
 
     /** Makes the phone's key. Only the public line ever leaves the app (shown for copying to authorized_keys). */
     fun generateKey(): String {
-        val pair = SshKeys.generate("sct-${Build.MODEL.replace(' ', '_')}-${LocalDate.now()}")
-        File(dir, "id.sealed").writeBytes(seal.seal(pair.privateOpenSsh.toByteArray()))
-        File(dir, "id.pub").writeText(pair.publicLine + "\n")
+        val pair = SshKeys.generate("yorahm-${Build.MODEL.replace(' ', '_')}-${LocalDate.now()}")
+        sshKey.write(pair.privateOpenSsh, pair.publicLine)
         return pair.publicLine
-    }
-
-    private fun privateKey(): String? {
-        migratePlainKey()
-        val f = File(dir, "id.sealed").takeIf { it.isFile } ?: return null
-        return String(seal.open(f.readBytes()))
-    }
-
-    /** A key put in by hand for testing (files/ssh/id, plain text) is sealed on first sight and the plain copy deleted. */
-    private fun migratePlainKey() {
-        val plain = File(dir, "id").takeIf { it.isFile } ?: return
-        File(dir, "id.sealed").writeBytes(seal.seal(plain.readBytes()))
-        plain.delete()
     }
 
     private fun sealKey(): SecretKey {
@@ -105,12 +81,14 @@ class AppStore(context: Context) {
         }.generateKey()
     }
 
-    // ── host keys (D87: a person compares the fingerprint with the PC's known_hosts first) ───────────────────
-    fun knows(host: SshHost): Boolean = File(dir, "known_hosts").takeIf { it.isFile }?.readLines()
-        ?.any { it.startsWith(host.address + " ") || it.startsWith("[${host.address}]:${host.port} ") } == true
+    /** What our own alerts carry, so that no other app can have a session opened (D187): made once, never leaves the phone. */
+    val openToken: String by lazy {
+        prefs.getString("openToken", null) ?: java.util.UUID.randomUUID().toString().also { prefs.edit { putString("openToken", it) } }
+    }
 
-    fun trust(key: HostKey) {
-        File(dir, "known_hosts").appendText(key.knownHostsLine() + "\n")
+    /** By this word a machine knows the streams of this phone from those of another: made up once, and it says nothing about anybody. */
+    val streamMark: String by lazy {
+        prefs.getString("streamMark", null) ?: "yorahm-${java.util.UUID.randomUUID()}".also { prefs.edit { putString("streamMark", it) } }
     }
 
     // ── switches (D55·D56) ────────────────────────────────────────────────────────────────────────────────────
@@ -143,42 +121,19 @@ class AppStore(context: Context) {
         putString("commandNames", JSONArray((listOf(spec.command) + jsonList("commandNames")).distinct().take(10)).toString())
     }
 
-    internal fun codexLaunch(address: String): CodexLaunch? = prefs.getString("codexLaunch/$address", null)?.let { raw ->
-        runCatching {
-            val entry = JSONObject(raw)
-            CodexLaunch(entry.getString("command"), entry.getString("ticket"), entry.getLong("startedAt"))
-        }.getOrNull()?.takeUnless { System.currentTimeMillis() - it.startedAt > CODEX_LAUNCH_TTL_MS }
-    }
+    /** The start of the session at [address] that is still followed; null once its agent is there. */
+    fun launch(address: String): LaunchTicket? = LaunchTicket.Program.entries.firstNotNullOfOrNull { ticket(it, address) }
 
-    internal fun saveCodexLaunch(address: String, launch: CodexLaunch?) = prefs.edit {
-        val key = "codexLaunch/$address"
-        if (launch == null) remove(key)
-        else {
-            for (entry in prefs.all.keys.filter { it.startsWith("codexLaunch/") }) {
-                if (codexLaunch(entry.substringAfter('/')) == null) remove(entry)
-            }
-            putString(key, JSONObject().put("command", launch.command).put("ticket", launch.ticket)
-                .put("startedAt", launch.startedAt).toString())
-        }
-    }
+    private fun ticket(program: LaunchTicket.Program, address: String): LaunchTicket? =
+        prefs.getString(program.key(address), null)?.let { LaunchTicket.read(program, it, System.currentTimeMillis()) }
 
-    internal fun agyLaunch(address: String): AgyLaunch? = prefs.getString("agyLaunch/$address", null)?.let { raw ->
-        runCatching {
-            val entry = JSONObject(raw)
-            AgyLaunch(entry.getString("command"), entry.getString("ticket"), entry.getLong("startedAt"))
-        }.getOrNull()?.takeUnless { System.currentTimeMillis() - it.startedAt > CODEX_LAUNCH_TTL_MS }
-    }
-
-    internal fun saveAgyLaunch(address: String, launch: AgyLaunch?) = prefs.edit {
-        val key = "agyLaunch/$address"
-        if (launch == null) remove(key)
-        else {
-            for (entry in prefs.all.keys.filter { it.startsWith("agyLaunch/") }) {
-                if (agyLaunch(entry.substringAfter('/')) == null) remove(entry)
-            }
-            putString(key, JSONObject().put("command", launch.command).put("ticket", launch.ticket)
-                .put("startedAt", launch.startedAt).toString())
-        }
+    /** Null: there is none to follow. A session that has gone before its agent was there leaves its ticket: the next one saved takes those along. */
+    fun saveLaunch(address: String, launch: LaunchTicket?) = prefs.edit {
+        for (program in LaunchTicket.Program.entries) if (program != launch?.program) remove(program.key(address))
+        if (launch == null) return@edit
+        val before = prefs.all.keys.filter { it.startsWith(launch.program.key("")) }
+        for (key in before) if (ticket(launch.program, key.substringAfter('/')) == null) remove(key)
+        putString(launch.program.key(address), launch.kept())
     }
 
     fun savePreset(preset: Preset) {
@@ -251,7 +206,6 @@ class AppStore(context: Context) {
     }
 
     private companion object {
-        const val CODEX_LAUNCH_TTL_MS = 24 * 60 * 60 * 1_000L
         const val SEAL_ALIAS = "sct-ssh-seal"
 
         // A renamed theme keeps the person's pick: beige became cream (2026-12-04).

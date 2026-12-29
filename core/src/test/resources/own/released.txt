@@ -1,0 +1,3 @@
+# The versions of the program that have gone out with the app: its number and the SHA-256 of its text (OwnProgramTest). Each release that changes the
+# file adds a line here, and one to states.jsonl.
+1 9629aadd023cb75f39b32ded86be5bb6f02062dc98655af5ff840a049e957a0e

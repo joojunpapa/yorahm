@@ -5,13 +5,24 @@ import com.yorahm.core.transcript.FilePaths
 
 /**
  * D144 · D159: the Claude Code skills the app puts on a machine when the person presses (settings 5), together — one
- * button, one call. The names must equal actions.py SKILL_NAMES, the only folders it writes or removes (ActionsTest).
+ * button, one call. The names must equal machine.py SKILL_NAMES, the only folders it writes or removes (ActionsTest).
  * The texts name the app by its release name, Yorahm (D3 — its Korean name on a phone set to Korean): renamed, these change with it.
  * D244: the skills' own names took it too (they sit in the person's ~/.claude/skills) — sct-window and sct-files
  * until 2026-12-18; installing takes the old folders away, so the two never run side by side.
  */
 object AppSkills {
+    /** For a machine whose sessions hc keeps. */
     val ALL: Map<String, String> = linkedMapOf(SpawnSkill.NAME to SpawnSkill.TEXT, FilesSkill.NAME to FilesSkill.TEXT)
+
+    /**
+     * Those for a machine by what keeps its sessions: [hc], [own] = Yorahm's own system (D254). An agent opens another one beside itself in the
+     * way of the system that it runs in, and where there are both it has to find out which that is.
+     */
+    fun of(hc: Boolean, own: Boolean): Map<String, String> = when {
+        !own -> ALL
+        hc -> ALL + (SpawnSkill.NAME to SpawnSkill.BOTH) + (FilesSkill.NAME to FilesSkill.ANYWHERE)
+        else -> ALL + (SpawnSkill.NAME to SpawnSkill.OWN) + (FilesSkill.NAME to FilesSkill.ANYWHERE)
+    }
 }
 
 /**
@@ -40,4 +51,6 @@ Nothing to upload or attach.
 - Only for requests typed in the terminal. A request that came through another channel (e.g. Telegram) is answered
   there, as that channel's tools say.
 """.trimStart()
+    /** The same where the sessions are not hc's. */
+    val ANYWHERE: String = TEXT.replace("app that shows hc terminals", "app that shows this machine's sessions")
 }

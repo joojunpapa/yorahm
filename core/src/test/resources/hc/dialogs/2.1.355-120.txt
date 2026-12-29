@@ -1,0 +1,3432 @@
+Claude Code 2.1.355 at 120 columns, 40 rows (plan-20-rows: 20): the whole screen of the real program, with a local stand-in for the model (2026-12-23; those with a tall draft 2026-12-24).
+=== idle
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+=== single
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+  ❯ 1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel
+=== single-own-row
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+  ❯ 3. Type something else
+
+  ↑/↓ to navigate · enter to submit · ctrl+g to edit in Vim · esc to cancel
+=== single-own-words
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+  ❯ 3. green, please
+
+  ↑/↓ to navigate · enter to submit · ctrl+g to edit in Vim · esc to cancel
+=== several
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Colors
+
+  Which colors?
+  ❯ 1. [✔] Red
+           r
+    2. [ ] Blue
+           b
+    3. [ ] Green
+           g
+    4. [ ] Type something else
+       Submit
+
+  ↑/↓ to navigate · space to toggle · esc to cancel
+=== pair-1
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color   Copies   Submit
+
+  Which color do you prefer?
+  ❯ 1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== pair-2
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies   Submit
+
+  How many copies?
+  ❯ 1. One
+       A single copy
+    2. Two
+       Front and back
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== pair-review
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies ✔   Submit
+
+  Color:   Blue
+  Copies:  One
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== pair-1-again
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies   Submit
+
+  Which color do you prefer?
+  ❯ 1. Red ✔
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== four-2
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me the four open points
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Database ✔   Error report   Language set   Release week   Submit
+
+  How should errors be reported to the person?
+  ❯ 1. Inline
+       Next to the field
+    2. Toast
+       At the bottom of the screen
+    3. Dialog
+       Stops the work until closed
+    4. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== four-review
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me the four open points
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Database ✔   Error report ✔   Language set ✔   Release week ✔   Submit
+
+  Database:      Postgres (Recommended)
+  Error report:  Toast
+  Language set:  English
+  Release week:  The week after the review, once the two people who are away are back
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== long
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ 캐시 상한을 물어봐 줘
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · 상한
+
+  │ 캐시 상한을 12일치 기록에 돌려 봤어요. 가운데 파일 크기가 평일 21~23MB, 월요일 33~46MB라 10MB면 가운데 파일이 다
+  │ 빠져서 캐시가 거의 매일 비어요. 상한을 어떻게 할까요?
+  ❯ 1. 30MB로 (Recommended)
+       평일 가운데 파일이 남는다. 월요일은 대개 빠진다.
+    2. 10MB 그대로
+       정한 그대로. 캐시는 거의 매일 빈다.
+    3. 20MB로
+       중앙값에 걸쳐 있어서 날마다 남았다 빠졌다 한다.
+    4. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel
+=== tricky
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ 캐시 상한을 물어봐 줘
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · 캐시 상한을 12일치 기록에 돌려 봤어요. 가운데 파일 크기가 평일 21~23MB, 월요일 33~46MB라 10MB면 가운데 파일이 다
+     빠져서 캐시가 거의 매일 비어요. 상한을 어떻게 할까요? (30MB로 (Recommended) / 10MB 그대로 / 20MB로)
+
+❯ Ask me where to start
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Steps
+
+  │ Which step first?
+  │ 1. Yes
+  │ 2. Type something else
+  ❯ 1. Yes
+       2. on the list, the quickest
+    2. 1. Start
+       3. on the list
+    3. Cancel
+       Do nothing
+    4. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel
+=== help
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Help  General   Commands   Custom commands
+
+  Claude understands your codebase, makes edits with your permission, and runs commands — right from your terminal.
+
+  Shortcuts
+  ! for shell mode        esc twice to clear input           ctrl+shift+_ to undo
+  / for commands          shift+tab to cycle modes           ctrl+z to suspend
+  @ for file paths        ctrl+o to see full transcript      ctrl+v to paste images
+  /btw for side question  ctrl+t to toggle tasks             alt+p to switch model
+  shift+← to select text  shift+enter to add a line          ctrl+s to stash prompt
+  ctrl+] to open the                                         ctrl+g to edit in $EDITOR
+  link at the cursor                                         /keybindings to customize
+
+  For more help: https://code.claude.com/docs/en/overview
+
+  ←/→ to switch · esc to close
+=== config
+ ▝▝   ▝▝   ~/demo
+
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Settings  Status   Config   Usage   Stats
+
+  ⌕ Search settings…
+
+  ❯ Auto-compact                                on
+    Auto-compact window                         auto (400k tokens) ›
+    Idle compaction                             on
+    Continue automatically at usage limit       on
+    Switch models when a message is flagged     Switch automatically ›
+    Show tips                                   on
+    Reduce motion                               off
+    Thinking mode                               on
+    Session recap                               on
+    Rewind code (checkpoints)                   on
+    Dynamic workflows                           on
+    Ultracode keyword trigger                   on
+    Dynamic workflow size                       medium (default)
+    Verbose output                              off
+    Terminal progress bar                       on
+    Show turn duration                          on
+    Time format                                 auto ›
+    Default permission mode                     Auto (default)
+    Worktree base ref                           fresh
+    Use auto mode during plan                   on
+    Respect .gitignore in file picker           on
+    Skip the /copy picker                       off
+    Copy on select                              on
+    Auto-scroll                                 on
+    Open agents view by default                 off
+    ← opens agents                              on
+    Auto-update channel                         disabled (set by env: DISABLE_AUTOUPDATER) ›
+    Theme                                       Dark mode ›
+    Local notifications                         Auto
+    Output style                                default ›
+    ↓ 11 more
+
+  ↓ to navigate · ↑ to switch tabs · esc to go back
+=== model
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Select model
+  Your pick is the default for new sessions. For other models, use --model.
+
+  ❯ 1. Default (recommended) ✔  Use the default model (currently Opus 5.6) · $4/$20 per Mtok
+    2. Opus                     Opus 5.6 · For complex work and everyday tasks · $4/$20 per Mtok
+    3. Fable                    Fable 5.2 · For your toughest challenges · $8/$40 per Mtok
+    4. Sonnet                   Sonnet 5.6 · Most efficient for simpler tasks · $2/$10 per Mtok
+    5. Haiku                    Haiku 5.5 · Fastest for quick answers · $0.10/$0.50 per Mtok ($0.50/$2.50 for prompts
+                                over 100k)
+
+  ◐ Medium effort (default) ←/→ to adjust
+
+  ↑/↓ to navigate · s to use this session only · enter to save · esc to cancel
+=== effort
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ /model
+  ⎿  Kept model as Opus 5.6 (default)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Effort
+
+                             Faster                             Smarter
+                             ──────────▲───────────────────────────────      Ultracode  off
+                             low     medium     high     xhigh      max      tab to toggle
+
+
+  ←/→ to adjust · s to use this session only · enter to save · esc to cancel
+=== permission-bash
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ tab to amend · esc to cancel
+=== permission-bash-lines
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ touch probe-file.txt
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Write a short list and count it
+
+● Let me check that first.
+
+  Writing a short list and counting it
+  ⎿  $ set -e
+     for n in 1 2 3; do
+     echo "$n. Yes" >> list.txt
+     done
+     wc -l list.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Write a short list and count it
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ set -e
+ │ for n in 1 2 3; do
+ │   echo "$n. Yes" >> list.txt
+ │ done
+ │ wc -l list.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ A variable in this command can't be checked before it runs
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and switch to auto mode · auto mode handles these prompts for you
+   3. No
+
+ tab to amend · esc to cancel
+=== permission-write
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ touch probe-file.txt
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Write a short list and count it
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ set -e
+     for n in 1 2 3; do…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Write new.txt
+
+● Let me check that first.
+
+● Write(new.txt)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Create file
+ new.txt
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+  1 hello
+  2 1. Yes
+  3 2. No
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to create new.txt?
+ ❯ 1. Yes
+   2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab)
+   3. No
+
+ tab to amend · esc to cancel
+=== permission-edit
+
+❯ Read the notes page on the web
+
+● Let me check that first.
+
+● Fetch(https://example.com/notes)
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Look at notes.txt
+
+● Let me check that first.
+
+  Read 1 file
+
+● All done here.
+
+✻ Churned for 0s · done 4:28 PM
+
+❯ Change the first line of notes.txt
+
+● Let me check that first.
+
+● Update(notes.txt)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Edit file
+ notes.txt
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ 1 -first line
+ 1 +1. Yes, first line
+ 2  second line
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to make this edit to notes.txt?
+ ❯ 1. Yes
+   2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab)
+   3. No
+
+ tab to amend · esc to cancel
+=== permission-fetch
+
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ set -e
+     for n in 1 2 3; do…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Write new.txt
+
+● Let me check that first.
+
+● Write(new.txt)
+  ⎿  Rejected write to new.txt
+      1 hello
+      2 1. Yes
+      3 2. No
+
+❯ Read the notes page on the web
+
+● Let me check that first.
+
+● Fetch(https://example.com/notes)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Fetch
+ Claude wants to fetch content from example.com
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ url: https://example.com/notes
+ prompt: Summarise the page
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to allow Claude to fetch this content?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for example.com
+   3. No, and tell Claude what to do differently
+
+ enter to confirm · esc to cancel
+=== permission-amend-yes
+
+
+  Read 1 file
+
+● All done here.
+
+✻ Churned for 0s · done 4:28 PM
+
+❯ Change the first line of notes.txt
+
+● Let me check that first.
+
+● Update(notes.txt)
+  ⎿  Rejected update to notes.txt
+      1 -first line
+      1 +1. Yes, first line
+      2  second line
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes, and tell Claude what to do next
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ esc to cancel
+=== permission-amend-no
+
+
+● Let me check that first.
+
+● Update(notes.txt)
+  ⎿  Rejected update to notes.txt
+      1 -first line
+      1 +1. Yes, first line
+      2  second line
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ touch probe-file.txt
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+ ❯ 4. No, it is late
+
+ esc to cancel
+=== enter-plan
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Think it through before you start
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Enter plan mode?
+
+ Claude explores the code and writes a plan. No code changes until you approve it.
+
+ ❯ Yes, and switch to plan mode (research and propose changes without making them) for this session
+   No
+
+ enter to confirm · esc to cancel
+=== workflow
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Think it through before you start
+
+● Let me check that first.
+
+● Declined to enter plan mode
+
+❯ Check both files with a workflow
+
+● Let me check that first.
+
+● Workflow(Check two files)
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Run a dynamic workflow?
+
+  Check two files
+
+  Phases:
+    1. Scan — look
+       · "look at notes.txt"
+
+  Dynamic workflows can use a lot of tokens quickly by running many subagents in parallel — which counts against your
+  usage limit. Stop a running workflow at any time with /workflows, or disable dynamic workflows in /config.
+
+  ❯ 1. Yes, run it
+    2. View raw script
+    3. No
+
+  tab to amend · esc to cancel
+  ctrl+g to edit script in $EDITOR
+=== plan
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Ready to code?
+   Here is Claude's plan:
+
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   1. Add a size limit to the cache
+   2. Drop the oldest file first
+   3. Show the limit in Settings
+
+   Tests: the limit, the order.
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Vim · ~/.claude/plans/plan-the-cache-change-generic-sutherland.md · esc to cancel
+=== plan-own-words
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Ready to code?
+   Here is Claude's plan:
+
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   1. Add a size limit to the cache
+   2. Drop the oldest file first
+   3. Show the limit in Settings
+
+   Tests: the limit, the order.
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+     1. Yes, and use auto mode
+     2. Yes, manually approve edits
+   ❯ 3. smaller steps
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Vim · ~/.claude/plans/plan-the-cache-change-generic-sutherland.md · esc to cancel
+=== plan-long
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ ctrl+y to paste deleted text ▔
+   Ready to code?
+   Here is Claude's plan:
+
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   Step 1
+
+   1. Change part 1 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day
+   2. Test it
+
+   Step 2
+
+   2. Change part 2 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day
+   3. Test it
+
+   Step 3
+
+   3. Change part 3 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day
+   4. Test it
+
+   Step 4
+
+   4. Change part 4 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day                                                                                                          ↓
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Vim · ~/.claude/plans/plan-the-cache-change-generic-sutherland.md · esc to cancel
+=== single-in-plan
+     │ 21. Change part 21 of the cache so that old files leave first, and write down what was removed and why in the   │
+     │     log of the day                                                                                              │
+     │ 22. Test it                                                                                                     │
+     │                                                                                                                 │
+     │ Step 22                                                                                                         │
+     │                                                                                                                 │
+     │ 22. Change part 22 of the cache so that old files leave first, and write down what was removed and why in the   │
+     │     log of the day                                                                                              │
+     │ 23. Test it                                                                                                     │
+     │                                                                                                                 │
+     │ Step 23                                                                                                         │
+     │                                                                                                                 │
+     │ 23. Change part 23 of the cache so that old files leave first, and write down what was removed and why in the   │
+     │     log of the day                                                                                              │
+     │ 24. Test it                                                                                                     │
+     │                                                                                                                 │
+     │ Step 24                                                                                                         │
+     │                                                                                                                 │
+     │ 24. Change part 24 of the cache so that old files leave first, and write down what was removed and why in the   │
+     │     log of the day                                                                                              │
+     │ 25. Test it                                                                                                     │
+     ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Planning: /home/user/.claude/plans/plan-the-cache-change-generic-sutherland.md
+
+  Ask · Color
+
+  Which color do you prefer?
+  ❯ 1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel
+=== draft-single
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+
+  Send or clear your message to answer · ctrl+s to stash
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ my unsent words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-several
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Take your time: Create a probe file
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ touch probe-file.txt
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Take your time: Ask me for several colors
+
+● Let me check that first.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Colors
+
+  Which colors?
+    1. [ ] Red
+           r
+    2. [ ] Blue
+           b
+    3. [ ] Green
+           g
+    4. [ ] Type something else
+       Submit
+
+
+  Send or clear your message to answer · ctrl+s to stash
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ my unsent words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-permission
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Take your time: Create a probe file
+
+● Let me check that first.
+
+● Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+  Send or clear your message to answer · ctrl+s to stash
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ my unsent words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-plan
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Plan the cache change
+
+● Let me check that first.
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Claude has a question for you. It shows once you send or clear what you're typing.
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ my unsent words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle)
+=== working
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Wait a while
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+* Contemplating…
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt · ← for agents
+=== working-draft
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Wait a while
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+· Contemplating…
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ words while it works
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== named-single
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ /rename night watch
+  ⎿  Session renamed to: night watch
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+  ❯ 1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel
+────────────────────────────────────────────────────────────────────────────────────────────────────────── night watch ─
+=== named-draft-single
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ /rename night watch
+  ⎿  Session renamed to: night watch
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+
+  Send or clear your message to answer · ctrl+s to stash
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────── night watch ─
+❯ 1. first of mine
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== trust
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Trust this folder?
+
+ /home/user/demo
+
+ Files here can run code without asking. Learn more
+
+ ❯ No, exit
+   Yes, I trust this folder
+
+ enter to confirm · esc to cancel
+=== permission-row-2
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Create a probe file
+
+● Let me check that first.
+
+● Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+ ❯ 2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ esc to cancel
+=== permission-row-3
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+ ❯ 3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ esc to cancel
+=== permission-prefix
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ touch probe-file.txt
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Build the program now
+
+● Let me check that first.
+
+● Building the program
+  ⎿  $ cargo build --release
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Build the program
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ cargo build --release
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+ ❯ 2. Yes, and don’t ask again for: cargo build *
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ esc to cancel
+=== permission-tall
+ │ echo 10 >> log.txt
+ │ echo 11 >> log.txt
+ │ echo 12 >> log.txt
+ │ echo 13 >> log.txt
+ │ echo 14 >> log.txt
+ │ echo 15 >> log.txt
+ │ echo 16 >> log.txt
+ │ echo 17 >> log.txt
+ │ echo 18 >> log.txt
+ │ echo 19 >> log.txt
+ │ echo 20 >> log.txt
+ │ echo 21 >> log.txt
+ │ echo 22 >> log.txt
+ │ echo 23 >> log.txt
+ │ echo 24 >> log.txt
+ │ echo 25 >> log.txt
+ │ echo 26 >> log.txt
+ │ echo 27 >> log.txt
+ │ echo 28 >> log.txt
+ │ echo 29 >> log.txt
+ │ echo 30 >> log.txt
+ │ echo 31 >> log.txt
+ │ echo 32 >> log.txt
+ │ echo 33 >> log.txt
+ │ echo 34 >> log.txt
+ │ echo 35 >> log.txt
+ │ echo 36 >> log.txt
+ │ echo 37 >> log.txt
+ │ echo 38 >> log.txt
+ │ echo 39 >> log.txt
+ │ echo 40 >> log.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for set -e, echo 1, echo 2, echo 3, and echo 4 commands in /home/user/demo
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+ ↑ 15 more lines
+ tab to amend · esc to cancel
+=== permission-tall-amend-yes
+ │ echo 10 >> log.txt
+ │ echo 11 >> log.txt
+ │ echo 12 >> log.txt
+ │ echo 13 >> log.txt
+ │ echo 14 >> log.txt
+ │ echo 15 >> log.txt
+ │ echo 16 >> log.txt
+ │ echo 17 >> log.txt
+ │ echo 18 >> log.txt
+ │ echo 19 >> log.txt
+ │ echo 20 >> log.txt
+ │ echo 21 >> log.txt
+ │ echo 22 >> log.txt
+ │ echo 23 >> log.txt
+ │ echo 24 >> log.txt
+ │ echo 25 >> log.txt
+ │ echo 26 >> log.txt
+ │ echo 27 >> log.txt
+ │ echo 28 >> log.txt
+ │ echo 29 >> log.txt
+ │ echo 30 >> log.txt
+ │ echo 31 >> log.txt
+ │ echo 32 >> log.txt
+ │ echo 33 >> log.txt
+ │ echo 34 >> log.txt
+ │ echo 35 >> log.txt
+ │ echo 36 >> log.txt
+ │ echo 37 >> log.txt
+ │ echo 38 >> log.txt
+ │ echo 39 >> log.txt
+ │ echo 40 >> log.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes, then stop
+   2. Yes, and don't ask again for set -e, echo 1, echo 2, echo 3, and echo 4 commands in /home/user/demo
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+ ↑ 15 more lines
+ esc to cancel
+=== permission-tall-amend-no
+ │ echo 10 >> log.txt
+ │ echo 11 >> log.txt
+ │ echo 12 >> log.txt
+ │ echo 13 >> log.txt
+ │ echo 14 >> log.txt
+ │ echo 15 >> log.txt
+ │ echo 16 >> log.txt
+ │ echo 17 >> log.txt
+ │ echo 18 >> log.txt
+ │ echo 19 >> log.txt
+ │ echo 20 >> log.txt
+ │ echo 21 >> log.txt
+ │ echo 22 >> log.txt
+ │ echo 23 >> log.txt
+ │ echo 24 >> log.txt
+ │ echo 25 >> log.txt
+ │ echo 26 >> log.txt
+ │ echo 27 >> log.txt
+ │ echo 28 >> log.txt
+ │ echo 29 >> log.txt
+ │ echo 30 >> log.txt
+ │ echo 31 >> log.txt
+ │ echo 32 >> log.txt
+ │ echo 33 >> log.txt
+ │ echo 34 >> log.txt
+ │ echo 35 >> log.txt
+ │ echo 36 >> log.txt
+ │ echo 37 >> log.txt
+ │ echo 38 >> log.txt
+ │ echo 39 >> log.txt
+ │ echo 40 >> log.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and don't ask again for set -e, echo 1, echo 2, echo 3, and echo 4 commands in /home/user/demo
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+ ❯ 4. No, not now
+ ↑ 15 more lines
+ esc to cancel
+=== permission-helper
+
+❯ Run the middling script
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ set -e
+     echo 1 >> log.txt…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Send a helper and create the first file
+
+● Let me check that first.
+
+● Agent(Make a probe)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+  Ran 1 shell command
+
+● All done here.
+
+✻ Waiting for 1 background agent to finish
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command · from the general-purpose agent                                                                   2 of 2
+ Remove the build output
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ rm -rf build-output
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Runs in ~/demo
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and always allow access to /home/user/demo/build-output from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ tab to amend · ctrl+x ctrl+k twice to stop background agents · esc to cancel
+=== permission-helper-amend-no
+
+❯ Run the middling script
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ set -e
+     echo 1 >> log.txt…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Send a helper and create the first file
+
+● Let me check that first.
+
+● Agent(Make a probe)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+  Ran 1 shell command
+
+● All done here.
+
+✻ Waiting for 1 background agent to finish
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command · from the general-purpose agent                                                                   2 of 2
+ Remove the build output
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ rm -rf build-output
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Runs in ~/demo
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and always allow access to /home/user/demo/build-output from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+ ❯ 4. No, not now
+
+ ctrl+x ctrl+k twice to stop background agents · esc to cancel
+=== same-1
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Clean up the disk after asking me
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Logs   Database   Submit
+
+  Delete the log files from last week?
+  ❯ 1. Yes
+       Do it
+    2. No
+       Leave it
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== same-2
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Clean up the disk after asking me
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Logs ✔   Database   Submit
+
+  Drop the production database as well?
+  ❯ 1. Yes
+       Do it
+    2. No
+       Leave it
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== same-review
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Clean up the disk after asking me
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Logs ✔   Database ✔   Submit
+
+  Logs:      Yes
+  Database:  No
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== same-review-changed
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Clean up the disk after asking me
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Logs ✔   Database ✔   Submit
+
+  Logs:      Yes
+  Database:  Yes
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== long-1
+ │ echo step 29 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 30 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 31 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 32 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 33 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 34 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 35 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 36 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 37 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 38 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 39 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 40 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 41 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 42 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 43 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 44 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 45 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 46 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 47 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 48 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 49 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 50 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 51 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 52 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 53 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 54 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 55 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 56 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 57 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 58 of the first long script, which keeps going for quite a while >> log.txt
+ │ echo step 59 of the first long script, which keeps going for quite a while >> log.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for touch long-one.txt and echo step * commands in /home/user/demo
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+ ↑ 34 more lines
+ tab to amend · esc to cancel
+=== long-2
+ │ echo step 29 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 30 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 31 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 32 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 33 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 34 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 35 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 36 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 37 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 38 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 39 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 40 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 41 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 42 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 43 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 44 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 45 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 46 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 47 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 48 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 49 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 50 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 51 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 52 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 53 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 54 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 55 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 56 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 57 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 58 of the second long script, which keeps going for quite a while >> log.txt
+ │ echo step 59 of the second long script, which keeps going for quite a while >> log.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for touch long-two.txt and echo step * commands in /home/user/demo
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+ ↑ 34 more lines
+ tab to amend · esc to cancel
+=== draft-list-single
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Run both long scripts
+
+● Let me check that first.
+
+  Ran 1 shell command, did not run 1 other call
+  ⎿  $ touch long-two.txt
+     echo step 1 of the second long script, which keeps going for quite a while >> log.txt…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+
+  Send or clear your message to answer · ctrl+s to stash
+                                                                                                 ctrl+g to edit in Vim
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ 1. first of mine
+  2. second of mine
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-files-single
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Run both long scripts
+
+● Let me check that first.
+
+  Ran 1 shell command, did not run 1 other call
+  ⎿  $ touch long-two.txt
+     echo step 1 of the second long script, which keeps going for quite a while >> log.txt…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+
+    + notes.txt
+    + long-one.txt
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ see @no
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-files-permission
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Take your time: Create a probe file
+
+● Let me check that first.
+
+● Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+    + notes.txt
+    + long-one.txt
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ see @no
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-commands-permission
+
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Take your time: Create a probe file
+
+● Let me check that first.
+
+  Did not run 1 call
+  ⎿  $ touch probe-file.txt
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Take your time: Create a probe file
+
+● Let me check that first.
+
+● Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+
+  ❯ /clear                      Start a new session with empty context; loops carry over, and the old one stays in
+                                /resume
+    /claude-api                 Build and debug apps that use the Claude API
+    /changelog                  View release notes
+    /code-review                Review the current diff or a PR for bugs
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /clea
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== list-enter-plan
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ 1. Fix the cache limit
+  2. Add a test for it
+  3. Think it through before you start
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Enter plan mode?
+
+ Claude explores the code and writes a plan. No code changes until you approve it.
+
+ ❯ Yes, and switch to plan mode (research and propose changes without making them) for this session
+   No
+
+ enter to confirm · esc to cancel
+=== shell-mode
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ 1. Fix the cache limit
+  2. Add a test for it
+  3. Think it through before you start
+
+● Let me check that first.
+
+● Declined to enter plan mode
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+!
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ! for shell mode
+=== transcript
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ 1. Fix the cache limit
+  2. Add a test for it
+  3. Think it through before you start
+
+                                                                                               07:58 PM claude-opus-5-6
+● Let me check that first.
+
+● Declined to enter plan mode
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Showing detailed transcript · ctrl+o to toggle · ↑/↓ to scroll · v to open in vi · ? for shortcuts            verbose
+=== transcript-permission
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ 1. Fix the cache limit
+  2. Add a test for it
+  3. Think it through before you start
+
+                                                                                               07:58 PM claude-opus-5-6
+● Let me check that first.
+
+● Declined to enter plan mode
+
+❯ Create a probe file
+
+                                                                                               07:58 PM claude-opus-5-6
+● Let me check that first.
+
+● Bash(touch probe-file.txt)
+  ⎿  Waiting…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  dialog waiting · Showing detailed transcript · ctrl+o to toggle · ↑/↓ to scroll · v to open in vi · ? for shortcuts
+=== agents-list
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  New sessions: Opus 5.6 · medium effort · ~/demo
+ ▝▝   ▝▝   1 awaiting input
+
+  Your session moved to the background · enter to open · esc to return · ctrl+c twice to exit and keep it running
+
+  Needs input
+  Sessions that have a question or need your decision land here
+❯ ✻ Look at notes.txt  All done here.                                                                                 0s
+
+  Working
+  Sessions at work, even after you exit. New ones default to a git worktree
+
+  Completed
+  Finished sessions wait here for you to review
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  A different way to work with Claude: hand off a bigger task than you would chat through, and Claude organizes it in
+  the sections above so you know when it needs you.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ describe a task for a new session
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  enter to return · space to reply · ctrl+x to remove · ? for shortcuts
+=== plan-own-row
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Ready to code?
+   Here is Claude's plan:
+
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   1. Add a size limit to the cache
+   2. Drop the oldest file first
+   3. Show the limit in Settings
+
+   Tests: the limit, the order.
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+     1. Yes, and use auto mode
+     2. Yes, manually approve edits
+   ❯ 3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Ed.sh · ~/.claude/plans/plan-the-cache-change-vectorized-conway.md · esc to cancel
+=== plan-edited
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Ready to code?
+   Here is Claude's plan:
+
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   1. Drop the old cache at once
+   2. Delete every copy of it
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Ed.sh · ~/.claude/pla…/plan-the-cache-change-vectorized-conway.md · ✔ plan saved · esc to cancel
+=== plan-middle
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   2. Change part 2 of the cache so that old files leave first, and write down what was removed and why in the log of  ↑
+      the day
+   3. Test it
+
+   Step 3
+
+   3. Change part 3 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day
+   4. Test it
+
+   Step 4
+
+   4. Change part 4 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day
+   5. Test it
+
+   Step 5
+
+   5. Change part 5 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day
+   6. Test it
+
+   Step 6
+
+   6. Change part 6 of the cache so that old files leave first, and write down what was removed and why in the log of
+      the day
+   7. Test it
+                                                                                                                       ↓
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Ed.sh · ~/.claude/plans/plan-the-cache-change-vectorized-conway.md · esc to cancel
+=== plan-end
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+       of the day                                                                                                      ↑
+   21. Test it
+
+   Step 21
+
+   21. Change part 21 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   22. Test it
+
+   Step 22
+
+   22. Change part 22 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   23. Test it
+
+   Step 23
+
+   23. Change part 23 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   24. Test it
+
+   Step 24
+
+   24. Change part 24 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   25. Test it
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Ed.sh · ~/.claude/plans/plan-the-cache-change-vectorized-conway.md · esc to cancel
+=== plan-no-editor
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Ready to code?
+   Here is Claude's plan:
+
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   1. Add a size limit to the cache
+   2. Drop the oldest file first
+   3. Show the limit in Settings
+
+   Tests: the limit, the order.
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   esc to cancel
+=== suggestion
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Look at notes.txt
+
+● Let me check that first.
+
+  Read 1 file
+
+● All done here.
+
+✻ Cogitated for 0s · done 7:58 PM
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ make esc to close work in the dialog
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+=== plan-near-end
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   20. Change part 20 of the cache so that old files leave first, and write down what was removed and why in the log   ↑
+       of the day
+   21. Test it
+
+   Step 21
+
+   21. Change part 21 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   22. Test it
+
+   Step 22
+
+   22. Change part 22 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   23. Test it
+
+   Step 23
+
+   23. Change part 23 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   24. Test it
+
+   Step 24
+
+   24. Change part 24 of the cache so that old files leave first, and write down what was removed and why in the log
+       of the day
+   25. Test it
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ ↓
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Vim · ~/.claude/plans/plan-the-cache-change-vivid-walrus.md · esc to cancel
+=== plan-20-rows
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Ready to code?
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   1. Add a size limit to the cache
+   2. Drop the oldest file first
+   3. Show the limit in Settings
+
+   Tests: the limit, the order.
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Vim · ~/.claude/plans/plan-the-cache-change-gentle-bee.md · esc to cancel
+=== typed-1
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies   Submit
+
+  How many copies?
+  ❯ 1. One
+       A single copy
+    2. Two
+       Front and back
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== typed-1-cancelled
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ the one with the blue border, because red on grey is hard to read for some of us
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== typed-2
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies ✔   Submit
+
+  Color:   teal
+  Copies:  !three, not two
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== typed-2-cancelled
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                 ctrl+g to edit in Vim
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ teal
+  !three, not two
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== typed-desk
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies ✔   Submit
+
+  Color:   words of the desk
+  Copies:  teal
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== typed-desk-cancelled
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+
+
+
+
+                                                                                                 ctrl+g to edit in Vim
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ words of the desk
+  teal
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-tall
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                 ctrl+g to edit in Vim
+─── ↑ 5 more ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+  line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-tall-top
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                 ctrl+g to edit in Vim
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ line 1 of my draft
+  line 2 of my draft
+  line 3 of my draft
+  line 4 of my draft
+  line 5 of my draft
+  line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+─── ↓ 5 more ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-tall-both
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Plan the cache change
+
+● Let me check that first.
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Let me check that first.
+  ⎿  Rejected Claude's plan:
+     ╭──────────────────────────────────╮
+     │ Move the cache                   │
+     │                                  │
+     │ 1. Add a size limit to the cache │
+     │ 2. Drop the oldest file first    │
+     │ 3. Show the limit in Settings    │
+     │                                  │
+     │ Tests: the limit, the order.     │
+     ╰──────────────────────────────────╯
+                                                                                                 ctrl+g to edit in Vim
+─── ↑ 14 more ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+  line 21 of my draft
+  line 22 of my draft
+  line 23 of my draft
+  line 24 of my draft
+  line 25 of my draft
+  line 26 of my draft
+  line 27 of my draft
+  line 28 of my draft
+  line 29 of my draft
+─── ↓ 11 more ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle)
+=== draft-tall-single
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+
+  Send or clear your message to answer · ctrl+s to stash
+                                                                                                    ◐ medium · /effort
+─── ↑ 5 more ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+  line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-tall-permission
+
+● Let me check that first.
+
+● Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+  Send or clear your message to answer · ctrl+s to stash
+                                                                                                    ◐ medium · /effort
+─── ↑ 5 more ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+  line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-tall-several
+
+
+❯ Take your time: Ask me for several colors
+
+● Let me check that first.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Colors
+
+  Which colors?
+    1. [ ] Red
+           r
+    2. [ ] Blue
+           b
+    3. [ ] Green
+           g
+    4. [ ] Type something else
+       Submit
+
+
+  Send or clear your message to answer · ctrl+s to stash
+
+─── ↑ 5 more ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+  line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-tall-plan
+
+ ▐▛███▛█   Claude Code v2.1.355
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Plan the cache change
+
+● Let me check that first.
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Let me check that first.
+
+
+
+
+
+
+Claude has a question for you. It shows once you send or clear what you're typing.
+                                                                                                    ◐ medium · /effort
+─── ↑ 5 more ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+  line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle)
+=== named-draft-tall
+
+
+❯ Take your time: Plan the cache change
+
+● Let me check that first.
+  ⎿  Error: You are not in plan mode. To enter plan mode, call the EnterPlanMode tool first. If your plan was already
+     approved, continue with implementation.
+
+● All done here.
+
+✻ Sautéed for 5s · done 3:21 PM
+
+❯ Take your time: Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ /rename night watch
+  ⎿  Session renamed to: night watch
+                                                                                                 ctrl+g to edit in Vim
+─── ↑ 5 more ───────────────────────────────────────────────────────────────────────────────────────────── night watch ─
+  line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== shell-mode-tall
+
+
+❯ Take your time: Plan the cache change
+
+● Let me check that first.
+  ⎿  Error: You are not in plan mode. To enter plan mode, call the EnterPlanMode tool first. If your plan was already
+     approved, continue with implementation.
+
+● All done here.
+
+✻ Sautéed for 5s · done 3:21 PM
+
+❯ Take your time: Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ /rename night watch
+  ⎿  Session renamed to: night watch
+                                                                                                 ctrl+g to edit in Vim
+─── ↑ 5 more ───────────────────────────────────────────────────────────────────────────────────────────── night watch ─
+! line 6 of my draft
+  line 7 of my draft
+  line 8 of my draft
+  line 9 of my draft
+  line 10 of my draft
+  line 11 of my draft
+  line 12 of my draft
+  line 13 of my draft
+  line 14 of my draft
+  line 15 of my draft
+  line 16 of my draft
+  line 17 of my draft
+  line 18 of my draft
+  line 19 of my draft
+  line 20 of my draft
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ! for shell mode

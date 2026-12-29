@@ -61,11 +61,29 @@ class HcStreamParserTest {
     }
 
     @Test
+    fun `a status that does not say which program it is of is one all the same, and the rest of the list stays`() {
+        // hc asks a program for nothing but its state, and leaves out what it has not said.
+        val list = """{"seq":1,"terminals":[{"address":"t1","state":"live","status":{"app":"claude-code","state":"done"}},{"address":"t2","state":"live","status":{"state":"working"},"records":{"a":{"state":"done"}}}]}"""
+        val snapshot = assertIs<HcMessage.Snapshot>(HcStreamParser.parse(list))
+        assertEquals(listOf("t1" to AgentStatus("claude-code", "done"), "t2" to AgentStatus(null, "working")), snapshot.terminals.map { it.address to it.status })
+        assertEquals(mapOf("a" to AgentStatus(null, "done")), snapshot.terminals.last().records)
+        val change = """{"jsonrpc":"2.0","method":"event","params":{"seq":2,"terminal":"t2","type":"status","data":{"status":{"state":"blocked","msg":"Which one?"},"records":{}}}}"""
+        assertEquals(HcMessage.Event(2, "t2", TerminalChange.Status(AgentStatus(null, "blocked", "Which one?"))), HcStreamParser.parse(change))
+    }
+
+    @Test
     fun `unknown event type is kept as Other`() {
         val line = """{"jsonrpc":"2.0","method":"event","params":{"data":{"cols":80,"rows":24},"seq":5,"terminal":"t1","type":"size"}}"""
         val event = assertIs<HcMessage.Event>(HcStreamParser.parse(line))
         val other = assertIs<TerminalChange.Other>(event.change)
         assertEquals("size", other.type)
+    }
+
+    @Test
+    fun `the list that hc sends after changes it has left out is a list like the first`() {
+        val terminals = """[{"address":"t5","state":"live","status":{"app":"claude-code","state":"done"},"turn":2},{"address":"server/t1","state":"live"}]"""
+        val first = assertIs<HcMessage.Snapshot>(HcStreamParser.parse("""{"channel":null,"seq":57,"terminals":$terminals}"""))
+        assertEquals(first, HcStreamParser.parse("""{"jsonrpc":"2.0","method":"missed","params":{"seq":57,"terminals":$terminals}}"""))
     }
 
     @Test
@@ -91,6 +109,8 @@ class HcStreamParserTest {
             """{"jsonrpc":"2.0","method":"event","params":{"seq":"x","terminal":"t1","type":"title","data":{"title":"a"}}}""",
             """{"channel":null,"seq":1,"terminals":[{"address":"t1"}]}""",
             """{"jsonrpc":"2.0","method":"event","params":"oops"}""",
+            """{"jsonrpc":"2.0","method":"missed"}""",
+            """{"jsonrpc":"2.0","method":"missed","params":{"seq":57}}""",
         )
         for (line in bad) assertIs<HcMessage.Malformed>(HcStreamParser.parse(line), line)
     }

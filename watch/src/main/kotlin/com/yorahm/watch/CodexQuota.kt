@@ -11,7 +11,7 @@ data class CodexQuotaReading(
     val checkedAtMs: Long?,
     val account: String? = null,
     val stale: Boolean = false,
-) {
+) : QuotaReading {
     val updatedAtMs: Long? get() = checkedAtMs ?: report.reportedAt?.toEpochMilli()
     fun usable(nowMs: Long): Boolean = report.limits.any { it.active(nowMs) != null }
 }
@@ -20,10 +20,10 @@ data class CodexQuotaHost(
     val accounts: Map<String, CodexQuotaReading> = emptyMap(),
     val terminals: Map<String, String> = emptyMap(),
     val recent: Map<String, CodexQuotaReading> = emptyMap(),
-) {
-    fun offline(): CodexQuotaHost = copy(accounts = accounts.mapValues { (_, reading) -> reading.copy(stale = true) })
+) : QuotaHost<CodexQuotaHost, CodexTranscript.AccountUsageBatch> {
+    override fun offline(): CodexQuotaHost = copy(accounts = accounts.mapValues { (_, reading) -> reading.copy(stale = true) })
 
-    fun refresh(host: String, batch: CodexTranscript.AccountUsageBatch?, nowMs: Long): CodexQuotaHost {
+    override fun refresh(host: String, batch: CodexTranscript.AccountUsageBatch?, nowMs: Long): CodexQuotaHost {
         if (batch == null) return offline()
         val accounts = buildMap {
             for ((profile, reply) in batch.profiles) {

@@ -26,17 +26,18 @@ object HcStreamParser {
     }
 
     private fun decode(line: String, root: JsonObject): HcMessage {
-        if ("terminals" in root) {
-            val snapshot = json.decodeFromJsonElement<SnapshotDto>(root)
-            return HcMessage.Snapshot(snapshot.seq, snapshot.terminals)
-        }
+        if ("terminals" in root) return snapshot(root)
         val params = root["params"]?.jsonObject
         return when (root["method"]?.jsonPrimitive?.contentOrNull) {
+            // hc keeps 1,024 changes for a reader that does not keep up. After that it lets them go and sends the whole list again.
+            "missed" -> snapshot(requireNotNull(params) { "missed without params" })
             "heartbeat" -> HcMessage.Heartbeat(requireNotNull(params?.get("seq")) { "heartbeat without seq" }.jsonPrimitive.long)
             "event" -> decodeEvent(requireNotNull(params) { "event without params" })
             else -> HcMessage.Unknown(line)
         }
     }
+
+    private fun snapshot(list: JsonObject) = json.decodeFromJsonElement<SnapshotDto>(list).let { HcMessage.Snapshot(it.seq, it.terminals) }
 
     private fun decodeEvent(params: JsonObject): HcMessage.Event {
         val event = json.decodeFromJsonElement<EventDto>(params)
@@ -44,7 +45,7 @@ object HcStreamParser {
             "status" -> json.decodeFromJsonElement<StatusData>(event.data).let { TerminalChange.Status(it.status, it.records.orEmpty()) }
             "turn" -> json.decodeFromJsonElement<TurnData>(event.data).let { TerminalChange.Turn(it.state, it.turn) }
             "title" -> TerminalChange.Title(json.decodeFromJsonElement<TitleData>(event.data).title)
-            "foreground" -> json.decodeFromJsonElement<ForegroundInfo>(event.data).let { TerminalChange.Foreground(it.name, it.argv) }
+            "foreground" -> json.decodeFromJsonElement<ForegroundInfo>(event.data).let { TerminalChange.Foreground(it.name, it.argv, it.pid, it.start) }
             "created" -> TerminalChange.Created(json.decodeFromJsonElement<TerminalInfo>(event.data))
             "finished" -> json.decodeFromJsonElement<FinishedData>(event.data).let { TerminalChange.Finished(it.exitCode, it.reason) }
             "removed" -> TerminalChange.Removed
@@ -63,7 +64,7 @@ object HcStreamParser {
     private class StatusData(val status: AgentStatus? = null, val records: Map<String, AgentStatus>? = null)
 
     @Serializable
-    private class TurnData(val state: String, val turn: Int)
+    private class TurnData(val state: String, val turn: Long)
 
     @Serializable
     private class TitleData(val title: String)

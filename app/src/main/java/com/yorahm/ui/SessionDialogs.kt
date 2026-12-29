@@ -20,54 +20,62 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.yorahm.R
+import com.yorahm.watch.EndRule
 
 /**
  * D98: end a session. Live: kill, with rm checked by default — kill alone leaves it listed as finished.
- * Already finished: rm only (hc refuses rm on a live one).
+ * Already finished: rm only (hc refuses rm on a live one). What there is to say and to do, [EndRule] knows.
  */
 @Composable
 fun EndSessionDialog(
-    address: String,
-    alive: Boolean,
-    working: Boolean,
-    /** hc's msg while the answer is done but background work still runs (D139); ending kills that work too. */
-    background: String?,
-    children: List<String>,
+    window: EndRule.Window,
     busy: Boolean,
     error: String?,
     t: Tokens,
     onDismiss: () -> Unit,
-    onConfirm: (alsoRemove: Boolean) -> Unit,
+    onConfirm: (entry: EndRule.Entry, alsoRemove: Boolean) -> Unit,
 ) {
     var remove by remember { mutableStateOf(true) }
+    val entry = window.entry
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (alive) R.string.end_title else R.string.remove_title, address)) },
+        title = { Text(stringResource(if (entry == EndRule.Entry.REMOVE) R.string.remove_title else R.string.end_title, window.shown)) },
         text = {
             Column {
-                if (alive) {
-                    if (working) Text(stringResource(R.string.end_working_warning), color = t.blocked, style = SctType.sub)
-                    background?.let { Text(if (it.isNotEmpty()) stringResource(R.string.end_background_named, it) else stringResource(R.string.end_background), color = t.blocked, style = SctType.sub) }
-                    if (children.isNotEmpty()) Text(stringResource(R.string.end_children, children.joinToString(", ")), color = t.blocked, style = SctType.sub)
-                    Text(stringResource(R.string.end_claude_note), color = t.muted, style = SctType.meta)
-                    Row(Modifier.clickable { remove = !remove }, verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(remove, { remove = it })
-                        Text(stringResource(R.string.end_also_remove), style = SctType.row)
+                when (entry) {
+                    EndRule.Entry.END -> {
+                        if (window.working) Text(stringResource(R.string.end_working_warning), color = t.blocked, style = SctType.sub)
+                        window.background?.let { Text(if (it.isNotEmpty()) stringResource(R.string.end_background_named, it) else stringResource(R.string.end_background), color = t.blocked, style = SctType.sub) }
+                        if (window.children.isNotEmpty()) Text(stringResource(R.string.end_children, window.children.joinToString(", ")), color = t.blocked, style = SctType.sub)
+                        window.resume?.let { Text(stringResource(R.string.end_resume_note, it.agent, it.command), color = t.muted, style = SctType.meta) }
+                        if (window.stays) Row(Modifier.clickable { remove = !remove }, verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(remove, { remove = it })
+                            Text(stringResource(R.string.end_also_remove), style = SctType.row)
+                        } else Text(stringResource(R.string.end_leaves_itself), color = t.muted, style = SctType.meta)
+                        if (window.files) Text(stringResource(R.string.remove_files_note), color = t.muted, style = SctType.meta)
                     }
-                    Text(stringResource(R.string.remove_files_note), color = t.muted, style = SctType.meta)
-                } else {
-                    Text(stringResource(R.string.remove_note), color = t.muted, style = SctType.sub)
+                    EndRule.Entry.REMOVE -> Text(stringResource(if (window.files) R.string.remove_note else R.string.remove_note_plain), color = t.muted, style = SctType.sub)
+                    // It has ended, or can no longer be ended from here, since the window was opened.
+                    EndRule.Entry.ONLY_THERE, EndRule.Entry.LEAVES_ITSELF -> Text(endEntry(entry) {}.label, color = t.muted, style = SctType.sub)
                 }
                 error?.let { Text(it, Modifier.padding(top = 6.dp), color = t.error, style = SctType.sub) }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(if (alive) remove else true) }, enabled = !busy) {
-                Text(stringResource(if (busy) R.string.working_ellipsis else if (alive) R.string.end else R.string.remove), color = t.error)
+            if (entry.offered) TextButton(onClick = { onConfirm(entry, remove) }, enabled = !busy) {
+                Text(stringResource(if (busy) R.string.working_ellipsis else if (entry == EndRule.Entry.END) R.string.end else R.string.remove), color = t.error)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
     )
+}
+
+/** The 「End…」 of a session's menus. Where there is no way to it from here that stands in its place, for whoever looks for it. */
+@Composable
+fun endEntry(entry: EndRule.Entry, onEnd: () -> Unit): MenuEntry = when (entry) {
+    EndRule.Entry.END, EndRule.Entry.REMOVE -> MenuEntry(stringResource(R.string.end_ellipsis), onClick = onEnd)
+    EndRule.Entry.ONLY_THERE -> MenuEntry(stringResource(R.string.end_only_there), enabled = false) {}
+    EndRule.Entry.LEAVES_ITSELF -> MenuEntry(stringResource(R.string.end_over), enabled = false) {}
 }
 
 /** D22: the session's subagents; tap one to read its conversation. */

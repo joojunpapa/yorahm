@@ -1,0 +1,617 @@
+Whole terminals of Codex 0.179.0, run in a sandbox against a stand-in for its model (2026-12-23), with what hc said: those named
+takes-… gave a message that was sent then to the model, the others lost it.
+=== takes-draft-in-a-talk-named-like-a-hint
+--- hc
+{"address":"t5","state":"live","cols":120,"rows":40,"turn":1,"title":"Make enter or esc close the dialog | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+
+  >_ OpenAI Codex (v0.179.0)
+     ~/demo
+
+
+› make enter or esc close the dialog
+
+
+• I looked at it. You wrote: make enter or esc close the dialog
+
+  Worked for <1s • 05:49
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+› half a sentence, not ready
+
+  GPT-6.3-Astra default · ~/demo · Make enter or esc close the dialog
+=== takes-after-an-error
+--- hc
+{"address":"t5","state":"live","cols":120,"rows":40,"turn":2,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"error"}}
+--- screen
+
+  >_ OpenAI Codex (v0.179.0)
+     ~/demo
+
+
+› TALK first
+
+
+• I looked at it. You wrote: TALK first
+
+  Worked for <1s • 05:48
+
+
+› LIMIT please
+
+
+■ You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at 6:48
+AM.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+› Ask Codex to do anything
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+  ← for agents · ? for shortcuts
+=== takes-read-back-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":2,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please
+  Module 22 has 22 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 22 has 22 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 23 has 23 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 23 has 23 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 24 has 24 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 24 has 24 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 25 has 25 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 25 has 25 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 26 has 26 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 26 has 26 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 27 has 27 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 27 has 27 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 28 has 28 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 28 has 28 tests
+           ↓ Back to bottom · esc
+
+› Ask Codex to do anything
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+  enter/esc latest · ? shortcuts
+=== takes-chosen-with-the-mouse
+--- hc
+{"address":"t5","state":"live","cols":120,"rows":40,"turn":2,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 26 has 26 tests and every one of them passes on this machine, so nothing is left to do there. Module 26 has 26
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 27 has 27 tests and every one of them passes on this machine, so nothing is left to do there. Module 27 has 27
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 28 has 28 tests and every one of them passes on this machine, so nothing is left to do there. Module 28 has 28
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 29 has 29 tests and every one of them passes on this machine, so nothing is left to do there. Module 29 has 29
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 30 has 30 tests and every one of them passes on this machine, so nothing is left to do there. Module 30 has 30
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 31 has 31 tests and every one of them passes on this machine, so nothing is left to do there. Module 31 has 31
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 32 has 32 tests and every one of them passes on this machine, so nothing is left to do there. Module 32 has 32
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 33 has 33 tests and every one of them passes on this machine, so nothing is left to do there. Module 33 has 33
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 34 has 34 tests and every one of them passes on this machine, so nothing is left to do there. Module 34 has 34
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 35 has 35 tests and every one of them passes on this machine, so nothing is left to do there. Module 35 has 35
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 36 has 36 tests and every one of them passes on this machine, so nothing is left to do there. Module 36 has 36
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 37 has 37 tests and every one of them passes on this machine, so nothing is left to do there. Module 37 has 37
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 38 has 38 tests and every one of them passes on this machine, so nothing is left to do there. Module 38 has 38
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 39 has 39 tests and every one of them passes on this machine, so nothing is left to do there. Module 39 has 39
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 40 has 40 tests and every one of them passes on this machine, so nothing is left to do there. Module 40 has 40
+  tests and every one of them passes on this machine, so nothing is left to do there.
+
+  Worked for <1s • 05:49
+                                                                                Copy sent to terminal · paste to verify
+
+› Ask Codex to do anything
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+  ^c copy · enter copy & follow · esc clear
+=== takes-diff-beside
+--- hc
+{"address":"t5","state":"live","cols":120,"rows":40,"turn":2,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please                                                                  │ Diff       ×                     +  ›
+  passes on this machine, so nothing is left to do there.                      │ diff --git a/notes.txt b/notes.txt
+  Module 31 has 31 tests and every one of them passes on this machine, so      │ index 06fcdd7..125803c 100644
+  nothing is left to do there. Module 31 has 31 tests and every one of them    │ --- a/notes.txt
+  passes on this machine, so nothing is left to do there.                      │ +++ b/notes.txt
+  Module 32 has 32 tests and every one of them passes on this machine, so      │ @@ -1,2 +1,4 @@
+  nothing is left to do there. Module 32 has 32 tests and every one of them    │  first line
+  passes on this machine, so nothing is left to do there.                      │  second line
+  Module 33 has 33 tests and every one of them passes on this machine, so      │ +one more line
+  nothing is left to do there. Module 33 has 33 tests and every one of them    │ +one more line
+  passes on this machine, so nothing is left to do there.                      │
+  Module 34 has 34 tests and every one of them passes on this machine, so      │
+  nothing is left to do there. Module 34 has 34 tests and every one of them    │
+  passes on this machine, so nothing is left to do there.                      │
+  Module 35 has 35 tests and every one of them passes on this machine, so      │
+  nothing is left to do there. Module 35 has 35 tests and every one of them    │
+  passes on this machine, so nothing is left to do there.                      │
+  Module 36 has 36 tests and every one of them passes on this machine, so      │
+  nothing is left to do there. Module 36 has 36 tests and every one of them    │
+  passes on this machine, so nothing is left to do there.                      │
+  Module 37 has 37 tests and every one of them passes on this machine, so      │
+  nothing is left to do there. Module 37 has 37 tests and every one of them    │
+  passes on this machine, so nothing is left to do there.                      │
+  Module 38 has 38 tests and every one of them passes on this machine, so      │
+  nothing is left to do there. Module 38 has 38 tests and every one of them    │
+  passes on this machine, so nothing is left to do there.                      │
+  Module 39 has 39 tests and every one of them passes on this machine, so      │
+  nothing is left to do there. Module 39 has 39 tests and every one of them    │
+  passes on this machine, so nothing is left to do there.                      │
+  Module 40 has 40 tests and every one of them passes on this machine, so      │
+  nothing is left to do there. Module 40 has 40 tests and every one of them    │
+  passes on this machine, so nothing is left to do there.                      │
+                                                                               │
+  Worked for <1s • 05:49                                                       │
+                                                                               │
+                                                                               │
+› Ask Codex to do anything                                                     │
+                                                                               │
+  GPT-6.3-Astra default · ~/demo · TALK first                                  │
+  ← for agents · ? for shortcuts                                               │ ^x s focus sidebar
+=== full-access
+--- hc
+{"address":"t5","state":"live","cols":120,"rows":40,"turn":2,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please
+  Module 25 has 25 tests and every one of them passes on this machine, so nothing is left to do there. Module 25 has 25
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 26 has 26 tests and every one of them passes on this machine, so nothing is left to do there. Module 26 has 26
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 27 has 27 tests and every one of them passes on this machine, so nothing is left to do there. Module 27 has 27
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 28 has 28 tests and every one of them passes on this machine, so nothing is left to do there. Module 28 has 28
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 29 has 29 tests and every one of them passes on this machine, so nothing is left to do there. Module 29 has 29
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 30 has 30 tests and every one of them passes on this machine, so nothing is left to do there. Module 30 has 30
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 31 has 31 tests and every one of them passes on this machine, so nothing is left to do there. Module 31 has 31
+  tests and every one of
+  Module 32 has 32 tests  Enable full access?                                                   there. Module 32 has 32
+  tests and every one of  When Codex runs with full access, it can edit any file on your
+  Module 33 has 33 tests  computer and run commands with network, without your approval.        there. Module 33 has 33
+  tests and every one of  Exercise caution when enabling full access. This significantly
+  Module 34 has 34 tests  increases the risk of data loss, leaks, or unexpected behavior.       there. Module 34 has 34
+  tests and every one of
+  Module 35 has 35 tests                                                                        there. Module 35 has 35
+  tests and every one of› 1. Yes, continue anyway  Apply full access for this session
+  Module 36 has 36 tests  2. Cancel                Go back without enabling full access         there. Module 36 has 36
+  tests and every one of
+  Module 37 has 37 tests  enter select · esc back                                               there. Module 37 has 37
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 38 has 38 tests and every one of them passes on this machine, so nothing is left to do there. Module 38 has 38
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 39 has 39 tests and every one of them passes on this machine, so nothing is left to do there. Module 39 has 39
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 40 has 40 tests and every one of them passes on this machine, so nothing is left to do there. Module 40 has 40
+  tests and every one of them passes on this machine, so nothing is left to do there.
+
+  Worked for <1s • 05:49
+
+
+› Ask Codex to do anything
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+=== full-access-queued-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":2,"title":"⠼ TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"working"}}
+--- screen
+  left to do there. Module 38 has 38 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 39 has 39 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 39 has 39 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 40 has 40 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 40 has 40 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+
+  Worked for <1s • 05:48
+
+
+› WAIT25 TALK slowly
+
+
+• Working (8s • esc to interrupt)
+
+•   Enable full access?
+    When Codex runs with full access, it
+    can edit any file on your computer
+    and run commands with network,
+    without your approval. Exercise
+    caution when enabling full access.
+    This significantly increases the risk
+    of data loss, leaks, or unexpected
+    behavior.
+
+
+  › 1. Yes, continue anyway
+    2. Cancel
+
+    enter select · esc back
+› Ask Codex to do anything
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+=== stop-and-retry-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":2,"title":"⠦ TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"working"}}
+--- screen
+› MANY please
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 37 has 37 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 37 has 37 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 38 has 38 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 38 has 38 tests
+
+    Stop this attempt and retry?
+
+    This will stop the current attempt     s
+    and retry in a new thread. Any file
+    changes or other actions already
+    taken will remain.
+
+    Your message will be sent again using  s
+    GPT-6-Luna, which may be less capable
+    on complex tasks.
+
+
+  › 1. Keep waiting
+    2. Stop and retry
+
+›
+
+
+• Working (3s • esc to interrupt)
+  └ Giving this request a little extra
+    thought If you'd rather not wait, retry
+    with a faster model. It may be less
+    capable of handling complex requests.
+
+
+› Ask Codex to do anything
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+=== found-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":2,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please
+  left to do there. Module 10 has 10 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 11 has 11 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 11 has 11 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 12 has 12 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 12 has 12 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 13 has 13 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 13 has 13 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 14 has 14 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 14 has 14 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 15 has 15 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 15 has 15 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+  Module 16 has 16 tests and every one of
+  them passes on this machine, so nothing is
+  left to do there. Module 16 has 16 tests
+  and every one of them passes on this
+  machine, so nothing is left to do there.
+           ↓ Back to bottom · esc
+
+› Ask Codex to do anything
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+  Find · ctrl+p older · esc latest
+=== searched-in-the-box
+--- hc
+{"address":"t5","state":"live","cols":120,"rows":40,"turn":2,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 27 has 27 tests and every one of them passes on this machine, so nothing is left to do there. Module 27 has 27
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 28 has 28 tests and every one of them passes on this machine, so nothing is left to do there. Module 28 has 28
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 29 has 29 tests and every one of them passes on this machine, so nothing is left to do there. Module 29 has 29
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 30 has 30 tests and every one of them passes on this machine, so nothing is left to do there. Module 30 has 30
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 31 has 31 tests and every one of them passes on this machine, so nothing is left to do there. Module 31 has 31
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 32 has 32 tests and every one of them passes on this machine, so nothing is left to do there. Module 32 has 32
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 33 has 33 tests and every one of them passes on this machine, so nothing is left to do there. Module 33 has 33
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 34 has 34 tests and every one of them passes on this machine, so nothing is left to do there. Module 34 has 34
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 35 has 35 tests and every one of them passes on this machine, so nothing is left to do there. Module 35 has 35
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 36 has 36 tests and every one of them passes on this machine, so nothing is left to do there. Module 36 has 36
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 37 has 37 tests and every one of them passes on this machine, so nothing is left to do there. Module 37 has 37
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 38 has 38 tests and every one of them passes on this machine, so nothing is left to do there. Module 38 has 38
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 39 has 39 tests and every one of them passes on this machine, so nothing is left to do there. Module 39 has 39
+  tests and every one of them passes on this machine, so nothing is left to do there.
+  Module 40 has 40 tests and every one of them passes on this machine, so nothing is left to do there. Module 40 has 40
+  tests and every one of them passes on this machine, so nothing is left to do there.
+
+  Worked for <1s • 05:48
+
+• Vim mode enabled.
+
+
+› half a sentence
+
+  GPT-6.3-Astra default · ~/demo · TALK first
+  /half
+=== sub-agent-watched-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":3,"title":"demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+
+  >_ OpenAI Codex (v0.179.0)
+     ~/demo
+    ▸ Ran touch child-made.txt
+
+• It said: [{"type": "input_text", "text":
+  "Script completed\nWall time 0.4
+  seconds\nOutput:\n"}, {"type":
+  "input_text", "text":
+  "{"chunk_id":"8b97f3","wall_time_seconds":0
+  .000010961,"exit_code":0,"original_token_co
+  unt":0,"output":""}"}]
+
+  Worked for <1s • 05:49
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+› Viewing sub-agent — direct input is disabl
+
+  GPT-6.3-Astra low · ~/demo · `/root/
+  reviewer_16`
+  ← for agents · ? for shortcuts
+=== sub-agent-beside-160x40
+--- hc
+{"address":"t5","state":"live","cols":160,"rows":40,"turn":3,"title":"demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please                                                                                             │ reviewer_6  ×                                 +  ›
+  Module 31 has 31 tests and every one of them passes on this machine, so nothing is left to do there.    │esc back to agents · Watch only
+  Module 32 has 32 tests and every one of them passes on this machine, so nothing is left to do there.    │
+  Module 32 has 32 tests and every one of them passes on this machine, so nothing is left to do there.    │  >_ OpenAI Codex (v0.179.0)
+  Module 33 has 33 tests and every one of them passes on this machine, so nothing is left to do there.    │     ~/demo
+  Module 33 has 33 tests and every one of them passes on this machine, so nothing is left to do there.    │    ▸ Ran touch child-made.txt
+  Module 34 has 34 tests and every one of them passes on this machine, so nothing is left to do there.    │
+  Module 34 has 34 tests and every one of them passes on this machine, so nothing is left to do there.    │• It said: [{"type": "input_text", "text": "Script
+  Module 35 has 35 tests and every one of them passes on this machine, so nothing is left to do there.    │  completed\nWall time 0.4 seconds\nOutput:\n"},
+  Module 35 has 35 tests and every one of them passes on this machine, so nothing is left to do there.    │  {"type": "input_text", "text":
+  Module 36 has 36 tests and every one of them passes on this machine, so nothing is left to do there.    │  "{"chunk_id":"77f6ca","wall_time_seconds":0.0000086
+  Module 36 has 36 tests and every one of them passes on this machine, so nothing is left to do there.    │  97,"exit_code":0,"original_token_count":0,"output":
+  Module 37 has 37 tests and every one of them passes on this machine, so nothing is left to do there.    │  ""}"}]
+  Module 37 has 37 tests and every one of them passes on this machine, so nothing is left to do there.    │
+  Module 38 has 38 tests and every one of them passes on this machine, so nothing is left to do there.    │  Worked for <1s • 05:48
+  Module 38 has 38 tests and every one of them passes on this machine, so nothing is left to do there.    │
+  Module 39 has 39 tests and every one of them passes on this machine, so nothing is left to do there.    │
+  Module 39 has 39 tests and every one of them passes on this machine, so nothing is left to do there.    │
+  Module 40 has 40 tests and every one of them passes on this machine, so nothing is left to do there.    │
+  Module 40 has 40 tests and every one of them passes on this machine, so nothing is left to do there.    │
+                                                                                                          │
+  Worked for <1s • 05:48                                                                                  │
+                                                                                                          │
+                                                                                                          │
+› WAIT1 HELPER please                                                                                     │
+                                                                                                          │
+                                                                                                          │
+• Started `/root/reviewer_6`                                                                              │
+                                                                                                          │
+• It said: {"task_name":"/root/reviewer_6"}                                                               │
+                                                                                                          │
+  Worked for 1s • 05:48                                                                                   │
+                                                                                                          │
+• Completed `/root/reviewer_6`                                                                            │
+                                                                                                          │
+                                                                                                          │
+›                                                                                                         │
+                                                                                                          │
+  GPT-6.3-Astra default · ~/demo · TALK first                                                             │
+                                                                                                          │↑/↓ read · f3 find · ^x [ select
+=== width-changed-140x40
+--- hc
+{"address":"t5","state":"live","cols":140,"rows":40,"turn":2,"title":"","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"idle"}}
+--- screen
+› MANY please                                                                                │ Diff       ×                           +  ›
+  is left to do there.                                                                       │ diff --git a/notes.txt b/notes.txt
+  Module 31 has 31 tests and every one of them passes on this machine, so nothing is left to │ index 06fcdd7..3663c6f 100644
+  do there. Module 31 has 31 tests and every one of them passes on this machine, so nothing  │ --- a/notes.txt
+  is left to do there.                                                                       │ +++ b/notes.txt
+  Module 32 has 32 tests and every one of them passes on this machine, so nothing is left to │ @@ -1,2 +1,3 @@
+  do there. Module 32 has 32 tests and every one of them passes on this machine, so nothing  │  first line
+  is left to do there.                                                                       │  second line
+  Module 33 has 33 tests and every one of them passes on this machine, so nothing is left to │ +one more line
+  do there. Module 33 has 33 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 34 has 34 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 34 has 34 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 35 has 35 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 35 has 35 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 36 has 36 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 36 has 36 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 37 has 37 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 37 has 37 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 38 has 38 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 38 has 38 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 39 has 39 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 39 has 39 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 40 has 40 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 40 has 40 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+                                                                                             │
+  Worked for <1s • 04:16                                                                     │
+                                                                                             │
+                                                                                             │
+› Ask Codex to do anything                                                                   │
+                                                                                             │
+  GPT-6.3-Astra default · ~/demo · TALK first                                                │
+  Resize · ←/h →/l · Shift+←/→ 10 cols · Enter/Esc done                                      │ ←/→ resize · Enter/Esc done
+=== side-chat-140x40
+--- hc
+{"address":"t5","state":"live","cols":140,"rows":40,"turn":3,"title":"TALK first | demo","foreground":{"name":"codex","pid":0},"status":{"app":"codex","state":"done"}}
+--- screen
+› MANY please                                                                                │ TALK in t… ×                           +  ›
+  is left to do there.                                                                       │
+  Module 31 has 31 tests and every one of them passes on this machine, so nothing is left to │› TALK in the side chat
+  do there. Module 31 has 31 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 32 has 32 tests and every one of them passes on this machine, so nothing is left to │• I looked at it. You wrote: TALK in the side
+  do there. Module 32 has 32 tests and every one of them passes on this machine, so nothing  │  chat
+  is left to do there.                                                                       │  └ Tip: Use /btw as an alternative to /side.
+  Module 33 has 33 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 33 has 33 tests and every one of them passes on this machine, so nothing  │  Worked for <1s • 04:16
+  is left to do there.                                                                       │
+  Module 34 has 34 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 34 has 34 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 35 has 35 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 35 has 35 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 36 has 36 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 36 has 36 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 37 has 37 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 37 has 37 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 38 has 38 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 38 has 38 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 39 has 39 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 39 has 39 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+  Module 40 has 40 tests and every one of them passes on this machine, so nothing is left to │
+  do there. Module 40 has 40 tests and every one of them passes on this machine, so nothing  │
+  is left to do there.                                                                       │
+                                                                                             │
+  Worked for <1s • 04:16                                                                     │
+                                                                                             │
+                                                                                             │› Ask a follow-up question
+›                                                                                            │
+                                                                                             │  GPT-6.3-Astra default · ~/demo · TALK in the
+  GPT-6.3-Astra default · ~/demo · TALK first                                                │  side chat · Agent
+                                                                                             │  ← for agents · ? for shortcuts

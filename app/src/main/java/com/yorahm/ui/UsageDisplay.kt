@@ -4,8 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.yorahm.R
+import com.yorahm.core.hc.WeekUsage
+import com.yorahm.core.state.AgentKind
+import com.yorahm.watch.AccountLimits
 import com.yorahm.watch.AgyQuotaReading
+import com.yorahm.watch.AgyQuotaView
+import com.yorahm.watch.ClaudeWeekReading
 import com.yorahm.watch.CodexQuotaReading
+import com.yorahm.watch.CodexQuotaView
+import com.yorahm.watch.QuotaReading
 import com.yorahm.watch.WatchState
 import java.time.Instant
 import java.time.ZoneId
@@ -38,7 +45,7 @@ internal fun usageResetLabel(resetAtSec: Long): String = stringResource(R.string
 @Composable
 internal fun quotaSourceLabel(reading: CodexQuotaReading, state: WatchState, includeSource: Boolean): String? {
     val source = when {
-        '/' in reading.source -> stringResource(R.string.codex_usage_source, state.sessions[reading.source]?.name ?: reading.source)
+        '/' in reading.source -> stringResource(R.string.codex_usage_source, state.nameOf(reading.source))
         includeSource || reading.stale -> reading.source
         else -> null
     }
@@ -52,12 +59,39 @@ internal fun quotaSourceLabel(reading: CodexQuotaReading, state: WatchState, inc
     return listOfNotNull(source, freshness).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 
-internal data class CodexChatUsage(val summary: String, val windows: List<String>, val source: String?)
+/** The limits of one agent's accounts. [shown] = they have a place in the list: some are known, or a session of that agent runs. */
+class Quota<V>(val view: V, val shown: Boolean, val refreshing: Boolean, val refresh: () -> Unit)
+
+/** The list shows all of them, a conversation those of its own agent. */
+class Quotas(val codex: Quota<CodexQuotaView>, val agy: Quota<AgyQuotaView>, private val claudeWeek: WeekUsage?) {
+    val accounts get() = AccountLimits(codex.view, agy.view, claudeWeek)
+}
+
+/** For the ⋯ of a conversation: the limits of [agent]'s accounts are asked for now. Null for one without any. */
+@Composable
+internal fun Quotas.refreshEntry(agent: AgentKind): MenuEntry? = when (agent) {
+    AgentKind.CODEX -> MenuEntry(stringResource(R.string.codex_quota_refresh), onClick = codex.refresh)
+    AgentKind.ANTIGRAVITY -> MenuEntry(stringResource(R.string.agy_quota_refresh), onClick = agy.refresh)
+    else -> null
+}
+
+internal data class ChatUsage(val summary: String, val windows: List<String>, val source: String?)
+
+/** The limits over a conversation, each agent's in its own words. [model] = the one it runs: Antigravity has limits by the model's maker. */
+@Composable
+internal fun chatUsage(reading: QuotaReading, state: WatchState, now: Long, display: UsageDisplay, model: String?): ChatUsage? = when (reading) {
+    is CodexQuotaReading -> codexChatUsage(reading, state, now, display)
+    is AgyQuotaReading -> agyChatUsage(reading, now, display, model)
+    is ClaudeWeekReading -> {
+        val week = "${stringResource(R.string.codex_weekly)} ${display.format(reading.week.percent)}"
+        ChatUsage(week, listOf(listOfNotNull(week, reading.week.resetsAtSec?.let { usageResetLabel(it) }).joinToString(" · ")), stringResource(R.string.codex_quota_last_checked, quotaTime(reading.week.asOfSec)))
+    }
+}
 
 @Composable
-internal fun codexChatUsage(
+private fun codexChatUsage(
     reading: CodexQuotaReading, state: WatchState, now: Long, display: UsageDisplay,
-): CodexChatUsage? {
+): ChatUsage? {
     val windows = reading.report.limits.mapNotNull { limit ->
         val minutes = limit.minutes?.takeIf { it > 0 } ?: return@mapNotNull null
         val active = limit.active(now) ?: return@mapNotNull null
@@ -75,7 +109,7 @@ internal fun codexChatUsage(
         "$window $percent"
     }
     val stale = if (reading.stale) stringResource(R.string.codex_quota_last_recorded) else null
-    return CodexChatUsage(
+    return ChatUsage(
         summary = (ratios + listOfNotNull(stale)).joinToString(" · "),
         windows = windows.map { (window, limit) ->
             "$window ${display.format(limit.used)} · ${usageResetLabel(limit.resetAt)}"
@@ -97,9 +131,9 @@ internal fun agyQuotaSourceLabel(reading: AgyQuotaReading, includeSource: Boolea
 }
 
 @Composable
-internal fun agyChatUsage(
+private fun agyChatUsage(
     reading: AgyQuotaReading, now: Long, display: UsageDisplay, activeModel: String? = null,
-): CodexChatUsage? {
+): ChatUsage? {
     val activeGroups = reading.groups.mapNotNull { group ->
         val buckets = group.buckets.mapNotNull { it.active(now) }
         if (buckets.isEmpty()) null else group.name to buckets
@@ -137,7 +171,7 @@ internal fun agyChatUsage(
             }
         }
     }
-    return CodexChatUsage(
+    return ChatUsage(
         summary = summaryParts.joinToString(" · "),
         windows = detailLines,
         source = agyQuotaSourceLabel(reading, includeSource = false),

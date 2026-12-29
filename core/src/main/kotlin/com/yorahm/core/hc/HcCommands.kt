@@ -9,7 +9,7 @@ object HcCommands {
     const val HC = "\"\$HOME/.local/bin/hc\""
 
     /** While the app is in front: everything hc sends, heartbeats included (they carry the last seq — gap check). */
-    val full: String = untilStdinCloses("$HC events --json")
+    val full: String = RemoteCommand.untilStdinCloses("$HC events --json")
 
     /**
      * In the background (D53): only what alerts need, filtered on the server so the phone's radio stays asleep.
@@ -29,14 +29,8 @@ object HcCommands {
         // the only sign the second one began — without it that one never rings and the first alert stays. About one event
         // a turn; the progress messages in between stay out.
         val started = " or (.params.type==\"status\" and .params.data.status.state==\"working\" and ((.params.data.status.msg // \"\") == \"\"))"
-        val filter = "select((.method|not) or (.method==\"event\" and ((.params.type|IN(\"turn\",\"created\",\"finished\",\"removed\"))$blocked$answered$started$working)))"
-        return untilStdinCloses("$HC events --json | jq --unbuffered -c '$filter'")
+        // `missed` is hc's whole list again, in place of changes that it left out: an alert can be among them.
+        val filter = "select((.method|not) or .method==\"missed\" or (.method==\"event\" and ((.params.type|IN(\"turn\",\"created\",\"finished\",\"removed\"))$blocked$answered$started$working)))"
+        return RemoteCommand.untilStdinCloses("$HC events --json | jq --unbuffered -c '$filter'")
     }
-
-    /**
-     * Closing the SSH channel does not stop a remote pipeline that is not writing — a filtered `hc events | jq`
-     * stays alive until its next output. The stream runs in the background and `cat` waits for stdin EOF (sent on
-     * close), then `kill 0` takes the whole process group down (measured 2026-11-28 on two machines).
-     */
-    fun untilStdinCloses(command: String) = "$command & cat >/dev/null; kill 0"
 }

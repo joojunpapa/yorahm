@@ -22,12 +22,15 @@ data class BoardRow(
     val subtask: Boolean,
     val depth: Int,
     val address: String,
+    /** How a person knows it ([Session.shown]). */
+    val shown: String,
     /** Session name, or the subtask title. */
     val label: String,
     /** Agent state (`background` for [DisplayState.BACKGROUND]), or the foreground program for a session without agent status. */
     val word: String,
     val changedAtMs: Long?,
     val msg: String,
+    /** As a person knows that one. */
     val parentElsewhere: String?,
 )
 
@@ -37,7 +40,9 @@ fun boardRows(sessions: Collection<Session>): List<BoardRow> {
         val members = live.filter { sectionOf(it) == section }
         val here = members.map { it.address }.toSet()
         val roots = members.filter { it.parent == null || it.parent !in here }
-        order(section, roots, members).flatMap { emit(section, members, it, depth = 0, note = it.parent) }
+        order(section, roots, members).flatMap { root ->
+            emit(section, members, root, depth = 0, note = root.parent?.let { parent -> sessions.find { it.address == parent }?.shown ?: parent })
+        }
     }
 }
 
@@ -69,9 +74,9 @@ private fun order(section: Section, list: List<Session>, members: List<Session>)
 
 private fun emit(section: Section, members: List<Session>, s: Session, depth: Int, note: String?): List<BoardRow> {
     val self = BoardRow(
-        section, subtask = false, depth, s.address, s.name ?: "-", word(s), s.changedAtMs, clean(s.status?.msg.orEmpty()), note,
+        section, subtask = false, depth, s.address, s.shown, s.name ?: "-", word(s), s.changedAtMs, clean(s.status?.msg.orEmpty()), note,
     )
-    val subtasks = s.subtasks.map { BoardRow(section, subtask = true, depth + 1, s.address, clean(it.title), it.state, null, "", null) }
+    val subtasks = s.subtasks.map { BoardRow(section, subtask = true, depth + 1, s.address, s.shown, clean(it.title), it.state, null, "", null) }
     val children = order(section, members.filter { it.parent == s.address }, members)
         .flatMap { emit(section, members, it, depth + 1, note = null) }
     return listOf(self) + subtasks + children

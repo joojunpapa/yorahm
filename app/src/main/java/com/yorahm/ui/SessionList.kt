@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -22,8 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -35,32 +38,38 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import com.yorahm.watch.AgyQuotaReading
-import com.yorahm.watch.AgyQuotaView
 import com.yorahm.watch.CodexQuotaReading
+import com.yorahm.core.hc.ActionResult
 import com.yorahm.core.hc.WeekUsage
 import androidx.compose.material3.TextButton
-import com.yorahm.watch.CodexQuotaView
 import com.yorahm.core.state.BoardRow
+import com.yorahm.core.state.CutOff
 import com.yorahm.core.state.DisplayState
 import com.yorahm.core.state.ago
 import com.yorahm.core.state.answeredAtMs
 import com.yorahm.core.state.Section
 import com.yorahm.core.state.boardRows
-import com.yorahm.core.state.cleanPreview
+import com.yorahm.watch.EndRule
 import com.yorahm.watch.Link
+import com.yorahm.watch.LinkNote
+import com.yorahm.watch.ListRule
+import com.yorahm.watch.WaitingWords
 import com.yorahm.watch.WatchState
+import com.yorahm.watch.rowLine
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.yorahm.R
+import kotlinx.coroutines.launch
 
 /** The session list (D9·D19·D20·D21·D26): core's board order, one row per session, background work under it. */
 @Composable
 fun SessionList(
     state: WatchState, nowMs: Long, t: Tokens, usage: WeekUsage?,
-    display: UsageDisplay, quota: CodexQuotaView, showQuota: Boolean, refreshingQuota: Boolean, refreshQuota: () -> Unit,
-    agyQuota: AgyQuotaView, showAgyQuota: Boolean, refreshingAgyQuota: Boolean, refreshAgyQuota: () -> Unit,
+    display: UsageDisplay, quotas: Quotas,
     onOpen: (String) -> Unit, onNew: () -> Unit, onEnd: (String) -> Unit,
-    onSettings: () -> Unit, modifier: Modifier = Modifier,
+    onSettings: () -> Unit,
+    /** To the settings, where a machine gets a session program. */
+    onRunner: () -> Unit, modifier: Modifier = Modifier,
     /** D131: on a wide screen a row can be dragged to a pane; this is the drag. */
     rowModifier: (String) -> Modifier = { Modifier },
     /**
@@ -75,6 +84,12 @@ fun SessionList(
     background: androidx.compose.ui.graphics.Color = t.background,
     /** D239: show a single-line last-reply preview on done sessions when available. */
     donePreview: Boolean = true,
+    /** A tap on the line that says why machines are not there: they are asked again now. */
+    onRetry: (List<String>) -> Unit = {},
+    /** D254: open a cut-off session again under a new address. */
+    onReopen: suspend (String) -> ActionResult,
+    /** D254: remove all removable cut-off sessions from the list. */
+    onRemoveAllCutOff: suspend (List<ListRule.CutOff>) -> ActionResult,
 ) {
     val live = boardRows(state.sessions.values) // D145: waiting, working, the rest — phone and desk, as hcl
     var hovered by remember { mutableStateOf(false) }
@@ -94,14 +109,45 @@ fun SessionList(
         }
     }
     val counts = live.filter { !it.subtask }.groupingBy { it.section }.eachCount()
-    val codexReadings = quota.summaries(nowMs)
-    val agyReadings = agyQuota.summaries(nowMs)
+    val cutOff = ListRule.cutOff(state)
+    val codexReadings = quotas.codex.view.summaries(nowMs)
+    val agyReadings = quotas.agy.view.summaries(nowMs)
     var expandedQuota by rememberSaveable { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var reopening by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var removingAll by remember { mutableStateOf(false) }
+    var confirmRemoveAll by remember { mutableStateOf(false) }
+    var cutOffError by remember { mutableStateOf<String?>(null) }
+    if (confirmRemoveAll) {
+        val removable = cutOff.filter { it.entry.offered }
+        AlertDialog(
+            onDismissRequest = { confirmRemoveAll = false },
+            title = { Text(stringResource(R.string.cut_off_remove_all_title)) },
+            text = { Text(pluralStringResource(R.plurals.cut_off_remove_all_body, removable.size, removable.size), color = t.text, style = SctType.sub) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmRemoveAll = false
+                        removingAll = true
+                        cutOffError = null
+                        scope.launch {
+                            val r = onRemoveAllCutOff(removable)
+                            removingAll = false
+                            if (!r.ok) cutOffError = actionMessage(context, r)
+                        }
+                    },
+                    enabled = !removingAll && removable.isNotEmpty(),
+                ) { Text(stringResource(R.string.remove), color = t.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRemoveAll = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     LazyColumn(
         modifier.background(background).then(if (holdWhileHovered) Modifier.hoverFlag { hovered = it } else Modifier),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Gap.l),
     ) {
-        item { LinkBar(state, t, onNew, onSettings) }
+        item { LinkBar(state, t, onNew, onSettings); LinkNotes(state, t, onRetry, onRunner) }
         usage?.let { u -> item {
             val title = stringResource(R.string.usage_week, display.format(u.percent))
             val resets = u.resetsAtSec?.let { usageResetLabel(it) }
@@ -114,17 +160,17 @@ fun SessionList(
                     reading, state, nowMs, display, t, showSource = codexReadings.size > 1,
                     expanded = expandedQuota == key,
                     onToggle = { expandedQuota = if (expandedQuota == key) null else key },
-                    refreshing = refreshingQuota, refresh = refreshQuota,
+                    refreshing = quotas.codex.refreshing, refresh = quotas.codex.refresh,
                 )
             }
         }
-        if (showQuota && codexReadings.isEmpty()) item {
+        if (quotas.codex.shown && codexReadings.isEmpty()) item {
             Row(Modifier.fillMaxWidth().padding(horizontal = Gap.l), verticalAlignment = Alignment.CenterVertically) {
-                if (!refreshingQuota) {
+                if (!quotas.codex.refreshing) {
                     Text(stringResource(R.string.codex_quota_unavailable), color = t.muted, style = SctType.meta)
                 }
                 Spacer(Modifier.weight(1f))
-                QuotaRefreshButton(refreshingQuota, refreshQuota)
+                QuotaRefreshButton(quotas.codex.refreshing, quotas.codex.refresh)
             }
         }
         for (reading in agyReadings) {
@@ -134,30 +180,82 @@ fun SessionList(
                     reading, nowMs, display, t, showSource = agyReadings.size > 1,
                     expanded = expandedQuota == key,
                     onToggle = { expandedQuota = if (expandedQuota == key) null else key },
-                    refreshing = refreshingAgyQuota, refresh = refreshAgyQuota,
+                    refreshing = quotas.agy.refreshing, refresh = quotas.agy.refresh,
                 )
             }
         }
-        if (showAgyQuota && agyReadings.isEmpty()) item {
+        if (quotas.agy.shown && agyReadings.isEmpty()) item {
             Row(Modifier.fillMaxWidth().padding(horizontal = Gap.l), verticalAlignment = Alignment.CenterVertically) {
-                if (!refreshingAgyQuota) {
+                if (!quotas.agy.refreshing) {
                     val reason = when {
-                        agyQuota.unauthenticated() -> R.string.agy_quota_unauthenticated
-                        agyQuota.missing() -> R.string.agy_quota_missing
+                        quotas.agy.view.unauthenticated() -> R.string.agy_quota_unauthenticated
+                        quotas.agy.view.missing() -> R.string.agy_quota_missing
                         else -> R.string.agy_quota_unavailable
                     }
                     Text(stringResource(reason), Modifier.weight(1f), color = t.muted, style = SctType.meta)
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                AgyQuotaRefreshButton(refreshingAgyQuota, refreshAgyQuota)
+                AgyQuotaRefreshButton(quotas.agy.refreshing, quotas.agy.refresh)
             }
         }
-        if (rows.isEmpty() && state.links.isNotEmpty() && state.links.values.none { it == Link.UP }) item {
-            Text(
-                stringResource(R.string.list_connect_failed),
-                Modifier.padding(Gap.l), color = t.muted, style = SctType.row,
-            )
+        if (cutOff.isNotEmpty()) {
+            item(key = "section:cut-off") {
+                val removable = cutOff.count { it.entry.offered }
+                Column(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = Gap.l, end = Gap.s, top = Gap.l, bottom = Gap.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            pluralStringResource(R.plurals.list_cut_off, cutOff.size, cutOff.size),
+                            Modifier.weight(1f), color = t.blocked, style = SctType.sub, fontWeight = FontWeight.Medium,
+                        )
+                        if (cutOff.size > 1 && removable > 0) {
+                            TextButton(onClick = { confirmRemoveAll = true }, enabled = !removingAll) {
+                                Text(stringResource(R.string.cut_off_remove_all), style = SctType.meta)
+                            }
+                        }
+                    }
+                    cutOffError?.let { Text(it, Modifier.padding(horizontal = Gap.l, vertical = Gap.xs), color = t.error, style = SctType.meta) }
+                }
+            }
+            items(cutOff, key = { "cut-off:${it.session.address}" }) { item ->
+                val s = item.session
+                val busy = s.address in reopening || removingAll
+                val reason = stringResource(if (s.cutOff == CutOff.RESTART) R.string.cut_off_restart else R.string.cut_off_outside)
+                val sub = listOfNotNull(s.cwd?.substringAfterLast('/'), s.address.substringBefore('/'), reason).joinToString(" · ")
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = Gap.l, vertical = Gap.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Gap.xs),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(listOfNotNull(s.shown, s.name).joinToString("  "), color = t.text, style = SctType.row, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(sub, color = t.muted, style = SctType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (item.again) {
+                        TextButton(
+                            onClick = {
+                                if (s.address in reopening) return@TextButton
+                                reopening = reopening + s.address
+                                cutOffError = null
+                                scope.launch {
+                                    val r = onReopen(s.address)
+                                    reopening = reopening - s.address
+                                    if (!r.ok) cutOffError = actionMessage(context, r)
+                                }
+                            },
+                            enabled = !busy,
+                        ) { Text(stringResource(if (s.address in reopening) R.string.opening else R.string.cut_off_open_again), style = SctType.sub) }
+                    }
+                    if (item.entry.offered) {
+                        TextButton(onClick = { onEnd(s.address) }, enabled = !busy) {
+                            Text(stringResource(R.string.remove), color = t.muted, style = SctType.sub)
+                        }
+                    }
+                }
+            }
         }
         items(entries, key = { it.first }, contentType = { it.second::class }) { (_, entry) ->
             when (entry) {
@@ -166,7 +264,7 @@ fun SessionList(
             }
         }
         // The board shows live sessions only (like hcl); ended ones that were not removed stay in hc until rm (D98).
-        val finished = state.sessions.values.filter { !it.alive }.sortedBy { it.address }
+        val finished = ListRule.ended(state)
         if (finished.isNotEmpty()) item {
             var open by rememberSaveable { mutableStateOf(false) }
             Column {
@@ -175,10 +273,10 @@ fun SessionList(
                     Modifier.fillMaxWidth().clickable { open = !open }.padding(start = Gap.l, top = Gap.l, bottom = Gap.xs),
                     color = t.muted, style = SctType.sub, fontWeight = FontWeight.Medium,
                 )
-                if (open) finished.forEach { s ->
+                if (open) finished.forEach { (s, entry) ->
                     Text(
-                        listOfNotNull(s.address, s.name).joinToString("  ") + "   · " + stringResource(R.string.list_tap_to_remove),
-                        Modifier.fillMaxWidth().padding(horizontal = Gap.s).clip(Corner.control).clickable { onEnd(s.address) }
+                        listOfNotNull(s.shown, s.name).joinToString("  ") + "   · " + stringResource(if (entry.offered) R.string.list_tap_to_remove else R.string.list_leaves_itself),
+                        Modifier.fillMaxWidth().padding(horizontal = Gap.s).clip(Corner.control).clickable(enabled = entry.offered) { onEnd(s.address) }
                             .padding(horizontal = Gap.s, vertical = Gap.s),
                         color = t.idle, style = SctType.row,
                     )
@@ -195,11 +293,11 @@ private fun LinkBar(state: WatchState, t: Tokens, onNew: () -> Unit, onSettings:
         horizontalArrangement = Arrangement.spacedBy(Gap.m), verticalAlignment = Alignment.CenterVertically,
     ) {
         for ((host, link) in state.links.toSortedMap()) {
-            val color = when (link) {
-                Link.UP -> t.done
-                Link.CONNECTING -> t.working
-                Link.DOWN -> t.blocked
-                Link.CLOSED -> t.idle
+            val color = when (ListRule.dot(link)) {
+                ListRule.Dot.WELL -> t.done
+                ListRule.Dot.COMING -> t.working
+                ListRule.Dot.WRONG -> t.blocked
+                ListRule.Dot.WAITS -> t.idle
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Dot(color)
@@ -216,6 +314,40 @@ private fun LinkBar(state: WatchState, t: Tokens, onNew: () -> Unit, onSettings:
     }
 }
 
+/** The [WatchState.notes] in words. A tap on what a machine lacks asks for it again now, or opens Settings when no session runner is installed. */
+@Composable
+private fun LinkNotes(state: WatchState, t: Tokens, onRetry: (List<String>) -> Unit, onRunner: () -> Unit) {
+    for (note in state.notes) {
+        val words = noteWords(note) ?: continue
+        val missing = note.link != Link.UP
+        val toSettings = note.link == Link.NO_SYSTEM
+        val actionLabel = stringResource(if (toSettings) R.string.settings else R.string.link_retry)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Gap.s).clip(Corner.control)
+                .then(if (missing) Modifier.clickable(role = Role.Button, onClickLabel = actionLabel) { if (toSettings) onRunner() else onRetry(note.hosts) } else Modifier)
+                .padding(horizontal = Gap.s, vertical = Gap.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(words, note.hosts.joinToString(", "), note.system ?: note.through.orEmpty()), Modifier.weight(1f), color = t.muted, style = SctType.sub)
+            if (missing) Text(actionLabel, Modifier.padding(start = Gap.m), color = t.working, style = SctType.sub)
+        }
+    }
+}
+
+private fun noteWords(note: LinkNote): Int? = when (note.link) {
+    Link.UP -> R.string.link_via
+    Link.CONNECTING, Link.CLOSED -> null
+    Link.DOWN -> if (note.system == null) R.string.link_down else R.string.link_system_silent
+    Link.NO_SYSTEM -> R.string.link_no_system
+    Link.NOT_FOUND -> R.string.link_not_found
+    Link.NEEDS_VPN -> R.string.link_needs_vpn
+    Link.AWAY -> R.string.link_away
+    Link.OFFLINE -> R.string.link_offline
+    Link.OTHER_KEY -> R.string.link_other_key
+    Link.REFUSED -> if (note.through == null) R.string.link_refused else R.string.link_refused_via
+    Link.UNCHECKED -> R.string.link_unchecked
+}
+
 @Composable
 private fun CodexUsageRow(
     reading: CodexQuotaReading, state: WatchState, nowMs: Long, display: UsageDisplay, t: Tokens,
@@ -225,7 +357,7 @@ private fun CodexUsageRow(
     val title = week?.let {
         "${stringResource(R.string.codex_usage_week, display.format(it.used))} · ${usageResetLabel(it.resetAt)}"
     } ?: "Codex"
-    val source = if (showSource) state.sessions[reading.source]?.name ?: reading.source else null
+    val source = if (showSource) state.nameOf(reading.source) else null
     val stale = if (reading.stale) stringResource(R.string.codex_quota_last_recorded) else null
     val label = listOfNotNull(title, source, stale).joinToString(" · ")
     val action = stringResource(if (expanded) R.string.codex_quota_collapse else R.string.codex_quota_expand)
@@ -394,7 +526,7 @@ private fun SessionRow(
         Column(Modifier.padding(start = Gap.s + 2.dp).weight(1f)) {
             Row {
                 Text(
-                    if (row.subtask) row.label else "${row.address}  ${row.label}",
+                    if (row.subtask) row.label else "${row.shown}  ${row.label}",
                     color = t.text, style = SctType.row, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
                 Text(right(row, state, nowMs), Modifier.padding(start = Gap.s), color = t.muted, style = SctType.meta)
@@ -404,27 +536,25 @@ private fun SessionRow(
                 Text(sub + (row.parentElsewhere?.let { "  ← $it" } ?: ""), color = t.muted, style = SctType.meta)
             }
             val isDone = !row.subtask && session?.state == DisplayState.DONE
-            val shownMsg = when {
-                row.msg.isBlank() -> ""
-                isDone && !donePreview -> ""
-                isDone -> cleanPreview(row.msg)
-                else -> row.msg
-            }
+            val shownMsg = rowLine(session.takeUnless { row.subtask }, row.msg, donePreview, waitingWords())
             if (shownMsg.isNotBlank()) Text(
                 shownMsg, color = t.muted, style = SctType.meta,
                 maxLines = if (isDone) 1 else 2, overflow = TextOverflow.Ellipsis,
             )
         }
-        if (!row.subtask) RowMenu(row.address, t, onEnd, shown = !menuOnHover || over, Modifier.align(Alignment.CenterVertically))
+        if (!row.subtask) RowMenu(row.address, state.end(row.address), t, onEnd, shown = !menuOnHover || over, Modifier.align(Alignment.CenterVertically))
     }
 }
+
+@Composable
+internal fun waitingWords() = WaitingWords(stringResource(R.string.notify_permission), stringResource(R.string.notify_question), stringResource(R.string.notify_needs_look))
 
 /**
  * D137: the row's own menu — End… for now (the caller asks before ending). 40dp wide to hit with a thumb; no taller
  * than the row's two lines of text, so rows keep their height.
  */
 @Composable
-private fun RowMenu(address: String, t: Tokens, onEnd: (String) -> Unit, shown: Boolean, modifier: Modifier) {
+private fun RowMenu(address: String, entry: EndRule.Entry, t: Tokens, onEnd: (String) -> Unit, shown: Boolean, modifier: Modifier) {
     var open by remember(address) { mutableStateOf(false) }
     // Hidden (desk, pointer elsewhere) keeps its room, so the time beside it does not jump when the pointer comes.
     Box(modifier.size(40.dp), contentAlignment = Alignment.Center) {
@@ -434,7 +564,8 @@ private fun RowMenu(address: String, t: Tokens, onEnd: (String) -> Unit, shown: 
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = Corner.surface, containerColor = t.raised) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.end_ellipsis), style = SctType.row) }, onClick = { open = false; onEnd(address) })
+            val end = endEntry(entry) { onEnd(address) }
+            DropdownMenuItem(text = { Text(end.label, style = SctType.row) }, enabled = end.enabled, onClick = { open = false; end.onClick() })
         }
     }
 }

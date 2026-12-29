@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="notify_link_down">%1$s disconnected — no alerts for now</string>
+    <string name="notify_offline">No network — alerts are paused</string>
+    <string name="notify_needs_vpn">%1$s needs a VPN that isn\'t on — alerts are paused</string>
+    <string name="notify_away">%1$s can\'t be reached from here — alerts are paused</string>
+    <string name="notify_other_key">Another device has %1$s\'s address — alerts are paused</string>
+    <string name="notify_refused">%1$s doesn\'t accept this phone from here — alerts are paused</string>
+    <string name="notify_unchecked">%1$s: fingerprint not checked yet — no alerts</string>
+    <string name="notify_no_system">%1$s has no program that runs sessions — no alerts. You can install one in Settings</string>
+    <string name="notify_system_silent">%2$s on %1$s doesn\'t answer — no alerts from its sessions for now</string>
     <string name="notify_keeping_why">You\'ll hear when an answer or a question comes</string>
     <string name="notify_working">%1$d working</string>
     <string name="notify_waiting">%1$d waiting for you</string>
@@ -12,4 +20,9 @@
     <string name="notify_background_left">background work left</string>
     <string name="notify_permission">Permission: %1$s</string>
     <string name="notify_question">Question: %1$s</string>
+    <!-- D268: a message with files that did not arrive while the app was away; %1$s = the session. -->
+    <string name="notify_unsent">Couldn\'t send it · %1$s</string>
+    <string name="notify_unsent_text">Your words and files are still there. Tap to send them again.</string>
+    <string name="notify_unknown">Not sure it arrived · %1$s</string>
+    <string name="notify_unknown_text">The connection went while it was being sent. Open it and look before you send it again.</string>
 </resources>

@@ -17,29 +17,38 @@
 
 ## Why Yorahm
 
-- **No server in between.** No Yorahm server, relay or account. Alerts come over the app's own SSH connection, not
-  through Firebase or any other push service. Your agents still talk to Anthropic, OpenAI or Google as usual.
+- **No server in between.** We run no server or relay, and there is no account. Alerts come over the app's own SSH
+  connection, not through Firebase or any other push service. Your agents still talk to Anthropic, OpenAI or Google as
+  usual.
 - **Reads like a chat.** Tool steps fold into one line, permission prompts and questions get buttons, and pictures
   and files go both ways.
 - **Made for big screens.** On a tablet or DeX: up to six tab groups, up to four panes per tab, and keyboard
   shortcuts for all of it.
-- **Your sessions as they are.** Plain `claude`, `codex` and `agy` in [herdr-core](https://herdr.dev/core/) (`hc`)
-  terminals, with no wrapper command. Sessions from all your machines share one list, the ones waiting for you on top.
-- **The key stays on the phone.** The SSH key is made on the phone and never leaves it. Each machine accepts it only
-  from Tailscale addresses, with port forwarding and SSH terminal (PTY) allocation turned off.
+- **Your sessions as they are.** Plain `claude`, `codex` and `agy` in terminals that keep running, with no wrapper
+  command. [herdr-core](https://herdr.dev/core/) (`hc`) keeps them, or Yorahm's own small program, which the app can
+  install. Sessions from all your machines share one list, the ones waiting for you on top.
+- **The key stays on the phone.** The SSH key is made on the phone and never leaves it. Pairing limits it to
+  your own networks (Tailscale, another VPN, home) and warns you before it adds the key to a machine where it can't, such
+  as one with an opened port. Port forwarding and SSH terminal (PTY) allocation are turned off for it.
 
 ## Limits
 
 - Android 14 or newer. There is no iOS app.
-- Each machine needs `hc`, and the phone and every machine need [Tailscale](https://tailscale.com/).
+- The phone has to reach at least one of your machines: in [Tailscale](https://tailscale.com/) or another VPN, or on the
+  same Wi-Fi. Choose one that is always on: alerts while the app is closed come from it, and the app goes through it to
+  machines that the phone can't reach itself. Alerts for sessions on the other machines need `hc` on it and on them.
+- Yorahm works without `hc`: on a machine that has none, install its own session program from Settings. It takes about
+  6 MB of memory for each session, so if you keep many sessions open, `hc` is the lighter choice. Where `hc` is
+  installed, Yorahm uses it.
 - Claude Code, Codex CLI and Antigravity CLI (`agy`) only. A Codex session already on the shared Codex server can be
   read in the conversation view; type into it from the terminal view ([Codex](docs/guide.md#codex)). In Antigravity
   CLI, per-session model and effort overrides are set when starting a new session ([Antigravity CLI](docs/guide.md#antigravity-cli)).
-- Alerts while the app is closed need one machine that is always on.
-- Tested on Linux only: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.340, Codex CLI 0.174–0.178, Antigravity CLI 1.5.32–1.6.0,
+- New in this version: reaching your machines without Tailscale, and Yorahm's own session program. So far both were tried
+  with the Android emulator, virtual machines and one Raspberry Pi, not in long everyday use.
+- Tested on Linux only: hc 0.1.21–0.1.23, Claude Code 2.1.333–2.1.358, Codex CLI 0.174–0.179, Antigravity CLI 1.5.32–1.6.4,
   Python 3.10–3.14, Android 16 and 17.
 - Early version, not in a store yet.
-- Under consideration: ways to use it without self-hosting or without Tailscale.
+- Under consideration: ways to use it without self-hosting.
 
 ## Get started
 
@@ -53,8 +62,10 @@ certificate SHA-256 digest: e84fd48388ed46d1c780c25591838ebcf56cc94079565b9c4f2d
 
 Or [build it yourself](docs/guide.md#build-from-source) with `./gradlew :app:assembleDebug`.
 
-**2. Set up your machines.** First put the phone and every machine on the same Tailscale network, and sign in to
-Claude Code, Codex or Antigravity CLI where you will use them. Then, on a PC that can already SSH into each machine with a key, run:
+**2. Set up your machines.** First make sure that the phone can reach them: put it and every machine on the same
+Tailscale network, which also works away from home, or use the same Wi-Fi
+([other ways, and what each costs](docs/guide.md#how-the-phone-reaches-them)). Sign in to Claude Code, Codex or
+Antigravity CLI where you will use them. Then, on a PC that can already SSH into each machine with a key, run:
 
 ```sh
 git clone https://github.com/joojunpapa/yorahm && cd yorahm
@@ -65,10 +76,11 @@ Codex works too: `codex "..."` with the same sentence. The agent checks each mac
 anything, and ends by telling you how to pair.
 
 **3. Pair the phone.** In the app, open Settings → *Pair with a PC (easy)*. On the PC, run
-`python3 tools/sct_pair.py`, type the PC's address and the 6-digit code into the app and press *Pair*. If the phone
+`python3 tools/yorahm_pair.py`, type the PC's address and the 6-digit code into the app and press *Pair*. If the phone
 and the PC show the same 2-digit number, answer `y` on the PC; if not, `n`.
 
-The app now lists the sessions of every machine. To do it all without an agent, see [Pairing](docs/guide.md#pairing).
+On a machine without a session program, tap *Install* in Settings → *5. Session runner*. The app then lists the sessions
+of every machine. To do it all without an agent, see [Pairing](docs/guide.md#pairing).
 
 ## More
 

@@ -30,7 +30,7 @@ class LiveSendFilesTest {
         var tried = 0
         for (host in LiveMachines.hosts.filter { h -> System.getenv("SCT_LIVE_HOST")?.let { it == h.name } ?: true }) {
             SshjConnector().connect(host, LiveMachines.credentials, keepAliveSec = 60).use { c ->
-                val control = SessionControl { if (it == host.name) c else null }
+                val control = SessionControl({ if (it == host.name) c else null })
                 for ((agent, command, seen) in agents) {
                     if (c.exec("command -v $agent || test -x \$HOME/.local/bin/$agent && echo yes").isBlank()) continue
                     val folder = if (agent == "agy") c.exec("jq -r '.trustedWorkspaces[0] // empty' \$HOME/.gemini/antigravity-cli/settings.json").trim() else repo
@@ -54,7 +54,7 @@ class LiveSendFilesTest {
                         }
                         assertTrue(seen.containsMatchIn(screen), "$agent did not take it as a picture:\n${screen.takeLast(1500)}")
                         assertTrue(path !in screen.substringAfterLast("two words"), "$agent: the path went in the words")
-                        c.exec("rm -f '$path'")
+                        c.exec("rm -f '$path'; rmdir \"\$(dirname '$path')\" 2>/dev/null; true")
                     } finally {
                         c.exec("${HcCommands.HC} kill $terminal; sleep 1; ${HcCommands.HC} rm $terminal")
                     }

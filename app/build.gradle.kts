@@ -20,8 +20,8 @@ android {
         minSdk = 34
         // 36, not 37: the app was tried on 36 on a phone; raise it with a check of the 37 behaviour changes.
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.2.1"
+        versionCode = 6
+        versionName = "0.3.0"
     }
 
     signingConfigs {
@@ -53,6 +53,15 @@ android {
         resources.excludes += setOf("META-INF/LICENSE.md", "META-INF/NOTICE.md", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
     }
 }
+
+// The small session system of the contract's tests, for a debug build that is asked to know it (debug/…/Systems.kt). No release has it.
+abstract class SmallSystem : DefaultTask() {
+    @get:InputFile abstract val adapter: RegularFileProperty
+    @get:OutputDirectory abstract val into: DirectoryProperty
+    @TaskAction fun copy() { adapter.get().asFile.copyTo(into.file("contract/small.py").get().asFile, overwrite = true) }
+}
+val smallSystem = tasks.register<SmallSystem>("smallSystem") { adapter = rootDir.resolve("core/src/test/resources/contract/small.py") }
+androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { it.sources.resources?.addGeneratedSourceDirectory(smallSystem, SmallSystem::into) }
 
 // D66: a release APK is only packaged after the ledger and the dependency vulnerability check pass. packageRelease,
 // not assembleRelease, because every path to a release APK (bundle, install) goes through packaging.

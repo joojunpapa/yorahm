@@ -3,13 +3,15 @@ package com.yorahm.core.layout
 import com.yorahm.core.hc.HcMessage
 import com.yorahm.core.hc.HcStreamParser
 import com.yorahm.core.hc.TerminalChange
+import com.yorahm.core.state.Session
 import com.yorahm.core.state.StreamState
+import com.yorahm.core.system.Can
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** D144: a session placed beside the session that started it, as its `sct.place` label asks. */
+/** D144: a session placed beside the session that started it, as its `yorahm.place` label asks. */
 class SpawnTest {
     // The created event measured on desk 2026-12-03 (hc run --bg --rm --label sct.place=right -- true, from t11).
     private val created = """{"jsonrpc":"2.0","method":"event","params":{"data":{"address":"t1x","agent":"true","argv":["true"],""" +
@@ -28,10 +30,21 @@ class SpawnTest {
 
     @Test
     fun `label words - the five places, anything else is no place`() {
+        for (p in SpawnPlace.entries) assertEquals(p, SpawnPlace.of(mapOf("yorahm.place" to p.word)))
+        assertEquals(SpawnPlace.TAB_DOWN, SpawnPlace.of(mapOf("yorahm.place" to " Tab-Down ")))
+        assertNull(SpawnPlace.of(mapOf("yorahm.place" to "left")))
+        // D249: a skill not updated yet still writes the old label; the new one wins when both are there.
         for (p in SpawnPlace.entries) assertEquals(p, SpawnPlace.of(mapOf("sct.place" to p.word)))
-        assertEquals(SpawnPlace.TAB_DOWN, SpawnPlace.of(mapOf("sct.place" to " Tab-Down ")))
-        assertNull(SpawnPlace.of(mapOf("sct.place" to "left")))
+        assertEquals(SpawnPlace.DOWN, SpawnPlace.of(mapOf("yorahm.place" to "down", "sct.place" to "right")))
         assertNull(SpawnPlace.of(emptyMap()))
+    }
+
+    @Test
+    fun `where the session system keeps no labels there is no place to ask for (D264)`() {
+        val s = Session("desk/h.a", labels = mapOf("yorahm.place" to "right"))
+        assertEquals(SpawnPlace.RIGHT, SpawnPlace.of(s))
+        assertNull(SpawnPlace.of(s.copy(can = Can.ALL - Can.LABEL)))
+        assertNull(SpawnPlace.of(s.copy(labels = emptyMap())))
     }
 
     /** One group, one tab, the parent in its only pane; the keyboard on it. */
@@ -117,7 +130,7 @@ class SpawnTest {
     fun `the skill names the label and every place word, and keeps the parent`() {
         val text = SpawnSkill.TEXT
         assertTrue(text.startsWith("---\nname: yorahm-window\n"), text.take(40))
-        assertTrue("--label sct.place=<place>" in text)
+        assertTrue("--label yorahm.place=<place>" in text)
         for (p in SpawnPlace.entries) assertTrue("`${p.word}`" in text, p.word)
         assertTrue("never pass `--no-parent`" in text)
         assertTrue("\"\$SHELL\" -lic '<agent>" in text) // the person's own shell's setup, or the child is not logged in

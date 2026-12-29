@@ -1,0 +1,73 @@
+== 0 | it has started
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"idle"}},"seq":101,"terminal":"t1","type":"status"}}
+== 1 | an answer
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":102,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"done"}},"seq":103,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"done","turn":1},"seq":104,"terminal":"t1","type":"turn"}}
+== 1 | an answer, a shell of its own runs on
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":105,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":106,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"Waiting in the background"}},"seq":107,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"1 shell still running"}},"seq":108,"terminal":"t1","type":"status"}}
+== 0 | a menu opened and closed over it
+== 0 | the shell ended by hand
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"done"}},"seq":109,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"done","turn":2},"seq":110,"terminal":"t1","type":"turn"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"done"}},"seq":111,"terminal":"t1","type":"status"}}
+== 2 | two such answers, two shells run on
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":112,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":113,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"Waiting in the background"}},"seq":114,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"1 shell still running"}},"seq":115,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":116,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":117,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"Waiting in the background"}},"seq":118,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"1 shell still running"}},"seq":119,"terminal":"t1","type":"status"}}
+== 2 | they end by themselves, one after the other
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":120,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":121,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"1 shell still running"}},"seq":122,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":123,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":124,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"done"}},"seq":125,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"done","turn":3},"seq":126,"terminal":"t1","type":"turn"}}
+== 2 | a shell runs on, and it asks
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":127,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":128,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"Waiting in the background"}},"seq":129,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working","msg":"1 shell still running"}},"seq":130,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":131,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"blocked","kind":"question","msg":"answer: Which color do you prefer? (Red · Blue)"}},"seq":132,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"blocked","turn":4},"seq":133,"terminal":"t1","type":"turn"}}
+== 1 | answered
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":134,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"done"}},"seq":135,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"done","turn":5},"seq":136,"terminal":"t1","type":"turn"}}
+== 1 | two questions of one call: the first
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":137,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"blocked","kind":"question","msg":"answer: Which color do you prefer? (Red · Blue)"}},"seq":138,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"blocked","turn":6},"seq":139,"terminal":"t1","type":"turn"}}
+== 0 | answered, the second stands there
+== 0 | answered, the review
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"blocked","kind":"question","msg":"answer: Which color do you prefer? (Red · Blue)"}},"seq":140,"terminal":"t1","type":"status"}}
+== 1 | sent
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":141,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"done"}},"seq":142,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"done","turn":7},"seq":143,"terminal":"t1","type":"turn"}}
+== 1 | three requests at once: the first
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":144,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"blocked","kind":"permission","msg":"approve Bash: touch one.txt"}},"seq":145,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"blocked","turn":8},"seq":146,"terminal":"t1","type":"turn"}}
+== 1 | allowed, the second
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":147,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"blocked","kind":"permission","msg":"approve Bash: touch two.txt"}},"seq":148,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"blocked","turn":9},"seq":149,"terminal":"t1","type":"turn"}}
+== 0 | refused
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"idle"}},"seq":150,"terminal":"t1","type":"status"}}
+== 0 | and once more Esc
+== 0 | a menu at rest
+== 0 | closed
+== 0 | stopped by hand
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"working"}},"seq":151,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"records":{},"reported":true,"status":{"app":"claude-code","state":"idle"}},"seq":152,"terminal":"t1","type":"status"}}
+{"jsonrpc":"2.0","method":"event","params":{"data":{"state":"idle","turn":10},"seq":153,"terminal":"t1","type":"turn"}}

@@ -1,0 +1,63 @@
+== 0 | it has started
+1250 {"state":"idle"}
+== 1 | an answer
+4220 {"state":"working"}
+4620 {"state":"done"}
+== 1 | an answer, a shell of its own runs on
+8790 {"state":"working"}
+9190 {"state":"working","id":"b1","title":"Wait in the background"}
+9290 {"state":"working","msg":"Waiting in the background"}
+9690 {"state":"working","msg":"1 shell still running"}
+== 0 | a menu opened and closed over it
+== 0 | the shell ended by hand
+21780 {"state":"done"}
+21780 {"state":"clear","id":"b1"}
+== 2 | two such answers, two shells run on
+28030 {"state":"working"}
+28430 {"state":"working","id":"b2","title":"Wait in the background"}
+28630 {"state":"working","msg":"Waiting in the background"}
+28930 {"state":"working","msg":"1 shell still running"}
+33630 {"state":"working"}
+34030 {"state":"working","id":"b3","title":"Wait in the background"}
+34230 {"state":"working","msg":"Waiting in the background"}
+34630 {"state":"working","msg":"1 shell still running"}
+== 2 | they end by themselves, one after the other
+53450 {"state":"working"}
+53450 {"state":"clear","id":"b2"}
+53850 {"state":"working","msg":"1 shell still running"}
+59050 {"state":"working"}
+59050 {"state":"clear","id":"b3"}
+59450 {"state":"done"}
+== 2 | a shell runs on, and it asks
+76190 {"state":"working"}
+76590 {"state":"working","id":"b4","title":"Wait in the background"}
+76790 {"state":"working","msg":"Waiting in the background"}
+77190 {"state":"working","msg":"1 shell still running"}
+81790 {"state":"working"}
+82190 {"state":"blocked","kind":"question","msg":"answer: Which color do you prefer? (Red · Blue)"}
+== 1 | answered
+86920 {"state":"working"}
+87320 {"state":"done"}
+== 1 | two questions of one call: the first
+91490 {"state":"working"}
+91890 {"state":"blocked","kind":"question","msg":"answer: Which color do you prefer? (Red · Blue)"}
+== 0 | answered, the second stands there
+== 0 | answered, the review
+101730 {"state":"clear","id":"b4"}
+== 1 | sent
+102050 {"state":"working"}
+102450 {"state":"done"}
+== 1 | three requests at once: the first
+105620 {"state":"working"}
+106020 {"state":"blocked","kind":"permission","msg":"approve Bash: touch one.txt"}
+== 1 | allowed, the second
+110840 {"state":"working"}
+110840 {"state":"blocked","kind":"permission","msg":"approve Bash: touch two.txt"}
+== 0 | refused
+113470 {"state":"idle"}
+== 0 | and once more Esc
+== 0 | a menu at rest
+== 0 | closed
+== 0 | stopped by hand
+126950 {"state":"working"}
+129550 {"state":"idle"}

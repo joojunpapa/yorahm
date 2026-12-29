@@ -3,6 +3,7 @@ package com.yorahm.watch
 import com.yorahm.core.state.ownerOf
 import com.yorahm.core.transcript.ChatItem
 import com.yorahm.core.transcript.CompactWindow
+import com.yorahm.core.transcript.Entry
 import com.yorahm.core.transcript.HelperLine
 import com.yorahm.core.transcript.TranscriptCommands
 import com.yorahm.core.transcript.TranscriptParser
@@ -11,6 +12,7 @@ import com.yorahm.ssh.SshConnection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 enum class FeedPhase { LOADING, LIVE, NO_CONVERSATION, OFFLINE }
 
@@ -32,7 +35,7 @@ data class ConversationView(
      */
     val unreadable: Int = 0,
     val phase: FeedPhase = FeedPhase.LOADING,
-    /** Why there is no conversation (NotFound.why), for the screen's wording. */
+    /** Why there is no conversation, for the screen's wording: the machine's word (NotFound.why), or the phone's ([ConversationFeed.moved]). */
     val why: String? = null,
     val hasOlder: Boolean = false,
     val loadingOlder: Boolean = false,
@@ -44,7 +47,7 @@ data class ConversationView(
     val contextTokens: Long? = null,
     /** What the machine sets for the session's auto-compact window (D191); null until the machine was asked. */
     val compactWindow: CompactWindow? = null,
-    /** The session's subagents (D22), read when the transcript is found and on request. */
+    /** The session's subagents (D22), read when the transcript is found, when it says that one has begun or ended, and on request. */
     val subagents: List<HelperLine.Subagent> = emptyList(),
 )
 
@@ -66,6 +69,8 @@ class ConversationFeed(
     private val agentId: String? = null,
     /** D148: what a cache kept of this conversation, read once before the first connection. */
     private val preload: (suspend () -> FeedSnapshot?)? = null,
+    /** For the session systems that the phone knows. */
+    private val commands: TranscriptCommands = TranscriptCommands,
 ) {
     private val host = ownerOf(address)
     private val terminal = address.substringAfter('/')
@@ -87,6 +92,14 @@ class ConversationFeed(
     private var session: HelperLine.Resolved? = null
     private var oldestFrom = 0L
     private var job: Job? = null
+    /** Why there may be no conversation, where the phone knows more of that than the machine's helper, which has only not found one. */
+    @Volatile private var known: () -> String? = { null }
+    private val steps = Channel<Unit>(Channel.CONFLATED)
+    /** How often it was looked for already since the session's last step, while one was about to begin. */
+    private var soon = 0
+    /** The tool calls that have started a subagent: what answers one of them says that it has ended. */
+    private val agentCalls = mutableSetOf<String>()
+    private var relisting: Job? = null
 
     /**
      * Starts reading; again after [stop] it carries on from what it holds (D148). [with] replaces the connection
@@ -118,7 +131,7 @@ class ConversationFeed(
                     update { copy(phase = FeedPhase.OFFLINE) }
                     retryMs
                 }
-                delay(next)
+                if (_view.value.phase == FeedPhase.NO_CONVERSATION) withTimeoutOrNull(next) { steps.receive(); soon = 0 } else delay(next)
             }
         }
     }
@@ -126,6 +139,18 @@ class ConversationFeed(
     fun stop() {
         job?.cancel()
         job = null
+    }
+
+    /** A conversation has been found there before. */
+    val began: Boolean get() = session != null
+
+    /**
+     * The session has taken a step. Where no conversation was found one may have begun with it: it is looked for now. [why] = the phone's own
+     * word for it while there is none, [STARTING]; null: the machine's holds.
+     */
+    fun moved(why: () -> String?) {
+        known = why
+        steps.trySend(Unit)
     }
 
     /**
@@ -162,31 +187,45 @@ class ConversationFeed(
 
     /** One pass: find the transcript, show its last page, follow until it moves or the stream ends. Returns the wait before the next pass. */
     private suspend fun run(c: SshConnection): Long {
-        when (val found = TranscriptParser.parse(c.exec(TranscriptCommands.resolve(terminal)).trim())) {
+        if (steps.tryReceive().isSuccess) soon = 0 // what the session has done so far this look sees
+        when (val found = TranscriptParser.parse(c.exec(commands.resolve(terminal)).trim())) {
             is HelperLine.Resolved -> {
                 val to = loadLast(c, found)
                 refreshSubagents(c, found.sessionId)
-                var moved = false
-                c.lines(TranscriptCommands.follow(found.pid, target(found.sessionId), to))
+                var moved: HelperLine.Moved? = null
+                c.lines(commands.follow(found.pid, target(found.sessionId), to))
                     .map { it to parse(it) }
-                    .takeWhile { (_, line) -> (line !is HelperLine.Moved).also { if (!it) moved = true } }
-                    .collect { (raw, line) -> lock.withLock { take(raw, line); publish() } }
-                return if (moved) 0 else retryMs // a /clear: find the new transcript at once
+                    .takeWhile { (_, line) -> (line !is HelperLine.Moved).also { if (line is HelperLine.Moved) moved = line } }
+                    .collect { (raw, line) ->
+                        val listed = lock.withLock { take(raw, line); publish(); aboutSubagents(raw, line) }
+                        if (listed) refreshSubagents(SUBAGENT_FILE_MS)
+                    }
+                return when (moved?.why) {
+                    null -> retryMs
+                    "gone" -> SOON_MS // the phone hears half a second later that it has ended: until then it would be one that starts
+                    else -> 0 // a /clear: find the new transcript at once
+                }
             }
-            is HelperLine.NotFound -> {
-                update { copy(phase = FeedPhase.NO_CONVERSATION, why = found.why, items = emptyList(), hasOlder = false) }
-                return absentRetryMs
-            }
+            is HelperLine.NotFound -> return absent(known() ?: found.why)
             else -> {
+                // The machine cannot tell just now which one it is. What is shown stays, also that one is about to begin: that the phone knows by itself.
+                if (_view.value.why == STARTING && known() == STARTING) return absent(STARTING)
                 update { copy(phase = FeedPhase.OFFLINE) }
                 return retryMs
             }
         }
     }
 
+    /** There is no conversation, or none yet. Returns the wait before the next look. */
+    private fun absent(why: String?): Long {
+        update { copy(phase = FeedPhase.NO_CONVERSATION, why = why, items = emptyList(), hasOlder = false) }
+        // One that waits for a login, or for somebody to trust the folder, can stand there for hours. Its next step is heard anyway.
+        return if (why == STARTING && soon++ < SOON_LOOKS) SOON_MS else absentRetryMs
+    }
+
     /** The last page. Earlier records stay when the new page joins them without a gap (a reconnect, not a /clear). */
     private suspend fun loadLast(c: SshConnection, found: HelperLine.Resolved): Long {
-        val lines = c.exec(TranscriptCommands.page(target(found.sessionId), -1, pageBytes)).lineSequence().filter { it.isNotBlank() }.map { it to parse(it) }.toList()
+        val lines = c.exec(commands.page(target(found.sessionId), -1, pageBytes)).lineSequence().filter { it.isNotBlank() }.map { it to parse(it) }.toList()
         val page = lines.firstOrNull()?.second as? HelperLine.Page ?: error("no page header")
         lock.withLock {
             // The same session and no gap: what is held (a reconnect, or the cache — D148) stays and the page joins it.
@@ -213,7 +252,7 @@ class ConversationFeed(
 
     /** One page before the oldest shown, into the records; false when there was none or the session changed. */
     private suspend fun takeOlder(c: SshConnection, s: HelperLine.Resolved): Boolean {
-        val lines = c.exec(TranscriptCommands.page(target(s.sessionId), oldestFrom, pageBytes)).lineSequence().filter { it.isNotBlank() }.map { it to parse(it) }.toList()
+        val lines = c.exec(commands.page(target(s.sessionId), oldestFrom, pageBytes)).lineSequence().filter { it.isNotBlank() }.map { it to parse(it) }.toList()
         val page = lines.firstOrNull()?.second as? HelperLine.Page ?: return false
         lock.withLock {
             if (session?.sessionId != s.sessionId) return false // a /clear came in meanwhile
@@ -248,14 +287,22 @@ class ConversationFeed(
 
     private fun parse(line: String) = TranscriptParser.parse(line, sidechain = agentId != null)
 
-    /** Reads the session's subagent list again (D22) — e.g. when the person opens it. */
-    fun refreshSubagents() {
+    /** Reads the session's subagent list again (D22) — e.g. when the person opens it —, [afterMs] from now; what was still waiting is dropped. */
+    fun refreshSubagents(afterMs: Long = 0) {
         val s = session ?: return
-        scope.launch { connection(host)?.let { runCatching { refreshSubagents(it, s.sessionId) } } }
+        relisting?.cancel()
+        relisting = scope.launch {
+            delay(afterMs)
+            connection(host)?.let { runCatching { refreshSubagents(it, s.sessionId) } }
+        }
     }
 
+    /** Whether this line says that a subagent has begun, or that one has ended: in its result, or in a notice where it ran beside the conversation. */
+    private fun aboutSubagents(raw: String, line: HelperLine): Boolean = agentId == null && line is HelperLine.Record &&
+        ("<task-notification>" in raw || line.entries.any { it is Entry.ToolUse && it.id in agentCalls || it is Entry.ToolResult && it.toolUseId in agentCalls })
+
     private suspend fun refreshSubagents(c: SshConnection, sessionId: String) {
-        val list = (TranscriptParser.parse(c.exec(TranscriptCommands.subagents(sessionId)).trim()) as? HelperLine.Subagents)?.list ?: return
+        val list = (TranscriptParser.parse(c.exec(commands.subagents(sessionId)).trim()) as? HelperLine.Subagents)?.list ?: return
         update { copy(subagents = list) }
     }
 
@@ -264,6 +311,7 @@ class ConversationFeed(
             is HelperLine.Record -> {
                 records[line.offset] = line
                 rawLines[line.offset] = raw
+                line.entries.forEach { if (it is Entry.ToolUse && it.name in AGENT_TOOLS) agentCalls += it.id }
                 if (line.skipped > 0 || line.salvaged) unreadable += line.offset
             }
             is HelperLine.Unreadable -> line.offset?.let { unreadable += it; rawLines[it] = raw } ?: unreadableNoOffset++
@@ -277,7 +325,9 @@ class ConversationFeed(
             model = latest?.model, effort = latest?.effort, contextTokens = latest?.contextTokens,
             items = fold(records.values.toList()),
             unreadable = unreadable.size + unreadableNoOffset,
-            hasOlder = oldestFrom > 0,
+            // Not while there is only the cache's part. The machine has not answered yet, and a screen with nothing to scroll asks once, when
+            // it hears of older ones: that was lost, and the beginning of a short conversation with it (2026-12-24).
+            hasOlder = oldestFrom > 0 && session != null,
         )
     }
 
@@ -285,11 +335,24 @@ class ConversationFeed(
         _view.value = _view.value.change()
     }
 
-    private companion object {
+    companion object {
+        /** A [ConversationView.why]: it is about to begin one. It is looked for often then. */
+        const val STARTING = "starting"
+
+        /** Between two looks for a conversation that is about to begin, and so many of them. */
+        private const val SOON_MS = 1_000L
+        private const val SOON_LOOKS = 20
+
         /** At most this many pages (256 KB each) back before showing what there is. */
-        const val FILL_PAGES = 8
+        private const val FILL_PAGES = 8
+
+        /** What Claude Code calls the tool that starts a subagent; Task is its older name. */
+        private val AGENT_TOOLS = setOf("Agent", "Task")
+
+        /** A subagent's own file comes a moment after the line that tells of it. */
+        private const val SUBAGENT_FILE_MS = 1_000L
 
         /** How long a link coming up again counts as fetching rather than offline. */
-        const val RECONNECT_GRACE_MS = 10_000L
+        private const val RECONNECT_GRACE_MS = 10_000L
     }
 }

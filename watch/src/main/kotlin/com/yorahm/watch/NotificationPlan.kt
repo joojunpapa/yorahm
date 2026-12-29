@@ -4,6 +4,7 @@ import com.yorahm.core.state.Alert
 import com.yorahm.core.state.DisplayState
 import com.yorahm.core.state.Session
 import com.yorahm.core.state.WorkTime
+import com.yorahm.core.state.cleanPreview
 import com.yorahm.core.state.hms
 import com.yorahm.core.transcript.Prompt
 import com.yorahm.core.transcript.promptOf
@@ -32,12 +33,45 @@ data class NotificationWords(
     val linkDown: String, val keepingWhy: String, val working: String, val waiting: String, val keeping: String,
     val linked: String, val waitingTitle: String, val needsLook: String, val done: String, val backgroundLeft: String,
     val permission: String, val question: String,
+    /** Why nothing can alert, where it is not simply that the background machine does not answer. */
+    val offline: String, val needsVpn: String, val away: String, val otherKey: String, val refused: String, val unchecked: String,
+    val noSystem: String,
+    /** The machine answers, and one of its session systems does not. */
+    val systemSilent: String,
 )
+
+/**
+ * What a session waits for, in the person's words. hc's line for it begins with a word for a machine, 「approve 」 or 「answer: 」, and one of the
+ * two format strings takes its place. [needsLook] = where hc has no line. The list says it as the alerts do.
+ */
+data class WaitingWords(val permission: String, val question: String, val needsLook: String) {
+    fun of(s: Session): String = when (val p = promptOf(s)) {
+        is Prompt.Permission -> permission.format(p.what)
+        is Prompt.Plan -> permission.format(p.what)
+        is Prompt.Question -> question.format(p.msg ?: needsLook)
+        else -> s.status?.msg?.takeIf { it.isNotBlank() } ?: needsLook
+    }
+}
+
+/**
+ * The line under a session in the list; [msg] = hc's (BoardRow): what it waits for, the beginning of its last answer unless the person wants
+ * none ([preview], D239), or what it does. Empty: there is none.
+ */
+fun rowLine(session: Session?, msg: String, preview: Boolean, waiting: WaitingWords): String = when {
+    msg.isBlank() -> ""
+    session?.state == DisplayState.BLOCKED -> waiting.of(session).replace('\n', ' ')
+    session?.state == DisplayState.DONE -> if (preview) cleanPreview(msg) else ""
+    else -> msg
+}
 
 object NotificationPlan {
     /** A session whose answer is finished while its background work runs (D139) is not working: not counted, not timed. */
     fun ongoing(state: WatchState, config: WatchConfig, toggles: Toggles, words: NotificationWords): Ongoing {
-        val warning = if (state.backgroundBlind(config)) words.linkDown.format(config.backgroundHost) else null
+        val warning = when {
+            state.backgroundBlind(config) -> blind(state.links[config.backgroundHost], words).format(config.backgroundHost)
+            state.mode == Mode.BACKGROUND -> state.silent(config.backgroundHost).takeIf { it.isNotEmpty() }?.let { words.systemSilent.format(config.backgroundHost, it.joinToString(", ")) }
+            else -> null
+        }
         val idle = idleTitle(state, config, words)
         // "Keeping the connection" alone does not say why it stays (2026-12-04) — unless the link is down, then the warning speaks.
         val idleLines = if (state.mode == Mode.BACKGROUND && warning == null) listOf(words.keepingWhy) else emptyList()
@@ -51,6 +85,18 @@ object NotificationPlan {
         }.joinToString(" · ")
         val starts = working.mapNotNull { state.workTimes[it.address]?.workingSinceMs }
         return Ongoing(title, if (title == idle) idleLines else working.map { label(it) }, starts.minOrNull(), warning)
+    }
+
+    /** The cause, because what helps differs: the VPN, the network, the PC — or nothing but going home. */
+    private fun blind(link: Link?, words: NotificationWords): String = when (link) {
+        Link.OFFLINE -> words.offline
+        Link.NEEDS_VPN -> words.needsVpn
+        Link.AWAY -> words.away
+        Link.OTHER_KEY -> words.otherKey
+        Link.REFUSED -> words.refused
+        Link.UNCHECKED -> words.unchecked
+        Link.NO_SYSTEM -> words.noSystem
+        Link.DOWN, Link.NOT_FOUND, Link.CONNECTING, Link.CLOSED, Link.UP, null -> words.linkDown
     }
 
     /**
@@ -78,33 +124,28 @@ object NotificationPlan {
 
     fun alert(alert: Alert, session: Session?, words: NotificationWords, work: WorkTime? = null): AlertText {
         val who = session?.let { label(it) } ?: alert.address
+        val where = session?.shown ?: alert.address
         return when (alert.state) {
             // What kind of answer it wants, then the words — and where, like the done alert.
             DisplayState.BLOCKED -> AlertText(
-                words.waitingTitle.format(session?.name ?: alert.address),
-                listOf(session?.let { waitingFor(it, words) } ?: words.needsLook, alert.address).joinToString(" · "),
+                words.waitingTitle.format(session?.name ?: where),
+                listOf(session?.let(WaitingWords(words.permission, words.question, words.needsLook)::of) ?: words.needsLook, where).joinToString(" · "),
             )
             // Who and how long in the title, where in the text (2026-12-02 evening: the small line above was easy to
             // miss) — the answer's opening line later takes the text, the address moves up (withAnswer, D124).
             // A turn the app did not see start (begun before it connected) has no time.
-            DisplayState.DONE -> AlertText(doneTitle(alert, session, work, words), alert.address)
+            DisplayState.DONE -> AlertText(doneTitle(session?.name ?: where, work, words), where)
             // D139: the answer is there like any done one; the text says the session is not quite idle yet.
-            DisplayState.BACKGROUND -> AlertText(doneTitle(alert, session, work, words), "${alert.address} · ${words.backgroundLeft}")
+            DisplayState.BACKGROUND -> AlertText(doneTitle(session?.name ?: where, work, words), "$where · ${words.backgroundLeft}")
             else -> AlertText(who, alert.state.name)
         }
     }
 
-    private fun doneTitle(alert: Alert, session: Session?, work: WorkTime?, words: NotificationWords): String =
-        listOfNotNull(words.done, session?.name ?: alert.address, work?.lastTurnMs?.let(::hms)).joinToString(" · ")
+    private fun doneTitle(who: String, work: WorkTime?, words: NotificationWords): String =
+        listOfNotNull(words.done, who, work?.lastTurnMs?.let(::hms)).joinToString(" · ")
 
     /** D124: the answer's opening line in front, like a message; the address moves to the line above. */
     fun withAnswer(done: AlertText, answer: String): AlertText = done.copy(text = answer, sub = done.text)
 
-    private fun label(s: Session) = listOfNotNull(s.address, s.name).joinToString(" ")
-
-    private fun waitingFor(s: Session, words: NotificationWords): String = when (val p = promptOf(s)) {
-        is Prompt.Permission -> words.permission.format(p.what)
-        is Prompt.Question -> words.question.format(p.msg ?: words.needsLook)
-        else -> s.status?.msg?.takeIf { it.isNotBlank() } ?: words.needsLook
-    }
+    private fun label(s: Session) = listOfNotNull(s.shown, s.name).joinToString(" ")
 }

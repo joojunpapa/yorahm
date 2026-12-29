@@ -33,6 +33,22 @@ class CodexTranscriptTest {
     }
 
     @Test
+    fun `what has ended a turn without an answer is a note of its own before the time that the turn took`() {
+        fun row(offset: Long, kind: String, text: String? = null, ms: Long? = null) = CodexTranscript.Row(offset, kind, text = text, ms = ms, at = "2026-12-23T05:39:00Z")
+        val limit = "You’ve hit your usage limit. Try again at 11:33 AM."
+        val items = fold(listOf(row(5, "user", "Compute"), row(7, "took", limit, ms = 900), row(9, "interrupted", "budget reached"), row(11, "failed", limit), row(13, "took", ms = 100), row(15, "took", " ")).map { it.record() })
+        assertEquals(
+            listOf(
+                ChatItem.User("5.0", "Compute", null),
+                ChatItem.Note("7.0", limit, NoteKind.FAILED), ChatItem.Took("7.1", 900, 1798004340000),
+                ChatItem.Note("9.0", "", NoteKind.INTERRUPTED), ChatItem.Note("9.1", "budget reached", NoteKind.FAILED),
+                ChatItem.Note("11.0", limit, NoteKind.FAILED), ChatItem.Took("13.0", 100, 1798004340000),
+            ),
+            items,
+        )
+    }
+
+    @Test
     fun `only available summaries enter the expanded tool group and the window stays separate from limits`() {
         val page = assertNotNull(CodexTranscript.parse("""
             {"state":"ready","id":"01234567-89ab-cdef-0123-456789abcdef","rows":[
@@ -85,5 +101,61 @@ print('ok')
         val row = CodexTranscript.Row(offset = 0, kind = "user", text = "[Image #1] 두 장", pictures = listOf("/tmp/codex-clipboard-A.jpg"))
         val items = fold(listOf(row.record()))
         kotlin.test.assertEquals(listOf("/tmp/codex-clipboard-A.jpg"), (items.single() as ChatItem.User).pictures)
+    }
+
+    @Test
+    fun `a conversation is linked by typing status into an empty input box alone, at effort Ultra and under stars too (D201)`() {
+        if (!FakeHome.available) return
+        fun typed(screen: String): Pair<Boolean, String?> {
+            val home = FakeHome()
+            home.recordingHc(mapOf(
+                "get" to """{"state":"live","foreground":{"name":"codex","pid":${ProcessHandle.current().pid()}},"status":{"state":"idle"}}""",
+                "read" to "{\"text\":" + kotlinx.serialization.json.JsonPrimitive(screen) + "}",
+            ))
+            val why = Regex("\"why\":\"([a-z-]+)\"").find(home.run(CodexTranscript.link("t5")).joinToString())?.groupValues?.get(1)
+            return home.hcCalls.any { it.startsWith("[\"keys\",\"t5\",\"/\",\"s\"") } to why
+        }
+        val foot = "\n\n  gpt-6.3-astra ultra · ~/demo\n  ? for shortcuts"
+        // The fake terminal never opens the page, which is waited for: all at once.
+        listOf("› Ask Codex to do anything", "» Ask Codex to do anything", "»", "›⠁Ask Codex to do anything         ⠈      ⠁").parallelStream().forEach { box ->
+            assertEquals(true to "codex-link-failed", typed("• Done.\n\n$box$foot"), box)
+        }
+        val asking = "• Done.          Enable full access?\n\n               › 1. Yes, continue anyway\n                 2. Cancel\n\n› Ask Codex to do anything$foot"
+        for (other in listOf("• Done.\n\n» fix the login page$foot", "• Done.\n\n! ls$foot", "  Experimental features\n\n› [x] Server network_proxy\n\n  space toggle · enter save · esc cancel", asking)) {
+            assertEquals(false to "codex-link-busy", typed(other), other)
+        }
+    }
+
+    @Test
+    fun `the conversation of a Codex that hides what it has open is found by the lock it holds on it`() {
+        if (!FakeHome.available) return
+        val id = "01a2a168-1c41-7872-b9bc-128f8829b345"
+        val record = """{"type":"session_meta","payload":{"id":"$id","cwd":"/home/user/demo","source":"cli","thread_source":"user"}}
+            |{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"hello there"}]}}
+            |""".trimMargin()
+        for (own in listOf(".codex", "work/codex")) for (hidden in listOf(true, false)) for (launcher in listOf(false, hidden).distinct()) {
+            val home = FakeHome()
+            val file = home.file("$own/sessions/2026/12/23/rollout-2026-12-23T05-38-04-$id.jsonl", record)
+            fun read(pid: Long): CodexTranscript.Page? {
+                // hc cannot see one that hides itself either, and names no program for its terminal (0.1.23).
+                val program = if (hidden) "" else ""","foreground":{"name":"codex","pid":$pid,"argv":["codex","--no-daemon"]}"""
+                home.recordingHc(mapOf("get" to """{"state":"live","pid":$pid$program,"status":{"app":"codex","state":"idle"}}"""))
+                return CodexTranscript.parse(home.run(CodexTranscript.page("t5", null, -1)).joinToString("\n"))
+            }
+            val page = if (hidden) home.hiding(listOf(file), home.dir.resolve(own), launcher, block = ::read) else home.holding(listOf(file), block = ::read)
+            assertEquals(if (hidden || own == ".codex") id to true else null to false, page?.id to page?.rows.orEmpty().any { "hello there" in it.toString() }, "$own hidden=$hidden launcher=$launcher $page")
+            // Another talk has begun and has no record yet: it can be the one in front, the old one is not shown in its place.
+            if (hidden) assertEquals("empty", home.hiding(listOf(file), home.dir.resolve(own), launcher, begun = true, block = ::read)?.state, own)
+        }
+        // A shell's settings have named the home: nothing around Codex has the name. It is looked for two folders deep.
+        for ((own, found) in listOf("codex" to true, "work/codex" to true, "far/work/codex" to false)) {
+            val home = FakeHome()
+            val file = home.file("$own/sessions/2026/12/23/rollout-2026-12-23T05-38-04-$id.jsonl", record)
+            val page = home.hiding(listOf(file), home.dir.resolve(own), around = home.dir.resolve("elsewhere")) { pid ->
+                home.recordingHc(mapOf("get" to """{"state":"live","pid":$pid,"status":{"app":"codex","state":"idle"}}"""))
+                CodexTranscript.parse(home.run(CodexTranscript.page("t5", null, -1)).joinToString("\n"))
+            }
+            assertEquals(if (found) id else null, page?.id, "$own $page")
+        }
     }
 }

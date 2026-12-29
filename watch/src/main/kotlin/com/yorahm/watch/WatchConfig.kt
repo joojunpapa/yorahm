@@ -9,7 +9,7 @@ data class WatchConfig(
     val hosts: List<SshHost>,
     /** D47: the always-on machine; its hc relays the other machines' sessions. The first machine until one is picked (D171). */
     val backgroundHost: String = hosts.firstOrNull()?.name.orEmpty(),
-    /** D86: 60 s for the first test build, then measured against 300 s. */
+    /** D86: how often a machine is asked whether it is still there. */
     val keepAliveSec: Int = 60,
     /** D15·D56: the working-sessions notification is on by default, so the background stream carries working too. */
     val workingInBackground: Boolean = true,
@@ -19,9 +19,13 @@ data class WatchConfig(
 }
 
 /**
- * Wait before reconnecting after a real drop (D85): doubling from [firstMs] up to [maxMs]. A stream that stayed up for
- * [stableMs] counts as healthy, so the next drop starts again from [firstMs].
+ * How long to wait before dialling again when nobody answered (D85): doubling from [firstMs] up to [maxMs]. A stream that stayed up for
+ * [stableMs] counts as healthy, so the next drop starts again from [firstMs]. Up to [slowMs] only while nobody is looking, and either it
+ * may well be that there is no such machine where the phone is, or the machine answers and a session system on it, other than hc, does not.
+ * These waits stand still while the phone sleeps, so they last longer by the clock — one and a half to four times, on the nights it was
+ * measured (2026-11-29, 12-01) — and cost nothing then.
  */
-data class Backoff(val firstMs: Long = 2_000, val maxMs: Long = 60_000, val stableMs: Long = 60_000) {
-    fun next(previousMs: Long?): Long = if (previousMs == null) firstMs else minOf(previousMs * 2, maxMs)
+data class Backoff(val firstMs: Long = 2_000, val maxMs: Long = 60_000, val stableMs: Long = 60_000, val slowMs: Long = 5 * 60_000) {
+    /** The wait after one of [previousMs]; null = the first. Never longer than [mostMs]. */
+    fun next(previousMs: Long?, mostMs: Long = maxMs): Long = if (previousMs == null) firstMs else minOf(previousMs * 2, mostMs)
 }

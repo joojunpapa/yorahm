@@ -20,15 +20,18 @@ sealed interface ChatItem {
     data class Marker(override val key: String, val kind: MarkerKind, val label: String = "") : ChatItem
 
     /** The end of a turn (D21): how long it took and when it ended. */
-    data class Took(override val key: String, val ms: Long, val atMs: Long?) : ChatItem
+    data class Took(override val key: String, val ms: Long?, val atMs: Long?) : ChatItem
 }
 
 data class ToolStep(val id: String, val name: String, val summary: String, val result: String?, val isError: Boolean)
 
 enum class MarkerKind { COMPACTED, COMMAND }
 
-/** PRINTED = Claude Code's own words (a command's output, a task summary); the others the app words (D161). */
-enum class NoteKind { PRINTED, BACKGROUND_TASK, INTERRUPTED }
+/**
+ * PRINTED = Claude Code's own words (a command's output, a task summary), FAILED = an agent's own words for what has ended a turn without an
+ * answer; the others the app words (D161).
+ */
+enum class NoteKind { PRINTED, FAILED, BACKGROUND_TASK, INTERRUPTED }
 
 /**
  * Folds transcript records into screen items (D13): tool calls and thinking between two messages become one

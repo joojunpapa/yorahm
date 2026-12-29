@@ -78,7 +78,7 @@ private fun Selectable(content: @Composable () -> Unit) = SelectionContainer(con
 /** D140: a header with the fence's language and a copy button for just this block, over the code coloured by core's [Highlight]. */
 @Composable
 private fun CodeBlock(b: Block.Code, t: Tokens) {
-    val code = remember(b, t) { coloured(b, t) }
+    val code = remember(b, t) { coloured(b.text, b.language, t) }
     Column(Modifier.fillMaxWidth().background(t.raised, Corner.control)) {
         // Kept out of the answer's selection: selecting the whole answer should not pick up the language word.
         DisableSelection {
@@ -93,9 +93,9 @@ private fun CodeBlock(b: Block.Code, t: Tokens) {
     }
 }
 
-private fun coloured(b: Block.Code, t: Tokens): AnnotatedString = buildAnnotatedString {
-    append(b.text)
-    Highlight.spans(b.text, b.language).forEach { addStyle(SpanStyle(color = codeColour(it.kind, t)), it.start, it.end) }
+internal fun coloured(code: String, language: String?, t: Tokens): AnnotatedString = buildAnnotatedString {
+    append(code)
+    Highlight.spans(code, language).forEach { addStyle(SpanStyle(color = codeColour(it.kind, t)), it.start, it.end) }
 }
 
 /**

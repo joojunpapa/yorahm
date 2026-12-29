@@ -1,0 +1,42 @@
+Claude Code 2.1.355 at 36 columns, 40 rows: the whole screen of the real program, with a local stand-in for the model (2026-12-23).
+=== working
+
+           Claude Code v2.1.355
+ ▐▛███▛█   Opus 5.6
+▝▜██████▀  API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Wait a while
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+* Doodling…
+                ◐ medium · /effort
+────────────────────────────────────
+❯
+────────────────────────────────────
+  ⏸ manual mode on · esc to inter…

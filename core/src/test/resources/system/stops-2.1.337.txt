@@ -1,0 +1,56 @@
+== 0 | it has started
+1390 {"state":"idle"}
+== 1 | an answer
+4360 {"state":"working"}
+4760 {"state":"done"}
+== 1 | an answer, a shell of its own runs on
+8940 {"state":"working"}
+9340 {"state":"working","id":"b1","title":"Wait in the background"}
+9440 {"state":"working","msg":"Waiting in the background"}
+9840 {"state":"working","msg":"1 shell still running"}
+== 0 | a menu opened and closed over it
+== 0 | the shell ended by hand
+21920 {"state":"done"}
+21920 {"state":"clear","id":"b1"}
+== 1 | two such answers, two shells run on
+33880 {"state":"working"}
+34380 {"state":"working","id":"b2","title":"Wait in the background"}
+34480 {"state":"working","msg":"Waiting in the background"}
+34980 {"state":"working","msg":"1 shell still running"}
+== 1 | they end by themselves, one after the other
+59540 {"state":"working"}
+59540 {"state":"clear","id":"b2"}
+59940 {"state":"done"}
+== 2 | a shell runs on, and it asks
+76390 {"state":"working"}
+76790 {"state":"working","id":"b3","title":"Wait in the background"}
+76990 {"state":"working","msg":"Waiting in the background"}
+77390 {"state":"working","msg":"1 shell still running"}
+81990 {"state":"working"}
+82390 {"state":"blocked","kind":"question","msg":"answer: Which color do you prefer? (Red · Blue)"}
+== 1 | answered
+87120 {"state":"working"}
+87620 {"state":"done"}
+== 1 | two questions of one call: the first
+91800 {"state":"working"}
+92300 {"state":"blocked","kind":"question","msg":"answer: Which color do you prefer? (Red · Blue)"}
+== 0 | answered, the second stands there
+== 0 | answered, the review
+101950 {"state":"clear","id":"b3"}
+== 1 | sent
+102380 {"state":"working"}
+102880 {"state":"done"}
+== 1 | three requests at once: the first
+105850 {"state":"working"}
+106350 {"state":"blocked","kind":"permission","msg":"approve Bash: touch one.txt"}
+== 1 | allowed, the second
+111080 {"state":"working"}
+111180 {"state":"blocked","kind":"permission","msg":"approve Bash: touch two.txt"}
+== 0 | refused
+113810 {"state":"idle"}
+== 0 | and once more Esc
+== 0 | a menu at rest
+== 0 | closed
+== 0 | stopped by hand
+127370 {"state":"working"}
+130070 {"state":"idle"}

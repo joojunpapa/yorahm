@@ -1,7 +1,10 @@
 package com.yorahm.ssh
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import net.schmizz.sshj.SSHClient
 import java.io.File
+import java.net.ServerSocket
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,14 +36,25 @@ class SshKeysTest {
     }
 
     @Test
+    fun `whose fingerprint is fetched for a person to compare is told nothing, and the connection ends there`() = runBlocking<Unit> {
+        // Nobody has said yet that this is the machine. Had the key been agreed to for a moment, the connection would stand, and with a stranger.
+        MemorySshd().use { sshd ->
+            assertEquals(sshd.hostKey, SshKeys.fetchHostKey(listOf(Address("127.0.0.1", ServerSocket(0).use { it.localPort }), sshd.address)))
+            var left = 500
+            while (!sshd.last().ended && left-- > 0) delay(10)
+            assertTrue(sshd.last().ended)
+            assertEquals(emptyList<String>() to emptyMap<String, Int>(), sshd.last().users.toList() to sshd.last().heard.toMap())
+        }
+    }
+
+    @Test
     fun `fingerprint reads like ssh-keygen`() {
         // ssh-keygen -lf on this line prints SHA256:nThbg6kXUpJWGl7E1IGOCspRomTxdCARLviKw6E5SY8 (empty-key test vector).
-        val key = HostKey(SshHost("x", "1.2.3.4", "u"), "ssh-ed25519", "AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+        val key = HostKey("ssh-ed25519", "AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
         val expected = File("/tmp").let { ProcessBuilder("ssh-keygen", "-lf", "-").redirectErrorStream(true).start() }.run {
-            outputStream.bufferedWriter().use { it.write("1.2.3.4 ${key.type} ${key.base64}\n") }
+            outputStream.bufferedWriter().use { it.write("1.2.3.4 $key\n") }
             inputStream.bufferedReader().readText().split(" ").getOrNull(1)
         }
         if (expected != null) assertEquals(expected, key.fingerprint)
-        assertEquals("1.2.3.4 ssh-ed25519 ${key.base64}", key.knownHostsLine())
     }
 }

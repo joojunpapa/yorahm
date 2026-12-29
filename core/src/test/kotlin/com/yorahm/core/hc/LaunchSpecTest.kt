@@ -1,5 +1,6 @@
 package com.yorahm.core.hc
 
+import com.yorahm.core.state.AgentKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -46,6 +47,36 @@ class LaunchSpecTest {
             LaunchSpec("claude-sp", "fable", "max", "bypassPermissions", listOf("~/.claude/a-mcp.json", "~/.claude/b-mcp.json"), true, "validator", "--verbose"),
         )
         for (s in specs) assertEquals(s, LaunchSpec.parse(s.line()), s.line())
+    }
+
+    @Test
+    fun `every choice comes back out of the fields that outlive the screen, the hand-typed parts to the letter`() {
+        val specs = listOf(
+            LaunchSpec(), LaunchSpec("agy", "gemini-4-neon-medium", "none", "sandbox"), LaunchSpec(mcpConfigs = listOf("~/.claude/a-mcp.json"), agent = "pm"),
+            // The line alone would lose the blanks at the end of what is being typed, and what stands there twice.
+            LaunchSpec("claude-sp", "opus[1m]", "max", "plan", listOf("~/.claude/a-mcp.json", "~/.claude/b-mcp.json"), true, "validator", "--model  sonnet --verbose "),
+        )
+        for (s in specs) assertEquals(s, LaunchSpec.of(s.fields()), s.line())
+    }
+
+    @Test
+    fun `an ended conversation is picked up by its own agent's command, that of a shell by none`() {
+        assertEquals(
+            listOf("Claude" to "claude --resume", "Codex" to "codex resume", "Antigravity" to "agy → /resume", null, null),
+            AgentKind.entries.map { kind -> Resume.of(kind)?.let { it.agent to it.command } },
+        )
+    }
+
+    @Test
+    fun `a model with a window size in brackets is one word to the shell, not a pattern for files (D187)`() {
+        val spec = LaunchSpec(model = "opus[1m]")
+        assertEquals("claude --model 'opus[1m]'", spec.line())
+        for (typed in listOf(spec.line(), "claude --model opus[1m]", "claude --model \"opus[1m]\"")) assertEquals(spec, LaunchSpec.parse(typed), typed)
+        val dir = kotlin.io.path.createTempDirectory("model").toFile()
+        java.io.File(dir, "opus1").writeText("") // what a pattern would find
+        val said = ProcessBuilder("sh", "-c", "claude() { echo \"$2\"; }; ${spec.line()}").directory(dir).start().inputStream.bufferedReader().readText()
+        assertEquals("opus[1m]", said.trim())
+        dir.deleteRecursively()
     }
 
     @Test

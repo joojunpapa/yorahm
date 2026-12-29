@@ -15,38 +15,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yorahm.R
-
-internal data class CodexPicker(val heading: String, val reasoning: Boolean, val options: List<Option>) {
-    data class Option(val raw: String, val label: String, val detail: String?, val selected: Boolean)
-
-    companion object {
-        private val row = Regex("""(›)?\s*\d+\.\s+(.*)""")
-        private val columns = Regex("""\s{2,}""")
-
-        fun from(screen: String?): CodexPicker? {
-            val lines = screen?.lineSequence()?.map(String::trim)?.filter(String::isNotEmpty)?.toList() ?: return null
-            val heading = lines.lastOrNull { it == "Select Model and Effort" || it.startsWith("Select Reasoning Level") } ?: return null
-            val reasoning = heading.startsWith("Select Reasoning Level")
-            val footer = lines.last()
-            if (reasoning && "OK · session" !in footer || !reasoning && "enter select" !in footer) return null
-            val options = lines.drop(lines.indexOf(heading) + 1).mapNotNull { line ->
-                val match = row.matchEntire(line) ?: return@mapNotNull null
-                val raw = match.groupValues[2]
-                val parts = raw.split(columns, limit = 2)
-                Option(raw, parts.first(), parts.getOrNull(1), match.groupValues[1].isNotEmpty())
-            }
-            return options.takeIf { list -> list.any(Option::selected) }?.let { CodexPicker(heading, reasoning, it) }
-        }
-    }
-}
+import com.yorahm.core.hc.CodexPicker
 
 @Composable
 internal fun CodexPickerDialog(
     picker: CodexPicker,
     busy: Boolean,
+    /** The list is from before the last key: nothing is picked from it until it has been read again. */
+    stale: Boolean,
     feedback: String?,
     t: Tokens,
     onPick: (CodexPicker.Option) -> Unit,
+    /** The next row under (true) or over the ones Codex shows at once. */
+    onMore: (Boolean) -> Unit,
     onClose: () -> Unit,
 ) {
     AlertDialog(
@@ -62,9 +43,10 @@ internal fun CodexPickerDialog(
                         style = SctType.meta,
                     )
                 }
+                if (picker.above) More(R.string.codex_more_above, busy || stale) { onMore(false) }
                 picker.options.forEach { option ->
                     FilterChip(
-                        selected = option.selected, onClick = { onPick(option) }, enabled = !busy,
+                        selected = option.selected, onClick = { onPick(option) }, enabled = !busy && !stale,
                         modifier = Modifier.fillMaxWidth(),
                         label = {
                             Column {
@@ -74,9 +56,14 @@ internal fun CodexPickerDialog(
                         },
                     )
                 }
+                if (picker.below) More(R.string.codex_more_below, busy || stale) { onMore(true) }
                 feedback?.let { Text(it, color = t.error, style = SctType.meta) }
             }
         },
         confirmButton = { TextButton(enabled = !busy, onClick = onClose) { Text(stringResource(R.string.close)) } },
     )
 }
+
+@Composable
+private fun More(label: Int, waits: Boolean, onClick: () -> Unit) =
+    TextButton(enabled = !waits, onClick = onClick) { Text(stringResource(label), style = SctType.sub) }

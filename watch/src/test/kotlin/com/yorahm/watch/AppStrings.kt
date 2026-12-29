@@ -17,6 +17,9 @@ object AppStrings {
             waitingTitle = s.getValue("notify_waiting_title"), needsLook = s.getValue("notify_needs_look"),
             done = s.getValue("notify_done"), backgroundLeft = s.getValue("notify_background_left"),
             permission = s.getValue("notify_permission"), question = s.getValue("notify_question"),
+            offline = s.getValue("notify_offline"), needsVpn = s.getValue("notify_needs_vpn"), away = s.getValue("notify_away"),
+            otherKey = s.getValue("notify_other_key"), refused = s.getValue("notify_refused"), unchecked = s.getValue("notify_unchecked"),
+            noSystem = s.getValue("notify_no_system"), systemSilent = s.getValue("notify_system_silent"),
         )
     }
 

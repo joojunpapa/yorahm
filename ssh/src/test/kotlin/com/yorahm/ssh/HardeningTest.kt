@@ -5,8 +5,7 @@ import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 /** What a machine or a pairing reply sends is checked before the phone keeps it (security review 2026-12-05). */
 class HardeningTest {
@@ -21,26 +20,23 @@ class HardeningTest {
     }
 
     @Test
-    fun `host keys hold one known_hosts line - no line breaks, patterns or odd types`() {
-        val host = SshHost("desk", "100.0.0.2", "u")
-        assertEquals("100.0.0.2 ssh-ed25519 $b64", HostKey(host, "ssh-ed25519", b64).knownHostsLine())
-        HostKey(host.copy(address = "fd7a:115c:a1e0::1"), "ssh-ed25519", b64)
-        HostKey(host.copy(address = "desk.tail1234.ts.net"), "ssh-ed25519", b64)
-        for (address in listOf("100.0.0.2\n* ssh-ed25519 $b64", "*", "a,b", "!x", "a b", "")) {
-            assertFailsWith<IllegalArgumentException>(address) { HostKey(host.copy(address = address), "ssh-ed25519", b64) }
+    fun `a host key is one word of a known type and one of base64 - no line breaks, no odd types`() {
+        assertEquals(HostKey("ssh-ed25519", b64), HostKey.of("ssh-ed25519 $b64"))
+        for (bad in listOf("x $b64", "ssh-rsa $b64", "ssh-ed25519 not base64!", "ssh-ed25519 nonsense", "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5", "ssh-ed25519 ", "ssh-ed25519", "ssh-ed25519 $b64 comment", "ssh-ed25519 $b64\n* ssh-ed25519 $b64", "")) {
+            assertNull(HostKey.of(bad), bad)
         }
-        assertFailsWith<IllegalArgumentException> { HostKey(host, "x", b64) }
-        assertFailsWith<IllegalArgumentException> { HostKey(host, "ssh-ed25519", "not base64!") }
+        assertFailsWith<IllegalArgumentException> { HostKey("x", b64) }
+        assertFailsWith<IllegalArgumentException> { HostKey("ssh-ed25519", "$b64\n$b64") }
     }
 
     @Test
     fun `a pairing reply with a field that could change other lines is refused`() {
-        assertTrue(Pairing.usable(SshHost("desk", "100.0.0.2", "me")))
-        assertFalse(Pairing.usable(SshHost("desk", "100.0.0.2\n*", "me")))
-        assertFalse(Pairing.usable(SshHost("desk", "100.0.0.2", "me x")))
-        assertFalse(Pairing.usable(SshHost("de sk", "100.0.0.2", "me")))
-        val bad = """{"hosts":[{"name":"desk","address":"100.0.0.2,*","user":"me"}]}"""
-        val e = assertFailsWith<Pairing.PairingRefused> { Pairing.hostsOf(bad) }
-        assertEquals(Pairing.PairingRefused.Why.UNTRUSTED_REPLY, e.why)
+        fun hosts(name: String = "desk", address: String = "100.0.0.2", user: String = "me", more: String = "") =
+            Pairing.hostsOf("""{"hosts":[{"name":"$name","address":"$address","user":"$user"$more}]}""")
+        assertEquals(listOf(SshHost("desk", "100.0.0.2", "me")), hosts())
+        val key = ""","hostKey":"ssh-ed25519 $b64\nnas ssh-ed25519 $b64""""
+        for (bad in listOf<() -> Any>({ hosts(address = "100.0.0.2\\n*") }, { hosts(address = "100.0.0.2,*") }, { hosts(address = "!100.0.0.2") }, { hosts(user = "me x") }, { hosts(name = "de sk") }, { hosts(more = key) })) {
+            assertEquals(Pairing.PairingRefused.Why.UNTRUSTED_REPLY, assertFailsWith<Pairing.PairingRefused> { bad() }.why)
+        }
     }
 }

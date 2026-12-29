@@ -1,6 +1,7 @@
 package com.yorahm.core.state
 
 import com.yorahm.core.state.Lines.feed
+import com.yorahm.core.state.Step.Companion.heard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -59,6 +60,22 @@ class AlertsTest {
     }
 
     @Test
+    fun `a session that began during a drop alerts on a machine that was known before it, if it waits or is done`() {
+        fun view(vararg terminals: String) = mergeSessions(listOf(StreamState("server").feed(Lines.snapshot(1, *terminals))))
+        val before = view(Lines.terminal("t5", "working"))
+        val after = view(
+            Lines.terminal("t5", "working"), Lines.terminal("t6", "blocked"), Lines.terminal("t7", "done"), Lines.terminal("t8", "working"),
+            Lines.terminal("t9", null), Lines.terminal("desk/t1", "blocked"),
+        )
+        assertEquals(listOf("server/t6", "server/t7"), alertsBetween(before, after, acrossDrop = true, known = setOf("server")).map { it.address })
+        assertEquals(emptyList(), alertsBetween(before, after, acrossDrop = true)) // the first list of all
+        assertEquals(emptyList(), alertsBetween(before, after, known = setOf("server"))) // live, it was told as it came
+        // A question whose program has ended waits for nobody; an answer can still be read.
+        val ended = after.mapValues { it.value.copy(alive = false) }
+        assertEquals(listOf("server/t7"), alertsBetween(before, ended, acrossDrop = true, known = setOf("server")).map { it.address })
+    }
+
+    @Test
     fun `background stream - the turn event alone says done and rings once`() {
         // Server-side filter (D53) drops status done; only status working and the turn event come through.
         val start = StreamState("server", filtered = true).feed(Lines.snapshot(1, Lines.terminal("desk/t11", "done", turn = 30)))
@@ -71,5 +88,56 @@ class AlertsTest {
         val start = StreamState("server").feed(Lines.snapshot(1, Lines.terminal("t5", "working", turn = 3)))
         val views = views(start, Lines.status(2, "t5", "done"), Lines.turn(3, "t5", 4))
         assertEquals(1, liveAlerts(views).size)
+    }
+
+    // ── done and background are one stop (D264) ──────────────────────────────────────────────────────────────
+
+    private val shell = "1 shell still running"
+    private fun StreamState.view() = mergeSessions(listOf(this))
+    private fun background(turn: Int, vararg after: String, filtered: Boolean = false) =
+        StreamState("desk", filtered).feed(Lines.snapshot(1, Lines.terminal("t1", "working", turn, msg = shell)), *after)
+
+    @Test
+    fun `the work behind an answer is ended by hand - no second ring while the phone listens, and the next answer rings`() {
+        val ended = arrayOf(Lines.status(2, "t1", "done"), Lines.turn(3, "t1", 23), Lines.status(4, "t1", "done"))
+        assertEquals(emptyList(), liveAlerts(views(background(22), *ended)))
+        // With the app closed the count is all that comes of it (D53).
+        assertEquals(emptyList(), liveAlerts(views(background(22, filtered = true), Lines.turn(3, "t1", 23))))
+        val next = views(background(22), *ended, Lines.status(5, "t1", "working"), Lines.status(6, "t1", "working", msg = shell), Lines.status(7, "t1", "working"), Lines.status(8, "t1", "done"))
+        assertEquals(listOf(DisplayState.BACKGROUND, DisplayState.DONE), liveAlerts(next).map { it.state })
+        assertEquals(listOf(DisplayState.BLOCKED), liveAlerts(views(background(22, *ended), Lines.status(5, "t1", "blocked"))).map { it.state })
+    }
+
+    @Test
+    fun `what may have been another answer rings as ever - hc counts no stop for one that leaves work behind`() {
+        val done = StreamState("desk").feed(Lines.snapshot(1, Lines.terminal("t1", "done", turn = 22))).view()
+        assertEquals(listOf(Alert("desk/t1", DisplayState.BACKGROUND, 22)), alertsBetween(done, background(22).view(), acrossDrop = true))
+        assertEquals(listOf(Alert("desk/t1", DisplayState.BACKGROUND, 22)), alertsBetween(done, background(22).view()))
+        // Across a drop nobody knows by whom the work was ended: the count alone says that something was.
+        val later = StreamState("desk").feed(Lines.snapshot(9, Lines.terminal("t1", "done", turn = 23))).view()
+        assertEquals(listOf(Alert("desk/t1", DisplayState.DONE, 23)), alertsBetween(background(22).view(), later, acrossDrop = true))
+    }
+
+    @Test
+    fun `when the machine's own link is lost, what a relay has heard meanwhile decides`() {
+        val own = background(22)
+        fun relayed(vararg heard: String) = StreamState("server").feed(Lines.snapshot(1, Lines.terminal("desk/t1", "working", 22, msg = shell)), *heard)
+        val answered = relayed(Lines.status(2, "desk/t1", "working"), Lines.status(3, "desk/t1", "done"), Lines.turn(4, "desk/t1", 23))
+        assertEquals(listOf(Alert("desk/t1", DisplayState.DONE, 23)), alertsBetween(mergeSessions(listOf(own, answered)), answered.view()))
+        val ended = relayed(Lines.status(2, "desk/t1", "done"), Lines.turn(3, "desk/t1", 23), Lines.status(4, "desk/t1", "done"))
+        assertEquals(emptyList(), alertsBetween(mergeSessions(listOf(own, ended)), ended.view()))
+        // What the relay has heard is no news only to somebody who knows of the answer.
+        val working = StreamState("desk").feed(Lines.snapshot(1, Lines.terminal("t1", "working", 22)))
+        assertEquals(listOf(Alert("desk/t1", DisplayState.DONE, 23)), alertsBetween(mergeSessions(listOf(working, ended)), ended.view()))
+    }
+
+    /** Claude Code 2.1.355 through hc 0.1.21, measured 2026-12-24: every status and every count that came of what somebody did with it. */
+    @Test
+    fun `a day of real stops rings once for each of them`() {
+        val steps = Step.of("/hc/desk-d264-stops.txt")
+        assertEquals(13, steps.sumOf { it.rings })
+        var stream = StreamState("desk").feed(Lines.snapshot(100, Lines.terminal("t1", null, turn = 0)))
+        assertEquals(steps, steps.heard { line -> val before = stream; stream = stream.feed(line); alertsBetween(before.view(), stream.view()).size })
+        assertEquals(0, stream.skippedLines)
     }
 }

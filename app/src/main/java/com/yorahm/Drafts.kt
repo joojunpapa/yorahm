@@ -1,8 +1,11 @@
 package com.yorahm
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.yorahm.core.input.Attachments
+import com.yorahm.watch.DraftTransfer
+import com.yorahm.watch.Outbox
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -13,7 +16,7 @@ import java.io.File
  * reads them and they are not backed up (allowBackup=false). A draft untouched for [MAX_AGE_MS] goes: a terminal's
  * address can later name another session.
  */
-class Drafts(context: Context, private val clock: () -> Long = System::currentTimeMillis) {
+class Drafts(context: Context, private val clock: () -> Long = System::currentTimeMillis) : Outbox.Kept {
     private val prefs = context.getSharedPreferences("drafts", Context.MODE_PRIVATE)
 
     /** D233: the phone's copies of picked files waiting to be sent, one folder per session. */
@@ -25,14 +28,68 @@ class Drafts(context: Context, private val clock: () -> Long = System::currentTi
         if (gone.isNotEmpty()) prefs.edit { gone.forEach(::remove) }
     }
 
+    @Synchronized
+    override fun going(address: String, name: String?, words: String, delivering: Boolean): Boolean {
+        val before = transfer(address)
+        if (delivering && before.outgoing == null) return false
+        val after = if (delivering) before.delivering() else before.begin(Outbox.Left(address, name, words, false))
+        if (storeTransfer(address, after)) return true
+        if (!delivering) storeTransfer(address, before)
+        return false
+    }
+
+    @Synchronized
+    override fun sent(address: String, files: List<Attachments.Pending>) {
+        val after = transfer(address).sent()
+        val remaining = if (files.isNotEmpty()) attachments(address) - files.toSet() else null
+        val stored = prefs.edit().apply {
+            writeTransfer(address, after)
+            if (remaining != null) writeAttachments(address, remaining)
+        }.commit()
+        if (stored) files.forEach { File(it.local).delete() }
+    }
+
+    @Synchronized
+    override fun taken(address: String, draft: String?): String? {
+        val before = transfer(address)
+        val after = before.failed(draft ?: before.draft)
+        if (after == before || storeTransfer(address, after)) return after.draft
+        storeTransfer(address, before)
+        return null
+    }
+
+    override fun left(): List<Outbox.Left> = prefs.all.keys.filter { it.startsWith(GOING) }
+        .mapNotNull { outgoing(it.removePrefix(GOING)) }
+
+    private fun outgoing(address: String): Outbox.Left? = runCatching {
+        val value = JSONObject(prefs.getString(GOING + address, null) ?: return null)
+        Outbox.Left(address, value.optString("name").ifEmpty { null }, value.getString("text"), value.optBoolean("delivering"))
+    }.getOrNull()
+
+    private fun transfer(address: String) = DraftTransfer(get(address), outgoing(address))
+
+    private fun storeTransfer(address: String, value: DraftTransfer): Boolean = prefs.edit()
+        .apply { writeTransfer(address, value) }.commit()
+
+    private fun SharedPreferences.Editor.writeTransfer(address: String, value: DraftTransfer) {
+        writeDraft(address, value.draft)
+        val outgoing = value.outgoing
+        if (outgoing == null) remove(GOING + address)
+        else putString(GOING + address, JSONObject().put("text", outgoing.words).put("name", outgoing.name)
+            .put("delivering", outgoing.delivering).put("at", clock()).toString())
+    }
+
     fun get(address: String): String = prefs.getString(address, null)?.let(::text).orEmpty()
 
     /** Empty removes it. */
+    @Synchronized
     fun put(address: String, text: String) {
         if (text == get(address)) return
-        prefs.edit {
-            if (text.isEmpty()) remove(address) else putString(address, JSONObject().put("text", text).put("at", clock()).toString())
-        }
+        prefs.edit { writeDraft(address, text) }
+    }
+
+    private fun SharedPreferences.Editor.writeDraft(address: String, text: String) {
+        if (text.isEmpty()) remove(address) else putString(address, JSONObject().put("text", text).put("at", clock()).toString())
     }
 
     /** D233: the files picked for [address]'s next message, in the order picked. */
@@ -45,13 +102,16 @@ class Drafts(context: Context, private val clock: () -> Long = System::currentTi
         }?.filter { File(it.local).isFile }.orEmpty()
 
     /** Empty removes them. The copies themselves are the caller's to delete. */
+    @Synchronized
     fun putAttachments(address: String, files: List<Attachments.Pending>) {
-        prefs.edit {
-            if (files.isEmpty()) remove(ATTACH + address)
-            else putString(ATTACH + address, JSONObject().put("at", clock()).put("files", JSONArray().apply {
-                files.forEach { put(JSONObject().put("local", it.local).put("name", it.name)) }
-            }).toString())
-        }
+        prefs.edit { writeAttachments(address, files) }
+    }
+
+    private fun SharedPreferences.Editor.writeAttachments(address: String, files: List<Attachments.Pending>) {
+        if (files.isEmpty()) remove(ATTACH + address)
+        else putString(ATTACH + address, JSONObject().put("at", clock()).put("files", JSONArray().apply {
+            files.forEach { put(JSONObject().put("local", it.local).put("name", it.name)) }
+        }).toString())
     }
 
     /** Copies no waiting list names any more (sent, taken back, or a week old) go. */
@@ -66,5 +126,6 @@ class Drafts(context: Context, private val clock: () -> Long = System::currentTi
     private companion object {
         const val MAX_AGE_MS = 7 * 24 * 3600_000L
         const val ATTACH = "attach:"
+        const val GOING = "going:"
     }
 }

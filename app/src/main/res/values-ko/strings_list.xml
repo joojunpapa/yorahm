@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="list_connect_failed">기기에 연결하지 못했어요. 이 폰의 공개키를 각 기기 ~/.ssh/authorized_keys 에 넣었는지 확인하세요.</string>
+    <string name="link_down">%1$s: 응답이 없어 다시 시도하고 있어요</string>
+    <string name="link_not_found">%1$s: 이 네트워크에서는 응답이 없어요. 주소가 바뀌었다면 설정에서 고치거나 다시 짝지어 주세요</string>
+    <string name="link_no_system">%1$s: 연결됐지만 세션을 실행할 프로그램이 없어요. 설정에서 요람의 것을 설치하거나, 그 기기에 hc(herdr-core)를 설치해 주세요</string>
+    <string name="link_system_silent">%1$s: %2$s에서 응답이 없어 다시 시도하고 있어요</string>
+    <string name="link_needs_vpn">%1$s: 연결에 필요한 VPN이 꺼져 있어요</string>
+    <string name="link_away">%1$s: 이 네트워크에서는 연결할 수 없어요</string>
+    <string name="link_offline">지금은 네트워크에 연결되어 있지 않아요</string>
+    <string name="link_other_key">%1$s: 이 주소에 다른 기기가 있어 아무것도 보내지 않았어요. 기기를 새로 설치했다면 다시 짝짓거나, 설정에서 지우고 새로 추가해 주세요</string>
+    <string name="link_refused">%1$s: 이 네트워크에서는 이 폰을 받지 않아요. 이 네트워크에서 다시 짝짓거나, PC의 pair.json에 있는 alsoFrom에 이 네트워크를 넣고 다시 짝지어 주세요. 손으로 설정했다면 그 기기의 ~/.ssh/authorized_keys에서 이 폰의 줄을 확인해 주세요</string>
+    <string name="link_refused_via">%1$s: %2$s 경유로는 이 폰을 받지 않아요. PC에서 다시 짝지어 주세요. 손으로 설정했다면 그 기기의 ~/.ssh/authorized_keys에서 이 폰의 줄을 확인해 주세요</string>
+    <string name="link_via">%1$s · %2$s 경유</string>
+    <string name="link_unchecked">%1$s: 아직 지문을 확인하지 않았어요. 설정에서 확인해 주세요</string>
+    <string name="link_retry">다시 시도</string>
     <string name="list_tap_to_remove">눌러서 목록에서 지우기</string>
+    <string name="list_leaves_itself">목록에서 저절로 사라져요</string>
     <string name="new_session">새 세션</string>
     <string name="settings">설정</string>
     <string name="usage_week">Claude 주간 %1$s</string>
@@ -40,6 +53,8 @@
     <string name="section_work">작업 중</string>
     <string name="menu">메뉴</string>
     <string name="end_ellipsis">끝내기…</string>
+    <string name="end_only_there">그 기기에서만 끝낼 수 있어요</string>
+    <string name="end_over">끝난 세션이라 목록에서 저절로 사라져요</string>
     <string name="list_background">백그라운드</string>
     <string name="end_title">세션 끝내기 · %1$s</string>
     <string name="remove_title">목록에서 지우기 · %1$s</string>
@@ -47,10 +62,12 @@
     <string name="end_background">백그라운드 작업도 같이 끝나요.</string>
     <string name="end_background_named">백그라운드 작업도 같이 끝나요 (%1$s).</string>
     <string name="end_children">같이 꺼지는 자식 세션: %1$s</string>
-    <string name="end_claude_note">Claude 는 정상 종료되고 대화 기록은 남아요(claude --resume 으로 이어 갈 수 있어요).</string>
+    <string name="end_resume_note">%1$s 는 종료되고 대화 기록은 남아요(이어서 하려면 %2$s).</string>
     <string name="end_also_remove">목록에서도 지우기(rm)</string>
+    <string name="end_leaves_itself">끝나면 목록에서 저절로 사라져요.</string>
     <string name="remove_files_note">이 세션에 hc put 으로 보낸 파일도 같이 지워져요.</string>
     <string name="remove_note">끝난 세션을 목록에서 지워요. 이 세션에 hc put 으로 보낸 파일도 같이 지워져요.</string>
+    <string name="remove_note_plain">끝난 세션을 목록에서 지워요.</string>
     <string name="working_ellipsis">하는 중…</string>
     <string name="end">끝내기</string>
     <string name="remove">지우기</string>
@@ -70,6 +87,17 @@
     <string name="odd_copy_shape">모양 복사</string>
     <plurals name="list_finished">
         <item quantity="other">끝난 세션 %1$d개</item>
+    </plurals>
+    <plurals name="list_cut_off">
+        <item quantity="other">끊긴 세션 %1$d개</item>
+    </plurals>
+    <string name="cut_off_restart">재시작으로 끊김</string>
+    <string name="cut_off_outside">밖에서 끝남</string>
+    <string name="cut_off_open_again">다시 열기</string>
+    <string name="cut_off_remove_all">모두 지우기</string>
+    <string name="cut_off_remove_all_title">끊긴 세션 모두 지우기</string>
+    <plurals name="cut_off_remove_all_body">
+        <item quantity="other">끊긴 세션 %1$d개를 목록에서 지울까요? 대화 기록은 그대로 남아요.</item>
     </plurals>
     <plurals name="odd_title">
         <item quantity="other">형식 바뀐 기록 %1$d줄</item>

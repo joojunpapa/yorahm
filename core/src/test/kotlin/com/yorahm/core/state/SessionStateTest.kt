@@ -47,6 +47,15 @@ class SessionStateTest {
     }
 
     @Test
+    fun `a new session has the name that the line is about, whatever its record says`() {
+        fun created(record: String) = """{"jsonrpc":"2.0","method":"event","params":{"seq":2,"terminal":"t7","type":"created","data":{"address":"$record","state":"live"}}}"""
+        for (record in listOf("t7", "t5", "h.a", "server/t7", "t5;reboot")) {
+            val s = StreamState("desk").feed(Lines.snapshot(1, Lines.terminal("t5", "done")), created(record))
+            assertEquals(mapOf("desk/t5" to "desk/t5", "desk/t7" to "desk/t7"), s.sessions.mapValues { it.value.address }, record)
+        }
+    }
+
+    @Test
     fun `addresses read machine slash terminal (D19)`() {
         assertEquals("server/t5", canonicalAddress("server", "t5"))
         assertEquals("desk/t11", canonicalAddress("server", "desk/t11"))
@@ -86,6 +95,23 @@ class SessionStateTest {
     }
 
     @Test
+    fun `a list in between takes the place of all before it, and what happened before it changes nothing any more`() {
+        val before = StreamState("desk").feed(Lines.snapshot(10, Lines.terminal("t5", "working"), Lines.terminal("t6", "done")), Lines.status(11, "t5", "blocked"))
+        val listed = before.feed(Lines.missed(57, Lines.terminal("t5", "done", turn = 2), Lines.terminal("t7", "working")))
+        assertEquals(mapOf("desk/t5" to DisplayState.DONE, "desk/t7" to DisplayState.WORKING), listed.sessions.mapValues { it.value.state })
+        assertEquals(listOf(57L, 0, emptyList<SeqGap>()), listOf(listed.lastSeq, listed.skippedLines, listed.gaps))
+        // hc had these on the way already when it made the list: t5 would work for ever, and t6 be back.
+        val late = listed.feed(Lines.status(55, "t5", "working"), Lines.status(56, "t6", "done"))
+        assertEquals(listed, late)
+        assertEquals(DisplayState.WORKING, late.feed(Lines.status(58, "t5", "working")).sessions.getValue("desk/t5").state)
+        // hc's heartbeat can overtake changes that it counts already: they are none of the past.
+        assertEquals(DisplayState.BLOCKED, listed.feed(Lines.heartbeat(60), Lines.status(59, "t7", "blocked")).sessions.getValue("desk/t7").state)
+        // The last thing that the list has in it may come once more. hc's own next list, after a restart, begins to count anew.
+        assertEquals(listed, listed.feed(Lines.status(57, "t5", "done")))
+        assertEquals(DisplayState.DONE, late.feed(Lines.snapshot(3, Lines.terminal("t5", "working")), Lines.status(4, "t5", "done")).sessions.getValue("desk/t5").state)
+    }
+
+    @Test
     fun `bad lines are counted, not applied`() {
         val stream = StreamState("nas").feed(Lines.snapshot(1), "garbage", """{"jsonrpc":"2.0","method":"bye"}""")
         assertEquals(2, stream.skippedLines)
@@ -107,6 +133,20 @@ class SessionStateTest {
     fun `relayed copy is used while the owner is not connected`() {
         val desk = StreamState("desk").feed(Lines.snapshot(10, Lines.terminal("server/t1f", "blocked")))
         assertEquals(DisplayState.BLOCKED, mergeSessions(listOf(desk)).getValue("server/t1f").state)
+    }
+
+    @Test
+    fun `a machine with several streams - what it tells in any of them wins, and a relayed copy stands in where none of them has it`() {
+        val hc = StreamState("desk").feed(Lines.snapshot(10, Lines.terminal("t4", "done")))
+        val herdr = Lines.Whole("herdr", "h")
+        val list = """{"system":"herdr","can":["read"],"running":true,"terminals":[{"address":"h.a","state":"live","status":{"state":"idle"}}]}"""
+        val other = StreamState("desk", from = herdr).apply(herdr.parse(list), nowMs = 0)
+        val server = StreamState("server").feed(Lines.snapshot(20, Lines.terminal("desk/t4", "working"), Lines.terminal("t1f", "working")))
+        fun states(vararg streams: StreamState) = mergeSessions(streams.toList()).mapValues { it.value.state }
+        val all = mapOf("desk/h.a" to DisplayState.IDLE, "desk/t4" to DisplayState.DONE, "server/t1f" to DisplayState.WORKING)
+        for (streams in listOf(arrayOf(hc, other, server), arrayOf(server, other, hc))) assertEquals(all, states(*streams))
+        assertEquals(all + ("desk/t4" to DisplayState.WORKING), states(other, server), "hc there is silent")
+        assertEquals(all - "desk/h.a", states(hc, server))
     }
 
     @Test

@@ -98,7 +98,7 @@ object NightMeasure {
         val sup = app.supervisor
         val block = KeepAliveNight.blockAt(blocks, now)
         if (block == null) {
-            sup?.setKeepAlive(app.store.setup()?.config?.keepAliveSec ?: 60)
+            sup?.setKeepAlive(null)
             write(app, "night mark end ${Metrics.snapshot(app, sup?.keepAliveSec)}")
             Events.release(app)
             p.edit().putString("phase", "done").apply()
@@ -111,8 +111,8 @@ object NightMeasure {
             val cond = if (sup == null) "OFF" else block.condition.name
             write(app, "night mark block=${block.index} cond=$cond ${Metrics.snapshot(app, sup?.keepAliveSec)}")
             p.edit().putInt("lastBlock", block.index).apply()
-        } else if (sup != null && sup.keepAliveSec != want) {
-            // The process was restarted mid-block: the new supervisor came up with the default.
+        } else if (sup != null && sup.keepAliveForced != want) {
+            // The process was restarted mid-block: the new supervisor came up without the night override.
             sup.setKeepAlive(want)
             write(app, "night event REAPPLY ka=$want")
         }

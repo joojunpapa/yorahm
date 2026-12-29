@@ -1,7 +1,8 @@
 package com.yorahm.ssh
 
-import net.schmizz.sshj.SSHClient
+import kotlinx.coroutines.CancellationException
 import net.schmizz.sshj.common.Buffer
+import net.schmizz.sshj.transport.verification.HostKeyVerifier
 import org.bouncycastle.crypto.generators.Ed25519KeyPairGenerator
 import org.bouncycastle.crypto.params.Ed25519KeyGenerationParameters
 import org.bouncycastle.crypto.util.OpenSSHPrivateKeyUtil
@@ -16,13 +17,14 @@ class SshKeyPair(val privateOpenSsh: String, val publicLine: String) {
     override fun toString() = "SshKeyPair($publicLine)" // never print the private half
 }
 
-/** A machine's host key as seen on first contact, to be compared with the PC's known_hosts by a person (D87). */
-data class HostKey(val host: SshHost, val type: String, val base64: String) {
-    // Kept as one known_hosts line: nothing in it may start another line or read as a pattern (security review 2026-12-05).
+/** A machine's own key, written `type base64` as in OpenSSH's files. */
+data class HostKey(val type: String, val base64: String) {
+    // Kept in files of one key a line: nothing in it may start another line or read as a pattern (security review 2026-12-05).
     init {
-        require(ADDRESS.matches(host.address)) { "not an address: ${host.address}" }
         require(type in TYPES) { "not a host key type: $type" }
-        require(runCatching { Base64.getDecoder().decode(base64) }.getOrNull()?.isNotEmpty() == true) { "not a key" }
+        // A key's bytes begin with its type, after four for the length: what does not is something else that happens to be base64.
+        val head = runCatching { Base64.getDecoder().decode(base64) }.getOrNull()?.let { if (it.size > 4 + type.length) it.copyOfRange(4, 4 + type.length) else null }
+        require(head != null && String(head) == type) { "not a key" }
     }
 
     /** Same text as `ssh-keygen -lf`: SHA256:<base64 without padding>. */
@@ -31,13 +33,18 @@ data class HostKey(val host: SshHost, val type: String, val base64: String) {
             MessageDigest.getInstance("SHA-256").digest(Base64.getDecoder().decode(base64)),
         )
 
-    /** The known_hosts line to keep once a person has confirmed the fingerprint. */
-    fun knownHostsLine(): String = (if (host.port == 22) host.address else "[${host.address}]:${host.port}") + " $type $base64"
+    override fun toString() = "$type $base64"
 
     companion object {
-        /** An IP address or a host name: letters, digits, dots, colons (IPv6) and hyphens. */
-        val ADDRESS = Regex("[A-Za-z0-9][A-Za-z0-9.:-]{0,252}")
         val TYPES = setOf("ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-rsa")
+
+        /** `type base64`, or null when it is anything else. */
+        fun of(text: String): HostKey? = text.split(' ').takeIf { it.size == 2 }?.let { (type, b64) -> runCatching { HostKey(type, b64) }.getOrNull() }
+
+        internal fun of(key: PublicKey): HostKey {
+            val blob = Buffer.PlainBuffer().putPublicKey(key).compactData
+            return HostKey(Buffer.PlainBuffer(blob).readString(), Base64.getEncoder().encodeToString(blob))
+        }
     }
 }
 
@@ -62,23 +69,32 @@ object SshKeys {
     }
 
     /**
-     * Connects only far enough to see the host key, trusts nothing, and returns the key. Nothing is authenticated or
-     * sent beyond the key exchange.
+     * The key of whatever answers first at one of these addresses, for a person to compare. Connects only far enough to see it, trusts
+     * nothing, and sends nothing beyond the key exchange.
      */
-    fun fetchHostKey(host: SshHost): HostKey {
-        BouncyCastle.install()
-        var seen: PublicKey? = null
-        val ssh = SSHClient()
-        ssh.addHostKeyVerifier(object : net.schmizz.sshj.transport.verification.HostKeyVerifier {
-            override fun verify(hostname: String, port: Int, key: PublicKey): Boolean { seen = key; return false }
-            override fun findExistingAlgorithms(hostname: String, port: Int): List<String> = listOf("ssh-ed25519")
-        })
-        ssh.connectTimeout = 15_000
-        runCatching { ssh.connect(host.address, host.port) } // rejected on purpose once the key is seen
-        runCatching { ssh.close() }
-        val key = checkNotNull(seen) { "${host.name}: no host key received" }
-        val blob = Buffer.PlainBuffer().putPublicKey(key).compactData
-        val type = String(blob, 4, ((blob[0].toInt() and 0xff) shl 24) or ((blob[1].toInt() and 0xff) shl 16) or ((blob[2].toInt() and 0xff) shl 8) or (blob[3].toInt() and 0xff))
-        return HostKey(host, type, Base64.getEncoder().encodeToString(blob))
+    suspend fun fetchHostKey(addresses: List<Address>): HostKey {
+        var last: Exception? = null
+        for (at in addresses) {
+            val look = Look()
+            try {
+                keyExchange(at, look, FETCH_MS)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                last = e // always: Look refuses every key once it has seen it
+            }
+            look.seen?.let { return HostKey.of(it) }
+        }
+        throw IllegalStateException(last?.message ?: "no address", last)
     }
+
+    private class Look : HostKeyVerifier {
+        @Volatile
+        var seen: PublicKey? = null
+
+        override fun verify(hostname: String, port: Int, key: PublicKey): Boolean { seen = key; return false }
+        override fun findExistingAlgorithms(hostname: String, port: Int): List<String> = listOf("ssh-ed25519")
+    }
+
+    private const val FETCH_MS = 8_000L
 }

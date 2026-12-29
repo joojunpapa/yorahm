@@ -3,9 +3,14 @@
     <string name="new_agent_title">New agent</string>
     <string name="command_to_run">Command to run (edit it right here)</string>
     <string name="label_machine">Machine</string>
+    <string name="no_start_no_system">%1$s: no program there runs sessions. Install Yorahm\'s in Settings, or hc (herdr-core) on it.</string>
+    <string name="no_start_cannot">%1$s: the app can\'t start sessions in %2$s. Start one on the machine and it shows up in the list.</string>
+    <string name="no_start_not_running">%1$s: %2$s is off there. Open it once on the machine.</string>
     <string name="label_folder">Folder</string>
     <string name="folders_in_use">Folders the sessions use</string>
     <string name="folder_missing">No such folder — fix the base folders in Settings</string>
+    <string name="folders_not_linked">This machine isn\'t connected yet. Its folders show up once it is.</string>
+    <string name="folders_unread">Couldn\'t read its folders. You can still type a path.</string>
     <string name="folder_path">Folder path (empty = find it by name)</string>
     <string name="folder_as_name">Use the folder name as the session name</string>
     <string name="session_name">Session name</string>

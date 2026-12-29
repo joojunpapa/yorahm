@@ -3,6 +3,7 @@ package com.yorahm
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,7 +18,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,17 +27,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.yorahm.core.hc.ActionResult
+import com.yorahm.core.hc.LaunchTicket
 import com.yorahm.core.hc.SlashCommands
 import com.yorahm.core.hc.Pickers
 import com.yorahm.core.hc.QuestionScreen
 import com.yorahm.core.hc.WeekUsage
 import com.yorahm.core.layout.Opening
-import com.yorahm.core.state.ownerOf
 import com.yorahm.watch.Link
 import com.yorahm.core.transcript.modelName
 import com.yorahm.ui.ModelEffortDialog
-import com.yorahm.ui.shownAs
-import com.yorahm.core.state.DisplayState
 import com.yorahm.core.transcript.ChatItem
 import com.yorahm.core.transcript.Prompt
 import com.yorahm.core.transcript.promptOf
@@ -57,9 +55,10 @@ import androidx.compose.foundation.background
 import com.yorahm.ui.SessionList
 import com.yorahm.ui.SetupScreen
 import com.yorahm.watch.ConversationFeed
+import com.yorahm.watch.EndRule
+import com.yorahm.watch.ListRule
 import com.yorahm.watch.Mode
 import com.yorahm.watch.WatchInputs
-import com.yorahm.watch.SessionControl
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
@@ -81,7 +80,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         // Recreated (rotation, process restore): the screen kept its own place — the old intent is not asked again.
-        if (savedInstanceState == null) requested.value = intent.getStringExtra(EXTRA_OPEN)
+        if (savedInstanceState == null) requested.value = asked(intent)
         intent.removeExtra(EXTRA_OPEN) // taken once: a relaunch from recents must not open that session again
         if (intent.hasExtra("d86trial")) NightMeasure.trial(app) // debug builds only — checked inside
         setContent {
@@ -106,26 +105,37 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_OPEN)?.let { requested.value = it }
+        asked(intent)?.let { requested.value = it }
         setIntent(intent.apply { removeExtra(EXTRA_OPEN) })
     }
+
+    /** The session that an alert's tap asks for. Every app on the phone can start this screen; only our own alerts have the token (D187). */
+    private fun asked(intent: Intent): String? = intent.getStringExtra(EXTRA_OPEN)?.takeIf { intent.getStringExtra(EXTRA_TOKEN) == app.store.openToken }
 
     override fun onStart() {
         super.onStart()
         started.value = true
-        if (app.store.setup() != null) WatchService.run(this, Mode.FOREGROUND)
+        if (app.store.setup() == null) return
+        app.follow()
+        WatchService.run(this, Mode.FOREGROUND)
     }
 
     override fun onStop() {
         super.onStop()
         started.value = false
         app.viewing = emptySet()
-        if (app.store.setup() == null || isChangingConfigurations) return
-        if (app.store.toggles().backgroundWatch) WatchService.run(this, Mode.BACKGROUND) else WatchService.stop(this)
+        if (isChangingConfigurations) return
+        val now = app.store.watchInputs()
+        // D268: what is on its way to a machine arrives first, also where nothing is watched in the background.
+        if (now == null || !now.toggles.backgroundWatch && !app.isGoing) { WatchService.stop(this); return }
+        // Straight from the settings, after pairing for instance: at the old addresses there might be nobody to send an alert.
+        app.follow()
+        WatchService.run(this, Mode.BACKGROUND)
     }
 
     companion object {
         const val EXTRA_OPEN = "open"
+        const val EXTRA_TOKEN = "token"
     }
 }
 
@@ -136,28 +146,35 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
     if (!ready) {
         SetupScreen(app.store, t, onDone = {
             ready = app.store.setup() != null
-            if (ready) WatchService.run(app, Mode.FOREGROUND)
-        }, Modifier.fillMaxSize().safeDrawingPadding())
+            if (ready) { app.follow(); WatchService.run(app, Mode.FOREGROUND) } // the service may run already, from before something was changed here
+        }, Modifier.fillMaxSize().safeDrawingPadding(), onPaired = app::paired)
+        return
+    }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var atRunner by rememberSaveable { mutableStateOf(false) } // the settings, where a machine without a session program gets one
+    if (settings) {
+        var paired by rememberSaveable { mutableStateOf(false) }
+
+        /** By Back as well as by Apply: what was paired or saved is kept already, and the connections that are there have to follow it. */
+        fun leave() {
+            settings = false
+            atRunner = false
+            when (app.follow()) {
+                // The connections can be of what was paired here already, and one that was refused before its key was there waits for minutes.
+                // Only behind a pairing: one that is just being dialled would begin anew each time.
+                WatchInputs.Next.STAY -> if (paired) app.supervisorOrNull()?.let { s -> s.retry(s.state.value.links.filterValues { it != Link.UP && it != Link.CONNECTING }.keys) }
+                WatchInputs.Next.LATER -> {}
+                WatchInputs.Next.RECONNECT -> WatchService.run(app, Mode.FOREGROUND)
+                WatchInputs.Next.SET_UP -> { WatchService.stop(app); ready = false }
+            }
+        }
+        BackHandler { leave() }
+        SetupScreen(app.store, t, onDone = ::leave, Modifier.fillMaxSize().safeDrawingPadding(), doneLabel = stringResource(R.string.apply), onTheme = onTheme, onPaired = { paired = true; app.paired() },
+            ownSetup = app.ownSetup, atRunner = atRunner, skill = app.supervisorOrNull()?.let { s -> s.control()::skill }, known = { app.supervisor?.state?.value })
         return
     }
     // Settings applied (G) = a new supervisor from the new settings; everything keyed on it follows.
-    var generation by remember { mutableIntStateOf(0) }
-    var settings by rememberSaveable { mutableStateOf(false) }
-    if (settings) {
-        BackHandler { settings = false }
-        val before = remember { app.store.watchInputs() } // D241: as the settings opened
-        SetupScreen(app.store, t, onDone = {
-            settings = false
-            if (WatchInputs.reconnect(before, app.store.watchInputs())) {
-                app.releaseSupervisor()
-                generation++
-                WatchService.renew(app)
-            }
-        }, Modifier.fillMaxSize().safeDrawingPadding(), doneLabel = stringResource(R.string.apply), onTheme = onTheme,
-            skill = app.supervisorOrNull()?.let { s -> SessionControl(s::connection) }?.let { c -> c::skill })
-        return
-    }
-    val sup = remember(generation) { app.supervisorOrNull() } ?: return
+    val sup = remember(app.supervisor) { app.supervisorOrNull() } ?: return
     val state by sup.state.collectAsState()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -168,9 +185,9 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
     LaunchedEffect(requested) {
         requested?.let { opening = opening.ask(it); onRequestTaken() }
     }
-    val control = remember(sup) { SessionControl(sup::connection) }
+    val control = remember(sup) { sup.control() }
     val scope = rememberCoroutineScope()
-    var creating by remember { mutableStateOf(false) }
+    var creating by rememberSaveable { mutableStateOf(false) } // a phone turned, or connected to a desk, makes this screen anew
     var ending by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var dialogError by remember { mutableStateOf<String?>(null) }
@@ -184,41 +201,37 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
     }
 
     if (creating) NewAgentDialog(
-        hosts = app.store.hosts().list.map { it.name }, commandNames = app.store.commandNames(), presets = app.store.presets(),
-        initial = app.store.lastLaunch(), busy = busy, error = dialogError, folders = dialogFolders, t = t,
+        hosts = app.store.hosts().list.map { it.name }, noStart = state::noStart, commandNames = app.store.commandNames(), presets = app.store.presets(),
+        initial = app.store.lastLaunch(), linked = { state.links[it] == Link.UP }, busy = busy, error = dialogError, folders = dialogFolders, t = t,
         loadCodexModels = control::codexModels, loadAgyModels = control::agyModels, loadMcps = control::mcps, loadAgents = control::agents, onSavePreset = app.store::savePreset,
         loadFolders = { h -> control.folders(h, app.store.baseFolders(h)) },
         onDismiss = { creating = false; dialogError = null; dialogFolders = emptyList() },
         onCreate = { a ->
-            val codexLaunch = CodexLaunch.from(a.command)
-            val agyLaunch = AgyLaunch.from(a.command)
-            act({ control.create(a.host, a.project, a.folder, a.command, a.bases, codexLaunch?.ticket ?: agyLaunch?.ticket) }) { r ->
+            val launch = LaunchTicket.of(a.command, System.currentTimeMillis())
+            act({ control.create(a.host, a.project, a.folder, a.command, a.bases, launch?.ticket) }) { r ->
+                val created = r.address
                 if (r.ok) {
                     app.store.rememberLaunch(a.spec)
-                    if (r.why != "exists") r.address?.let {
-                        app.store.saveCodexLaunch(it, codexLaunch)
-                        app.store.saveAgyLaunch(it, agyLaunch)
-                    }
+                    if (r.why != "exists") r.address?.let { app.store.saveLaunch(it, launch) }
                     creating = false; dialogError = null; dialogFolders = emptyList()
                     r.address?.let { opening = opening.ask(it) }
+                } else if (created != null && r.why?.startsWith("command-") == true && r.why != "command-gone") {
+                    Toast.makeText(context, actionMessage(context, r), Toast.LENGTH_LONG).show()
+                    creating = false; dialogError = null; dialogFolders = emptyList()
+                    opening = opening.ask(created)
                 } else {
-                    dialogError = actionMessage(context, r.why); dialogFolders = r.folders
+                    dialogError = actionMessage(context, r); dialogFolders = r.folders
                 }
             }
         },
     )
     ending?.let { target ->
-        val s = state.sessions[target]
         EndSessionDialog(
-            address = target, alive = s?.alive != false, working = s?.state == DisplayState.WORKING,
-            background = s?.takeIf { it.state == DisplayState.BACKGROUND }?.let { it.status?.msg.orEmpty() },
-            children = state.sessions.values.filter { it.parent == target && it.alive }.map { it.address },
-            busy = busy, error = dialogError, t = t,
+            EndRule.window(state, target), busy = busy, error = dialogError, t = t,
             onDismiss = { ending = null; dialogError = null },
-            onConfirm = { alsoRemove ->
-                val alive = s?.alive != false
-                act({ if (alive) control.kill(target, alsoRemove) else control.rm(target) }) { r ->
-                    if (r.ok) { ending = null; dialogError = null; opening = opening.closed(target) } else dialogError = actionMessage(context, r.why)
+            onConfirm = { entry, alsoRemove ->
+                act({ control.end(target, entry, alsoRemove) }) { r ->
+                    if (r.ok) { ending = null; dialogError = null; opening = opening.closed(target) } else dialogError = actionMessage(context, r)
                 }
             },
         )
@@ -237,29 +250,37 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
             delay(USAGE_EVERY_MS)
         }
     }
-    val codexSessions = state.sessions.values.filter {
-        it.alive && ownerOf(it.address) in upHosts && (it.foreground == "codex" || it.status?.app == "codex")
-    }.map { it.address }.sorted()
-    val quotaFeed = rememberCodexQuota(app, control, started, upHosts, codexSessions.groupBy(::ownerOf) { it.substringAfter('/') })
-    val quota = quotaFeed.view(upHosts)
-    val showQuota = quota.hasData() || codexSessions.isNotEmpty()
-    val agySessions = state.sessions.values.filter {
-        it.alive && ownerOf(it.address) in upHosts && (it.foreground == "agy" || it.status?.app == "antigravity")
-    }.map { it.address }.sorted()
-    val agyQuotaFeed = rememberAgyQuota(app, control, started, upHosts, agySessions.groupBy(::ownerOf) { it.substringAfter('/') })
-    val agyQuota = agyQuotaFeed.view(upHosts)
-    val showAgyQuota = agyQuota.hasData() || agySessions.isNotEmpty()
+    /** D254: open a cut-off session again and jump to its new address when it succeeds. */
+    suspend fun reopenCutOff(address: String): ActionResult {
+        val r = control.reopen(address)
+        val opened = r.address
+        if (r.ok && opened != null) {
+            if (r.why == "not_typed") Toast.makeText(context, actionMessage(context, r), Toast.LENGTH_LONG).show()
+            opening = opening.ask(opened)
+        }
+        return r
+    }
+
+    suspend fun removeAllCutOff(all: List<ListRule.CutOff>): ActionResult {
+        var failed: ActionResult? = null
+        for (item in all) {
+            val r = control.end(item.session.address, item.entry, alsoRemove = true)
+            if (!r.ok && failed == null) failed = r
+        }
+        return failed ?: ActionResult(true, null, null, emptyList())
+    }
+
+    val quotas = app.quotas(control, state, started, upHosts)
     val fill = Modifier.fillMaxSize().safeDrawingPadding()
     BoxWithConstraints(fill) {
         // D36·D131: a wide screen (DeX, tablet) gets the sidebar and panes; a phone one screen at a time.
         if (maxWidth >= DESK_MIN_WIDTH) {
             LaunchedEffect(Unit) { opening = opening.onDesk() }
             Desk(
-                app, sup, control, state, now, started, usage,
-                quota, showQuota, quotaFeed.refreshing, quotaFeed::refresh,
-                agyQuota, showAgyQuota, agyQuotaFeed.refreshing, agyQuotaFeed::refresh,
+                app, sup, control, state, now, started, usage, quotas,
                 t, requested = opening.asked, onRequestTaken = { opening = opening.taken() },
-                onNew = { creating = true }, onEnd = { ending = it }, onSettings = { settings = true }, modifier = Modifier.fillMaxSize(),
+                onNew = { creating = true }, onEnd = { ending = it }, onSettings = { settings = true }, onRunner = { atRunner = true; settings = true },
+                onReopen = ::reopenCutOff, onRemoveAllCutOff = ::removeAllCutOff, modifier = Modifier.fillMaxSize(),
             )
             return@BoxWithConstraints
         }
@@ -267,16 +288,17 @@ private fun Screen(app: SctApp, started: Boolean, requested: String?, t: Tokens,
         val address = opening.phone
         if (address == null) {
             SessionList(
-                state, now, t, usage, app.store.usageDisplay,
-                quota, showQuota, quotaFeed.refreshing, quotaFeed::refresh,
-                agyQuota, showAgyQuota, agyQuotaFeed.refreshing, agyQuotaFeed::refresh,
+                state, now, t, usage, app.store.usageDisplay, quotas,
                 onOpen = { opening = opening.show(it) }, onNew = { creating = true }, onEnd = { ending = it },
-                onSettings = { settings = true }, modifier = Modifier.fillMaxSize(),
+                onSettings = { settings = true }, onRunner = { atRunner = true; settings = true }, modifier = Modifier.fillMaxSize(),
                 donePreview = app.store.donePreview,
+                onRetry = sup::retry,
+                onReopen = ::reopenCutOff,
+                onRemoveAllCutOff = ::removeAllCutOff,
             )
         } else {
             ConversationPane(
-                app, sup, control, state, now, started, address, t, quota, quotaFeed::refresh, agyQuota, agyQuotaFeed::refresh,
+                app, sup, control, state, now, started, address, t, quotas,
                 onOpen = { opening = opening.show(it) }, onBack = { opening = opening.show(null) }, onEnd = { ending = it }, modifier = Modifier.fillMaxSize(),
             )
         }

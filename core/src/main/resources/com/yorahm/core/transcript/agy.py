@@ -1,32 +1,16 @@
-"""Read the transcript, models and official quota for Antigravity CLI (agy) sessions (D236)."""
-import hashlib
+"""Read the transcript of Antigravity CLI (agy) sessions (D236). The models and the official quota are in agy_quota.py, which goes in front of
+this file with what asks for them."""
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
 from pathlib import Path
-
-
-def emit(value):
-    print(json.dumps(value, ensure_ascii=True, separators=(",", ":")))
-
 
 UUID_RE = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 FD_DB_RE = re.compile(r"/conversations/(" + UUID_RE + r")\.db(?:-wal|-shm)?$")
 FD_LOCK_RE = re.compile(r"/presence/(" + UUID_RE + r")\.lock$")
 USER_REQUEST_RE = re.compile(r"<USER_REQUEST>\s*(.*?)\s*</USER_REQUEST>", re.S)
 EFFORT_SUFFIX_RE = re.compile(r"-(none|low|medium|high|xhigh|max)$")
-ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
-RECENT_BYTES = 262144
-
-
-def process_env(pid):
-    data = Path("/proc/%d/environ" % pid).read_bytes()
-    return dict(os.fsdecode(entry).split("=", 1) for entry in data.split(b"\0") if b"=" in entry)
 
 
 def app_data_dir(pid=None):
@@ -35,25 +19,9 @@ def app_data_dir(pid=None):
     return (home / ".gemini" / "antigravity-cli").resolve()
 
 
-def hc(*args):
-    reply = subprocess.run([str(Path.home() / ".local/bin/hc"), *args, "--json"],
-                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5)
-    if reply.returncode:
-        return {}
-    result = json.loads(reply.stdout)
-    return result if isinstance(result, dict) else {}
-
-
-def program_of(state):
-    program = state.get("foreground") or {}
-    pid = program.get("pid")
-    if program.get("name") == "agy" and isinstance(pid, int) and pid > 0:
-        return program
-    return {}
-
-
-def locate(program, data_dir):
-    """Map a live agy PID to its exact conversation UUID via its open DB or presence lock FDs."""
+def locate(program, data_dir, known=""):
+    """Map a live agy PID to its exact conversation UUID via its open DB or presence lock FDs. While it has two of them open, a helper's beside its
+    own or the next one already, it is the one that the phone knows. Is that none of them, nobody can tell: NoAnswer."""
     pid = program["pid"]
     root_str = str(data_dir)
     ids = set()
@@ -67,13 +35,59 @@ def locate(program, data_dir):
         match = FD_DB_RE.search(target) or FD_LOCK_RE.search(target)
         if match:
             ids.add(match.group(1))
-    if len(ids) != 1:
+    if not ids:
         return None
-    cid = next(iter(ids))
+    if len(ids) > 1 and known not in ids:
+        raise NoAnswer("unknown", "which of its conversations stands there")
+    cid = known if known in ids else next(iter(ids))
     transcript = (data_dir / "brain" / cid / ".system_generated" / "logs" / "transcript.jsonl").resolve()
     if data_dir not in transcript.parents or not transcript.is_file():
         return None
     return transcript, cid
+
+
+def fields(data, *path):
+    """The numbers of one message inside another, by their own numbers. agy keeps its records as protocol buffers, whose names are not in them."""
+    found, at = {}, 0
+
+    def number():
+        nonlocal at
+        value = shift = 0
+        while True:
+            value, shift, at = value | (data[at] & 127) << shift, shift + 7, at + 1
+            if data[at - 1] < 128:
+                return value
+
+    while at < len(data):
+        key = number()
+        kind, key = key & 7, key >> 3
+        if kind == 0:
+            found[key] = number()
+            continue
+        size = number() if kind == 2 else {1: 8, 5: 4}[kind]
+        if kind == 2 and path and key == path[0]:
+            return fields(data[at:at + size], *path[1:])
+        at += size
+    return {} if path else found
+
+
+def room(data_dir, cid):
+    """How much of its context is left, in percent, as agy's own status line has it. Each answer says how much it took and where agy compacts by itself:
+    in four conversations (1.6.4, 2026-12-26), and the same as on the screen in the three that showed it. The sizes of a page's rows do not say it: they
+    count otherwise. None: it does not say, or no longer in this way."""
+    try:
+        import sqlite3
+    except ImportError:  # a Python that was built without it
+        return None
+    try:
+        db = sqlite3.connect((data_dir / "conversations" / (cid + ".db")).as_uri() + "?mode=ro", uri=True, timeout=0.3)
+        for row in db.execute("SELECT data FROM gen_metadata ORDER BY idx DESC LIMIT 3"):
+            said = fields(row[0], 1, 9, 10)
+            if said.get(1, 0) > 0 and said.get(4, 0) >= 10000:
+                return max(0, min(100, round(100 - said[1] * 100 / said[4])))
+    except (LookupError, TypeError, ValueError, sqlite3.Error):
+        pass
+    return None
 
 
 def unwrap_user(content):
@@ -108,18 +122,6 @@ def summarize_args(args, limit=1500):
         if isinstance(v, (str, int, float, bool)):
             parts.append("%s=%s" % (k, str(v).strip('"')))
     return " ".join(parts)[:limit]
-
-
-def parse_iso_epoch(value):
-    if not isinstance(value, str) or not value.strip():
-        return None
-    try:
-        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return int(dt.timestamp())
-    except ValueError:
-        return None
 
 
 def records(entry):
@@ -167,10 +169,16 @@ def records(entry):
         elif not out and (model or tokens):
             out.append({"kind": "settings", "id": key, "model": model, "effort": effort, "tokens": tokens, "at": at})
         return out
+    if typ == "ERROR_MESSAGE":
+        # The model has given no answer: no more of its limit, a request turned down, no network. That there are such lines, and with which
+        # fields, is from agy's own reader of these records (1.6.4, 2026-12-24): there was no record with one to look at.
+        said = [each.get("message") if isinstance(each, dict) else each for each in (entry.get("error"), entry.get("content"))]
+        words = next((each for each in said if isinstance(each, str) and each.strip()), None)
+        return [{"kind": "failed", "id": key, "text": words.strip()[:2000], "at": at}] if words else out
     if typ == "GENERIC":
         content = entry.get("content")
         exit_code = entry.get("exit_code")
-        error = isinstance(exit_code, int) and exit_code != 0
+        error = isinstance(exit_code, int) and exit_code != 0 or entry.get("status") == "ERROR"
         if isinstance(content, str) and content.strip():
             out.append({"kind": "result", "id": key, "text": content.strip()[:1500], "error": error, "at": at})
         return out
@@ -178,207 +186,25 @@ def records(entry):
 
 
 def page(terminal, known, start, end):
-    state = hc("get", terminal)
-    program = program_of(state)
-    if not program:
-        return emit({"state": "empty"})
-    found = locate(program, app_data_dir(program["pid"]))
+    there = agent_at(terminal, "agy")
+    if there is None:
+        return
+    program = there[1]
+    found = locate(program, app_data_dir(program["pid"]), known)
     if found is None:
-        return emit({"state": "empty"})
+        return say({"state": "empty"})
     path, identity = found
-    recent = start < 0 or known != identity
-    with path.open("rb") as stream:
-        size = os.fstat(stream.fileno()).st_size
-        if start > size:
-            recent = True
-        stop = min(end, size) if end >= 0 and known == identity else size
-        limit = RECENT_BYTES
-        if recent:
-            start = max(0, stop - limit)
-        stream.seek(start)
-        if recent and start:
-            stream.seek(start - 1)
-            if stream.read(1) != b"\n":
-                stream.readline()
-        begin = stream.tell()
-        if end >= 0 and recent and start > 0 and begin >= stop:
-            return emit({"state": "ready", "id": identity, "from": start, "to": stop, "rows": []})
-        rows = []
-        while stream.tell() < min(stop, begin + limit):
-            offset = stream.tell()
-            raw = stream.readline()
-            if not raw.endswith(b"\n"):
-                stream.seek(offset)
-                break
-            try:
-                expanded = records(json.loads(raw))
-            except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
-                continue
-            for part, row in enumerate(expanded):
-                row["offset"] = offset
-                row["part"] = part
-                rows.append(row)
-        emit({"state": "ready", "id": identity, "from": begin, "to": stream.tell(),
-              "reset": recent and end < 0, "rows": rows})
-
-
-def agy_executable():
-    local = Path.home() / ".local/bin/agy"
-    return shutil.which("agy") or (str(local) if os.access(local, os.X_OK) else None)
-
-
-def parse_models_text(output):
-    models = []
-    seen = set()
-    for raw_line in output.splitlines():
-        line = ANSI_RE.sub("", raw_line).split("\r")[-1].strip()
-        if not line or line.startswith("Fetching ") or line.startswith("Error:"):
-            continue
-        parts = re.split(r"\t|\s{2,}", line, maxsplit=1)
-        if len(parts) == 2 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", parts[0]):
-            if parts[0] not in seen:
-                seen.add(parts[0])
-                models.append({"id": parts[0], "label": parts[1].strip()})
-    return models
-
-
-def clean_env(env=None):
-    """Strip SSH session markers so agy uses the host's local login instead of remote-SSH mode (D236)."""
-    cleaned = dict(os.environ if env is None else env)
-    for var in ("SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY"):
-        cleaned.pop(var, None)
-    return cleaned
-
-
-def catalog():
-    binary = agy_executable()
-    if not binary:
-        return emit([])
-    try:
-        reply = subprocess.run([binary, "models"], env=clean_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               universal_newlines=True, timeout=15)
-        if reply.returncode != 0:
-            return emit([])
-        emit(parse_models_text(reply.stdout))
-    except (OSError, subprocess.SubprocessError):
-        emit([])
-
-
-def digest(parts):
-    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
-
-
-def account_profile(env):
-    keys = ("HOME", "XDG_CONFIG_HOME", "GOOGLE_APPLICATION_CREDENTIALS", "GEMINI_API_KEY")
-    relevant = {key: env[key] for key in keys if key in env}
-    relevant["HOME"] = str(Path(env.get("HOME") or Path.home()).resolve())
-    return digest(relevant)
-
-
-def parse_usage_json(raw):
-    data = None
-    for line in reversed((raw or "").splitlines()):
-        text = ANSI_RE.sub("", line).split("\r")[-1].strip()
-        if text.startswith("{") and text.endswith("}"):
-            try:
-                data = json.loads(text)
-                break
-            except ValueError:
-                continue
-    if data is None:
-        start = (raw or "").find("{")
-        if start < 0:
-            raise ValueError("no json object in usage output")
-        data = json.loads(raw[start:])
-    if data.get("status") != "SUCCESS":
-        return {"status": "retry"}
-    command = data.get("command") or {}
-    payload = command.get("data") or {}
-    groups = []
-    for group in payload.get("groups") or []:
-        if not isinstance(group, dict) or not isinstance(group.get("name"), str):
-            continue
-        buckets = []
-        for bucket in group.get("buckets") or []:
-            if not isinstance(bucket, dict):
-                continue
-            rem = bucket.get("remaining_fraction")
-            window = bucket.get("window")
-            if not isinstance(rem, (int, float)) or not isinstance(window, str):
-                continue
-            used = round(max(0.0, min(1.0, 1.0 - float(rem))) * 100.0, 2)
-            item = {
-                "id": bucket.get("id") if isinstance(bucket.get("id"), str) else window,
-                "name": bucket.get("name") if isinstance(bucket.get("name"), str) else window,
-                "window": window,
-                "used_percent": used,
-            }
-            reset_sec = parse_iso_epoch(bucket.get("reset_time"))
-            if reset_sec is not None:
-                item["resets_at"] = reset_sec
-            buckets.append(item)
-        if buckets:
-            groups.append({"name": group["name"], "buckets": buckets})
-    if not groups:
-        return {"status": "unsupported"}
-    return {"status": "ready", "groups": groups}
-
-
-def account_quota(executable, env):
-    if not executable:
-        return {"status": "missing"}
-    try:
-        reply = subprocess.run([executable, "usage", "--json"], env=clean_env(env), cwd=Path.home(),
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               universal_newlines=True, timeout=15)
-        combined = ((reply.stdout or "") + "\n" + (reply.stderr or "")).lower()
-        if reply.returncode != 0:
-            if any(phrase in combined for phrase in ("sign in", "not logged in", "unauthorized", "401")):
-                return {"status": "unauthenticated"}
-            if "unknown command" in combined or "unknown flag" in combined:
-                return {"status": "unsupported"}
-            return {"status": "retry"}
-        return parse_usage_json(reply.stdout)
-    except (OSError, ValueError, TypeError, subprocess.SubprocessError):
-        return {"status": "retry"}
-
-
-def account_usage(terminals):
-    default_env = dict(os.environ)
-    default_profile = account_profile(default_env)
-    profiles = {default_profile: (agy_executable(), default_env)}
-    mappings = {}
-    for terminal in terminals:
-        try:
-            state = hc("get", terminal)
-            program = program_of(state)
-            if not program:
-                continue
-            pid = program["pid"]
-            env = process_env(pid)
-            profile = account_profile(env)
-            mappings[terminal] = profile
-            if profile not in profiles or profiles[profile][0] is None:
-                profiles[profile] = (os.readlink("/proc/%d/exe" % pid), env)
-        except (OSError, ValueError, subprocess.SubprocessError):
-            continue
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = {key: pool.submit(account_quota, *params) for key, params in profiles.items()}
-        replies = {key: job.result() for key, job in jobs.items()}
-    emit({"defaultProfile": default_profile, "profiles": replies, "terminals": mappings})
-
-
-def main(args):
-    try:
-        if args[0] == "models":
-            catalog()
-        elif args[0] == "account_usage":
-            account_usage(args[1:])
-        else:
-            page(args[1], args[2], int(args[3]), int(args[4]))
-    except (OSError, IndexError, ValueError, subprocess.SubprocessError):
-        emit({"state": "unavailable"})
+    left = room(app_data_dir(program["pid"]), identity) if end < 0 else None
+    more = {} if left is None else {"left": left}
+    say_page(path, identity, known, start, end, lambda entry: [dict(row, part=part) for part, row in enumerate(records(entry))], **more)
 
 
 if __name__ == "__main__":
+    if "COMMANDS" not in globals():
+        # Alone, by its path, also where the file is stdin: what the app sends in front of it lies beside it. A pipe has no such place.
+        here = os.path.dirname(os.path.realpath("/proc/self/fd/0" if sys.argv[0] == "-" else sys.argv[0]))
+        for part in ("../hc/common.py", "../system/system.py", "../system/hc.py", "../hc/programs.py", "../system/hc_records.py", "pages.py", "agy_quota.py"):
+            with open(os.path.join(here, part), encoding="utf-8") as f:
+                exec(f.read())
+    COMMANDS.update({"page": lambda args: page(args[1], args[2], int(args[3]), int(args[4]))})
     main(sys.argv[2:] if sys.argv[0] == "-c" else sys.argv[1:])

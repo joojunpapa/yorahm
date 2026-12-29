@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -45,17 +47,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import com.yorahm.core.hc.ActionCommands
-import com.yorahm.core.hc.QuestionScreen
+import com.yorahm.core.hc.TerminalScreen
 import com.yorahm.core.input.SendKey
 import com.yorahm.core.state.DisplayState
 import com.yorahm.core.state.Session
 import com.yorahm.core.state.WorkTime
 import com.yorahm.core.transcript.Prompt
+import com.yorahm.watch.Ability
+import com.yorahm.watch.DialogReads
+import com.yorahm.watch.DialogView
 import com.yorahm.watch.KeyPadRule
 import androidx.compose.ui.res.stringResource
 import com.yorahm.R
@@ -67,21 +75,43 @@ enum class AttachFrom { MEDIA, FILES }
 interface ConversationActions {
     fun send(text: String)
 
-    /** [after] runs once the keys went in — a several-question dialog then shows its next step. */
-    fun answer(prompt: Prompt, keys: List<String>, after: () -> Unit = {})
+    /**
+     * Allow or deny a tool. [unlike] gets the terminal's screen when that is not what stands there — its first choice is no
+     * plain 「Yes」, or a menu is open over it (D253): nothing was pressed, and what the terminal shows takes the place of
+     * the two buttons.
+     */
+    fun permit(prompt: Prompt.Permission, allow: Boolean, unlike: (TerminalScreen) -> Unit)
 
-    /** D173: the question answered in the person's words, through its 「Type something」 row [key]. */
-    fun answerText(prompt: Prompt, key: String, text: String, after: () -> Unit = {})
+    /** Allow or deny what Codex or Antigravity asks to do. */
+    fun decide(request: Prompt.Request, allow: Boolean)
+
+    /** One of the terminal's own choices for it ([Prompt.Request.choices]). */
+    fun decide(request: Prompt.Request, choice: String)
+
+    /**
+     * A choice by its number, for the dialog [view] shows. [after] runs once the machine has answered: what the card shows is
+     * then the step before.
+     */
+    fun choose(prompt: Prompt, view: DialogView, key: String, after: () -> Unit)
+
+    /** A key that names no choice: cancel, and the pad over a dialog without buttons. */
+    fun answer(prompt: Prompt, view: DialogView, key: String, after: () -> Unit)
+
+    /** D173: a dialog answered in the person's words, through its row for them. */
+    fun answerText(prompt: Prompt, view: DialogView, text: String, after: () -> Unit)
+
+    /** The general pad: a menu, or a dialog that has no card of its own. */
     fun keys(keys: List<String>)
     fun stop()
 
-    /** Reads the question dialog off the session's screen. */
-    fun question(onRead: (QuestionScreen?) -> Unit)
+    /** The terminal's screen, null when it cannot be read: a dialog is only there. Waits while the app is not in front. */
+    suspend fun screen(): TerminalScreen?
 }
 
 /**
  * The bottom of the conversation: what the session is doing, answer buttons while it waits, the stop button while it
- * works, the key pad, and the input box. [feedback] = the last action's failure, in words.
+ * works, the key pad, and the input box. [feedback] = the last action's failure, in words. [can] = what of all this
+ * there is here; where words cannot be sent that stands in place of the box ([NoWords]).
  */
 @Composable
 fun ConversationInput(
@@ -103,24 +133,40 @@ fun ConversationInput(
     menuText: String? = null,
     /** D24: files in the session's folder holding the words after @. */
     onMention: suspend (String) -> List<String> = { emptyList() },
-    codex: Boolean = false,
+    can: Set<Ability>,
     /** D233: files picked for this message, shown in the box with an × each; they go up when it is sent. */
     attachments: List<Attachments.Pending> = emptyList(),
     /** By a card's copy: copying or going up (a turning circle), up (a tick), or failed (a red edge). */
     attachmentStages: Map<String, Attachments.Stage> = emptyMap(),
     onTakeBack: (Attachments.Pending) -> Unit = {},
+    menuStale: Boolean = false,
+    menuHidden: Boolean = false,
+    onTerminal: () -> Unit = {},
 ) {
     val state = session?.state
-    val question = rememberQuestion(prompt as? Prompt.Question, actions)
-    // D173: a question that takes words of its own makes the input box its answer.
-    val freeAnswer = (prompt as? Prompt.Question)?.let { p -> (question.screen as? QuestionScreen.Ask)?.other?.let { p to it } }
+    val dialog = rememberDialog(prompt, actions)
+    val view = dialog.view
+    // D173: a question or a plan that takes words of one's own makes the input box its answer.
+    val freeAnswer = prompt?.let { p -> view?.takeIf { it.words != null }?.let { p to it } }
+    val inputFocus = remember { FocusRequester() }
     // D151: no band behind it — the box itself is the raised thing, as in the chat apps we compared.
     Column(Modifier.fillMaxWidth().padding(start = Gap.m, end = Gap.m, top = Gap.xs, bottom = Gap.s), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
+        // Over the keys where the card brings its own: a refusal can say 「with the keys below」.
+        val overKeys = view is DialogView.Keys
+        if (overKeys) feedback?.let { Status(it, t.error) }
         when {
-            prompt is Prompt.Permission -> PermissionRow(prompt, busy, t, actions)
-            prompt is Prompt.Question -> QuestionBlock(prompt, question, busy, t, actions)
+            // The card takes what the input box leaves and scrolls: with the keyboard up, a plan and its choices can be
+            // taller than that, and would squeeze out the box they are answered in.
+            prompt != null && view != null && !(prompt is Prompt.Permission && view == DialogView.Reading) -> Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Gap.xs),
+            ) {
+                val write = { inputFocus.requestFocus(); Unit }
+                DialogBlock(prompt, view, busy, dialog.stale, t, actions, dialog::again, write.takeIf { Ability.TALK in can })
+            }
+            prompt is Prompt.Permission -> PermissionRow(prompt, busy, t, actions, dialog::refused)
+            prompt is Prompt.Request -> RequestCard(prompt, busy || menuStale, t, actions)
             state == DisplayState.BLOCKED -> Status(
-                stringResource(R.string.status_waiting) + (session.status?.msg?.let { " · $it" } ?: "") + " — " + stringResource(R.string.status_answer_with_keys), t.blocked,
+                stringResource(R.string.status_waiting) + (session.status?.msg?.let { " · " + waitingWords().of(session) } ?: "") + if (Ability.KEYS in can) " — " + stringResource(R.string.status_answer_with_keys) else "", t.blocked,
             )
             state == DisplayState.WORKING -> Status(
                 listOfNotNull(stringResource(R.string.section_work), work?.takeIf { it.working }?.elapsedMs(nowMs)?.let(::elapsed), session.status?.msg).joinToString(" · "), t.working,
@@ -128,15 +174,26 @@ fun ConversationInput(
             // D139: nothing to stop and nothing to wait for — Claude takes new words while its background work runs.
             state == DisplayState.BACKGROUND -> Status(listOfNotNull(stringResource(R.string.status_background), session.status?.msg).joinToString(" · "), t.muted)
         }
-        feedback?.let { Status(it, t.error) }
-        if (KeyPadRule.needed(state, prompt, menuOpen)) {
+        if (!overKeys) feedback?.let { Status(it, t.error) }
+        if (KeyPadRule.needed(state, prompt, menuOpen, can = Ability.KEYS in can)) {
             // While blocked the line above already says it waits; what it waits on shows either way — blocked with
             // keys alone, the person had to go to the terminal to read it.
             if (menuOpen && state != DisplayState.BLOCKED) Status(stringResource(R.string.status_menu_open), t.blocked)
             if (menuOpen) menuText?.takeIf { it.isNotBlank() }?.let { MenuScreen(it, t) }
-            KeyPad(busy, actions, sideways)
+            // OK and Pick would say yes to what nobody has seen: the terminal view shows it as it stands, and has keys of its own.
+            val partial = menuOpen && menuHidden
+            if (partial) {
+                Text(stringResource(R.string.menu_hidden), Modifier.padding(horizontal = Gap.xs), color = t.blocked, style = SctType.sub)
+                TextButton(onClick = onTerminal) { Text(stringResource(R.string.terminal_view), style = SctType.sub) }
+            }
+            KeyPad(busy, sideways, menuStale || partial) { actions.keys(listOf(it)) }
         }
-        SlashSuggestions(text, slashNames, t, includeClaude = !codex) { onText("/$it ") }
+        val stops = KeyPadRule.stops(state, can = Ability.KEYS in can)
+        if (Ability.TALK !in can) {
+            NoWords(keys = Ability.KEYS in can, t, onTerminal.takeIf { Ability.TERMINAL in can }) { if (stops) StopButton(busy, t, actions::stop) }
+            return@Column
+        }
+        SlashSuggestions(text, slashNames, t) { onText("/$it ") }
         FileMentions(text, onMention, t) { path -> onText(text.substring(0, text.lastIndexOf('@') + 1) + path + " ") }
         // D151: one rounded box holding +, the words and the send button (the gap between box and button is gone with
         // it). Buttons stay at the bottom while the words grow upward.
@@ -155,23 +212,29 @@ fun ConversationInput(
         ) {
             val blocked = state == DisplayState.BLOCKED && freeAnswer == null
             // D233: files alone are a message too (a picture with no words).
-            val canSend = (text.isNotBlank() || (attachments.isNotEmpty() && freeAnswer == null)) && !busy &&
-                attachmentStages.values.none { it == Attachments.Stage.COPYING } && !blocked && (!codex || !menuOpen)
+            val canSend = (text.isNotBlank() || (attachments.isNotEmpty() && freeAnswer == null)) && !busy && !(freeAnswer != null && dialog.stale) &&
+                attachmentStages.values.none { it == Attachments.Stage.COPYING } && !blocked && (Ability.TALK_OVER_MENU in can || !menuOpen)
             // Cleared first: a refused send (blocked command, open menu) puts the words back (D118·D119).
             val send = {
                 val words = text
                 onText("")
-                freeAnswer?.let { (p, key) -> actions.answerText(p, key, words) { question.reads++ } } ?: actions.send(words)
+                freeAnswer?.let { (p, shown) -> actions.answerText(p, shown, words, dialog::again) } ?: actions.send(words)
             }
             AttachButton(enabled = !busy, t, onAttach) // D14·D24: a file to the session
             BasicTextField(
                 text, onText,
-                Modifier.weight(1f).align(Alignment.CenterVertically).padding(vertical = Gap.s)
+                Modifier.weight(1f).align(Alignment.CenterVertically).padding(vertical = Gap.s).focusRequester(inputFocus)
                     .onInterceptKeyBeforeSoftKeyboard { e -> enterSends(e.nativeKeyEvent) { if (canSend) send() } },
                 textStyle = SctType.body.copy(color = t.text), maxLines = 5, cursorBrush = SolidColor(t.text),
                 decorationBox = { field ->
                     Box {
-                        val hint = stringResource(when { freeAnswer != null -> R.string.input_free_answer; blocked -> R.string.input_answer_first; else -> R.string.input_hint })
+                        val hint = stringResource(
+                            when {
+                                freeAnswer != null -> if (prompt is Prompt.Plan) R.string.input_plan_change else R.string.input_free_answer
+                                blocked -> R.string.input_answer_first
+                                else -> R.string.input_hint
+                            },
+                        )
                         if (text.isEmpty()) Text(hint, color = t.muted, style = SctType.body, maxLines = 1)
                         field()
                     }
@@ -179,16 +242,33 @@ fun ConversationInput(
             )
             // While it works and the box is empty the button stops it (2026-12-02: one button, not a row above);
             // words typed meanwhile still go (Claude Code queues them). D151: black and white, as the other apps.
-            if (state == DisplayState.WORKING && text.isBlank()) {
-                RoundIconButton(SctIcons.Stop, stringResource(R.string.stop), t, actions::stop, fill = t.text, tint = t.background, enabled = !busy)
-            } else {
-                RoundIconButton(
-                    SctIcons.Send, stringResource(R.string.send), t, send, fill = if (canSend) t.text else t.raisedHigh,
-                    tint = if (canSend) t.background else t.muted, enabled = canSend,
-                )
-            }
+            if (stops && text.isBlank()) StopButton(busy, t, actions::stop)
+            else RoundIconButton(
+                SctIcons.Send, stringResource(R.string.send), t, send, fill = if (canSend) t.text else t.raisedHigh,
+                tint = if (canSend) t.background else t.muted, enabled = canSend,
+            )
         }
         }
+    }
+}
+
+@Composable
+private fun StopButton(busy: Boolean, t: Tokens, onStop: () -> Unit) =
+    RoundIconButton(SctIcons.Stop, stringResource(R.string.stop), t, onStop, fill = t.text, tint = t.background, enabled = !busy)
+
+/**
+ * In place of the input box where no words can be sent to the session from here: whoever looks for the box is told so. [keys] = these can be
+ * pressed. [onTerminal] = a look at its terminal, null where there is none to offer. [beside] = what else of the box there is here.
+ */
+@Composable
+internal fun NoWords(keys: Boolean, t: Tokens, onTerminal: (() -> Unit)?, beside: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().background(t.raised, Corner.floating).border(1.dp, t.line, Corner.floating).padding(horizontal = Gap.m, vertical = Gap.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(if (keys) R.string.session_keys_only else R.string.session_read_only), Modifier.weight(1f).padding(vertical = Gap.s), color = t.muted, style = SctType.sub)
+        onTerminal?.let { TextButton(onClick = it) { Text(stringResource(R.string.terminal_view), style = SctType.sub) } }
+        beside()
     }
 }
 
@@ -261,89 +341,182 @@ private fun enterSends(e: android.view.KeyEvent, send: () -> Unit): Boolean {
 }
 
 @Composable
-private fun PermissionRow(prompt: Prompt.Permission, busy: Boolean, t: Tokens, actions: ConversationActions) {
+private fun PermissionRow(prompt: Prompt.Permission, busy: Boolean, t: Tokens, actions: ConversationActions, unlike: (TerminalScreen) -> Unit) {
     // The whole command, never cut short (D181): a harmless first line could hide what the later lines run.
     val head = if (prompt.lines > 1) pluralStringResource(R.plurals.permission_waiting_lines, prompt.lines, prompt.lines)
     else stringResource(R.string.permission_waiting)
     Text(head, Modifier.padding(horizontal = Gap.xs), color = t.blocked, style = SctType.sub)
-    Text(
-        prompt.what.trimEnd(), style = SctType.code,
-        modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp).background(t.raised, Corner.control)
-            .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(Gap.s),
-    )
+    AskedFor(prompt.what.trimEnd(), t)
     Row(horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
-        Button(onClick = { actions.answer(prompt, prompt.allow) }, enabled = !busy) { Text(stringResource(R.string.allow)) }
-        OutlinedButton(onClick = { actions.answer(prompt, prompt.refuse) }, enabled = !busy) { Text(stringResource(R.string.deny)) }
+        Button(onClick = { actions.permit(prompt, allow = true, unlike) }, enabled = !busy) { Text(stringResource(R.string.allow)) }
+        OutlinedButton(onClick = { actions.permit(prompt, allow = false, unlike) }, enabled = !busy) { Text(stringResource(R.string.deny)) }
     }
 }
 
-/** The question dialog as last read off the screen; [reads] goes up to read it again (after each answer). */
-private class QuestionState {
-    var screen by mutableStateOf<QuestionScreen?>(null)
-    var reads by mutableIntStateOf(0)
+/** What Codex or Antigravity asks to do, with where and why (D257): row by row, a file of thousands of lines can be in it. */
+@Composable
+private fun RequestCard(request: Prompt.Request, waits: Boolean, t: Tokens, actions: ConversationActions) {
+    val act = stringResource(
+        when (request.act) {
+            Prompt.Request.Act.RUN -> R.string.asks_run
+            Prompt.Request.Act.EDIT -> R.string.asks_edit
+            Prompt.Request.Act.TOOL -> R.string.asks_tool
+            Prompt.Request.Act.RIGHTS -> R.string.asks_rights
+            Prompt.Request.Act.INPUT -> R.string.asks_input
+            Prompt.Request.Act.NETWORK -> R.string.asks_network
+        },
+    )
+    val (lines, rows) = remember(request) { request.lines.size to request.rows }
+    val head = if (lines > 1) pluralStringResource(R.plurals.permission_waiting_lines, lines, lines) else stringResource(R.string.permission_waiting)
+    Text("$head · $act", Modifier.padding(horizontal = Gap.xs), color = t.blocked, style = SctType.sub)
+    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 220.dp).background(t.raised, Corner.control).padding(Gap.s)) {
+        items(rows) { row -> Text(if (request.act == Prompt.Request.Act.EDIT) coloured(row, "diff", t) else AnnotatedString(row), color = t.text, style = SctType.code) }
+    }
+    // However much a model has to say for it, the buttons stay in sight.
+    Column(Modifier.heightIn(max = 110.dp).verticalScroll(rememberScrollState())) {
+        listOfNotNull(
+            request.folder?.let { stringResource(R.string.asks_folder, it) },
+            request.reason?.let { stringResource(R.string.asks_reason, it) },
+            request.rights?.let { stringResource(R.string.asks_more, it) },
+            request.who?.let { stringResource(R.string.subagent_title, it) },
+        ).forEach { Text(it, Modifier.padding(horizontal = Gap.xs), color = t.muted, style = SctType.sub) }
+    }
+    if (request.choices.isEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
+        Button(onClick = { actions.decide(request, true) }, enabled = !waits) { Text(stringResource(R.string.allow)) }
+        OutlinedButton(onClick = { actions.decide(request, false) }, enabled = !waits) { Text(stringResource(R.string.deny)) }
+    } else Column(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Gap.xs)) {
+        // D279: as they stand in the terminal. Codex sets what one does behind it, in a column of its own.
+        request.choices.forEach { choice ->
+            val (label, detail) = choice.split(Regex(" {2,}"), limit = 2).let { it.first() to it.getOrNull(1) }
+            ChoiceButton(label, detail, waits, t) { actions.decide(request, choice) }
+        }
+    }
+}
+
+/** What is to be approved, all of it: a long command or plan scrolls inside its box. */
+@Composable
+private fun AskedFor(text: String, t: Tokens) = Text(
+    text, style = SctType.code,
+    modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp).background(t.raised, Corner.control)
+        .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(Gap.s),
+)
+
+/**
+ * The dialog as last read off the screen, [view] null while [prompt] has no need of it. [round] goes up to read it again (after each answer), [stale] until that is done.
+ */
+private class DialogState(prompt: Prompt?) {
+    private val reads = prompt?.let { DialogReads(it) }
+    var view by mutableStateOf(reads?.view.takeIf { prompt is Prompt.Question || prompt is Prompt.Plan || prompt is Prompt.Permission || prompt is Prompt.Untold })
+        private set
+    var round by mutableIntStateOf(0)
+        private set
+    var stale by mutableStateOf(false)
+        private set
+
+    suspend fun load(screen: suspend () -> TerminalScreen?) {
+        if (stale) kotlinx.coroutines.delay(DialogReads.DRAW_MS)
+        while (reads != null && view != null) {
+            show(reads.read(screen()))
+            if (!reads.more) return
+            kotlinx.coroutines.delay(DialogReads.PAUSE_MS)
+        }
+    }
+
+    fun again() {
+        reads?.again()
+        stale = reads?.current == false
+        round++
+    }
+
+    fun refused(screen: TerminalScreen) {
+        reads?.let { show(it.refused(screen)) }
+    }
+
+    private fun show(read: DialogView) {
+        view = read
+        stale = reads?.current == false
+    }
 }
 
 /** Held over the whole input area: the buttons and the input box (D173) answer the same dialog. */
 @Composable
-private fun rememberQuestion(prompt: Prompt.Question?, actions: ConversationActions): QuestionState {
-    val q = remember(prompt) { QuestionState() }
+private fun rememberDialog(prompt: Prompt?, actions: ConversationActions): DialogState {
+    val d = remember(prompt) { DialogState(prompt) }
     // Opened from an alert the app was in the background: the session's machine is still connecting and the first
     // read fails — keep reading until the dialog is there (2026-12-02: no buttons until reopened).
-    LaunchedEffect(prompt, q.reads) {
-        q.screen = null
-        if (prompt == null) return@LaunchedEffect
-        repeat(QUESTION_TRIES) {
-            actions.question { if (it != null) q.screen = it }
-            kotlinx.coroutines.delay(1_500)
-            if (q.screen != null) return@LaunchedEffect
-        }
-    }
-    return q
+    LaunchedEffect(d, d.round) { d.load(actions::screen) }
+    return d
 }
 
 /**
- * A question dialog, step by step as the terminal shows it: the screen is read now and after every tap, so several
- * questions and the final review step each get their own buttons. Several answers at once: the key pad.
+ * A dialog answered from the terminal's screen, step by step as it stands there: read now and after every tap, so
+ * several questions and the final review step each get their own buttons. What the app cannot turn into buttons shows
+ * as the terminal has it, over the key pad ([DialogReads]). [write] puts the cursor in the input box; null: there is none, so words of one's own
+ * are no answer here.
  */
 @Composable
-private fun QuestionBlock(prompt: Prompt.Question, q: QuestionState, busy: Boolean, t: Tokens, actions: ConversationActions) {
-    val answer = { key: String -> actions.answer(prompt, listOf(key)) { q.reads++ } }
-    when (val s = q.screen) {
-        null -> Status(stringResource(R.string.question_waiting, prompt.msg ?: stringResource(R.string.question)), t.blocked)
-        is QuestionScreen.Ask -> {
+private fun DialogBlock(
+    prompt: Prompt, view: DialogView, busy: Boolean, stale: Boolean, t: Tokens, actions: ConversationActions, again: () -> Unit, write: (() -> Unit)?,
+) {
+    val asked = (prompt as? Prompt.Question)?.msg ?: stringResource(R.string.question)
+    val waiting = when (prompt) {
+        is Prompt.Plan -> stringResource(R.string.plan_waiting)
+        is Prompt.Permission, is Prompt.Untold -> stringResource(R.string.permission_waiting)
+        else -> stringResource(R.string.question_waiting, asked)
+    }
+    // Until the screen is read again the card shows the step before: a second tap on it would be meant for that one.
+    val waits = busy || stale
+    val cancel = @Composable { TextButton(onClick = { actions.answer(prompt, view, "esc", again) }, enabled = !waits) { Text(stringResource(R.string.cancel), style = SctType.sub) } }
+    when (view) {
+        DialogView.Reading -> Status(waiting, t.blocked)
+        is DialogView.Ask -> {
+            val s = view.screen
             val step = if (s.tabs.size > 1) " (${s.tabs.count { it.answered } + 1}/${s.tabs.size})" else ""
             Text(s.text + step, Modifier.padding(horizontal = Gap.xs), color = t.blocked, style = SctType.row)
-            s.choices.forEach { c ->
-                OutlinedButton(onClick = { answer(c.key) }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = Corner.control) {
-                    Column(Modifier.fillMaxWidth()) {
-                        Text(c.label, style = SctType.row)
-                        c.detail?.let { Text(it, color = t.muted, style = SctType.meta) }
-                    }
-                }
-            }
+            s.choices.forEach { c -> ChoiceButton(c.label, c.detail, waits, t) { actions.choose(prompt, view, c.key, again) } }
             // D173: what the terminal offers besides the choices. Cancel stops Claude; chat lets it ask instead.
             Row(horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
-                s.chat?.let { key -> TextButton(onClick = { answer(key) }, enabled = !busy) { Text(stringResource(R.string.question_chat), style = SctType.sub) } }
-                TextButton(onClick = { answer("esc") }, enabled = !busy) { Text(stringResource(R.string.cancel), style = SctType.sub) }
+                s.chat?.let { c -> TextButton(onClick = { actions.choose(prompt, view, c.key, again) }, enabled = !waits) { Text(stringResource(R.string.question_chat), style = SctType.sub) } }
+                cancel()
             }
         }
-        is QuestionScreen.Review -> {
+        is DialogView.Review -> {
+            val s = view.screen
             Text(s.answers.joinToString("\n") { (q, a) -> "$q → $a" }, color = t.text, style = SctType.sub)
             Row(horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
                 s.choices.forEachIndexed { i, c ->
-                    if (i == 0) Button(onClick = { answer(c.key) }, enabled = !busy) { Text(c.label) }
-                    else OutlinedButton(onClick = { answer(c.key) }, enabled = !busy) { Text(c.label) }
+                    val choose = { actions.choose(prompt, view, c.key, again) }
+                    if (i == 0) Button(onClick = choose, enabled = !waits) { Text(c.label) } else OutlinedButton(onClick = choose, enabled = !waits) { Text(c.label) }
                 }
             }
         }
-        QuestionScreen.Unsupported -> {
-            Status(stringResource(R.string.question_multi, prompt.msg ?: stringResource(R.string.question)), t.blocked)
-            KeyPad(busy, actions)
+        is DialogView.Approval -> {
+            val s = view.screen
+            Text(waiting, Modifier.padding(horizontal = Gap.xs), color = t.blocked, style = SctType.sub)
+            AskedFor(s.text, t)
+            if (s.more) Text(stringResource(R.string.plan_more), Modifier.padding(horizontal = Gap.xs), color = t.muted, style = SctType.meta)
+            // A long choice wraps in the terminal: its second line is the rest of it, not a description.
+            s.choices.forEach { c -> ChoiceButton(listOfNotNull(c.label, c.detail).joinToString(" "), null, waits, t) { actions.choose(prompt, view, c.key, again) } }
+            s.other?.let { own -> if (write != null) ChoiceButton(own.label, null, waits, t, write) }
+            cancel()
+        }
+        is DialogView.Keys -> {
+            Status(if (view.several) stringResource(R.string.question_multi, asked) else waiting + " — " + stringResource(R.string.status_answer_with_keys), t.blocked)
+            view.menu.text?.takeIf { it.isNotBlank() }?.let { MenuScreen(it, t) }
+            KeyPad(busy, view.menu.sideways, stale) { actions.answer(prompt, view, it, again) }
         }
     }
 }
 
-private const val QUESTION_TRIES = 10
+@Composable
+private fun ChoiceButton(label: String, detail: String?, busy: Boolean, t: Tokens, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = Corner.control) {
+        Column(Modifier.fillMaxWidth()) {
+            Text(label, color = if (busy) t.muted else t.text, style = SctType.row)
+            detail?.let { Text(it, color = t.muted, style = SctType.meta) }
+        }
+    }
+}
 
 /**
  * D127: what the menu on the terminal shows, so the keys are pressed knowing what they pick — the app has no
@@ -360,14 +533,15 @@ private fun MenuScreen(text: String, t: Tokens) {
     }
 }
 
+/** [stale] = the text over it is from before the last key. Keys that move can follow each other; OK and Pick take what is shown. */
 @Composable
-private fun KeyPad(busy: Boolean, actions: ConversationActions, sideways: Boolean = false) {
+private fun KeyPad(busy: Boolean, sideways: Boolean, stale: Boolean = false, press: (String) -> Unit) {
     val label = mapOf("left" to "←", "right" to "→", "up" to "↑", "down" to "↓", "space" to stringResource(R.string.key_select), "enter" to stringResource(R.string.key_confirm), "esc" to stringResource(R.string.cancel))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap.xs)) {
         (if (sideways) listOf("left", "right") + ActionCommands.PAD else ActionCommands.PAD).forEach { key ->
             // Narrow padding: seven keys on a phone left no room for the labels — ← → showed as specks on a phone held upright.
             OutlinedButton(
-                onClick = { actions.keys(listOf(key)) }, enabled = !busy, modifier = Modifier.weight(1f), shape = Corner.control,
+                onClick = { press(key) }, enabled = !busy && !(stale && key in listOf("enter", "space")), modifier = Modifier.weight(1f), shape = Corner.control,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp, vertical = Gap.s),
             ) {
                 Text(label.getValue(key), style = SctType.sub, maxLines = 1, softWrap = false)
@@ -382,10 +556,10 @@ private fun KeyPad(busy: Boolean, actions: ConversationActions, sideways: Boolea
  * session's own skills and commands. A tap fills the box; nothing is sent until the person sends it.
  */
 @Composable
-private fun SlashSuggestions(text: String, sessionNames: List<String>, t: Tokens, includeClaude: Boolean, onPick: (String) -> Unit) {
+private fun SlashSuggestions(text: String, all: List<String>, t: Tokens, onPick: (String) -> Unit) {
     if (!text.startsWith("/") || ' ' in text) return
     val typed = text.drop(1).lowercase()
-    val names = ((if (includeClaude) com.yorahm.core.hc.SlashCommands.SUGGESTED else emptyList()) + sessionNames).distinct().filter { it.lowercase().startsWith(typed) }
+    val names = all.distinct().filter { it.lowercase().startsWith(typed) }
     if (names.isEmpty() || names == listOf(typed)) return
     // One line that scrolls sideways: the keyboard already takes half the screen.
     Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Gap.s)) {
@@ -438,22 +612,54 @@ private fun AttachButton(enabled: Boolean, t: Tokens, onAttach: (AttachFrom) -> 
     }
 }
 
-fun actionMessage(context: android.content.Context, why: String?): String = context.getString(
-    when (why) {
-        "changed" -> R.string.why_changed
-        "codex-link-busy" -> R.string.codex_link_busy
-        "codex-link-failed" -> R.string.codex_link_failed
-        "blocked" -> R.string.why_blocked
-        "offline" -> R.string.why_offline
-        "timeout" -> R.string.why_timeout
-        "live" -> R.string.why_live
-        "no-folder" -> R.string.why_no_folder
-        "two-folders" -> R.string.why_two_folders
-        "picker" -> R.string.why_picker
-        "menu" -> R.string.why_menu
-        "input" -> R.string.why_input
-        "unconfirmed" -> R.string.why_unconfirmed
-        null -> R.string.why_failed
-        else -> return context.getString(R.string.why_failed_with, why)
-    },
-)
+fun actionMessage(context: android.content.Context, result: com.yorahm.core.hc.ActionResult): String =
+    actionMessage(context, result.why, result.message, result.left, result.typed)
+
+fun actionMessage(context: android.content.Context, why: String?, detail: String? = null, left: Boolean = false, typed: Boolean? = null): String {
+    val main = when {
+        // Many things go by that word, so the reason stands under it. It comes from the machine, in English.
+        why == "cannot" && !detail.isNullOrBlank() -> "${context.getString(R.string.why_cannot)}\n$detail"
+        why == "codex-link-busy" -> context.getString(R.string.link_busy, "Codex")
+        why == "command-gone" -> context.getString(R.string.why_gone)
+        why?.startsWith("command-") == true -> context.getString(if (typed == false) R.string.why_no_command else R.string.why_command_unconfirmed)
+        else -> when (why) {
+            "gone" -> context.getString(R.string.why_gone)
+            "changed", "stale" -> context.getString(R.string.why_changed)
+            "codex-link-failed" -> context.getString(R.string.link_failed)
+            "blocked" -> context.getString(R.string.why_blocked)
+            "dialog" -> context.getString(R.string.why_dialog)
+            "offline" -> context.getString(R.string.why_offline)
+            "no-system" -> context.getString(R.string.why_no_system)
+            "cannot" -> context.getString(R.string.why_cannot)
+            "not_here" -> context.getString(R.string.why_not_here)
+            "not_running" -> context.getString(R.string.why_not_running)
+            "timeout" -> context.getString(R.string.why_timeout)
+            "output", "unavailable" -> context.getString(R.string.why_no_answer)
+            "usage" -> context.getString(R.string.why_usage)
+            "live" -> context.getString(R.string.why_live)
+            "exists" -> context.getString(R.string.why_exists)
+            "no_folder", "no-folder" -> context.getString(R.string.why_no_folder)
+            "two-folders" -> context.getString(R.string.why_two_folders)
+            "picker" -> context.getString(R.string.why_picker)
+            "menu" -> context.getString(R.string.why_menu)
+            "input" -> context.getString(R.string.why_input)
+            "draft" -> context.getString(R.string.why_draft)
+            "program" -> context.getString(R.string.why_program)
+            "talk" -> context.getString(R.string.why_talk)
+            "unknown" -> context.getString(R.string.why_unknown)
+            "busy" -> context.getString(R.string.why_busy)
+            "input-left" -> context.getString(R.string.why_input_left)
+            "not-yes" -> context.getString(R.string.why_not_yes)
+            "no-cancel" -> context.getString(R.string.why_no_cancel)
+            "hidden" -> context.getString(R.string.menu_hidden)
+            "unconfirmed" -> context.getString(R.string.why_unconfirmed)
+            "already_open" -> context.getString(R.string.why_already_open)
+            "not_there" -> context.getString(R.string.why_not_there)
+            "not_typed" -> context.getString(R.string.why_not_typed)
+            "not_taken" -> context.getString(R.string.why_not_taken, detail.orEmpty())
+            null -> context.getString(R.string.why_failed)
+            else -> context.getString(R.string.why_failed) + "\n" + why
+        }
+    }
+    return if (left && why != "input-left") "$main\n${context.getString(R.string.why_input_left)}" else main
+}

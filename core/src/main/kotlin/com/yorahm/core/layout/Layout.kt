@@ -177,7 +177,7 @@ object Layouts {
     }
 
     /**
-     * D144: [child], started by [parent] with a `sct.place` label, beside its parent — a split of the parent's pane, a
+     * D144: [child], started by [parent] with a `yorahm.place` label, beside its parent — a split of the parent's pane, a
      * tab in its group, or a new group beside it. Past [MAX_PANES] / [MAX_GROUPS] it becomes a tab in the parent's
      * group. A new tab is not brought to the front and the keyboard stays where it was: the child arrives while the
      * person is still with what they were doing. Null when the parent is not on this layout or the child already is.

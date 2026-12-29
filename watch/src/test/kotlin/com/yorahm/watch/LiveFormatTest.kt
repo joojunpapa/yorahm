@@ -1,5 +1,6 @@
 package com.yorahm.watch
 
+import com.yorahm.core.transcript.ContextGauge
 import com.yorahm.core.transcript.HelperLine
 import com.yorahm.core.transcript.TranscriptCommands
 import com.yorahm.core.transcript.TranscriptParser
@@ -35,6 +36,7 @@ class LiveFormatTest {
         val report = mutableListOf<String>()
         val problems = linkedMapOf<Pair<String, String>, Problem>()
         val failed = sortedMapOf<String, String>()
+        val models = sortedMapOf<String, MutableSet<String>>() // those that give no 「N% until auto-compact」 (D83)
         for (host in LiveMachines.hosts) {
             val started = System.nanoTime()
             try {
@@ -44,6 +46,7 @@ class LiveFormatTest {
                     var records = 0
                     for (target in targets) {
                         records += readWhole(c, target) { raw, line ->
+                            (line as? HelperLine.Record)?.model?.takeIf { '/' !in target && it.startsWith("claude-") && !ContextGauge.knows(it) }?.let { models.getOrPut(it, ::sortedSetOf) += host.name }
                             val why = TranscriptShape.why(line) ?: return@readWhole
                             problems.getOrPut(reportWords(why) to TranscriptShape.signature(raw)) { Problem(TranscriptShape.of(raw)) }.apply { hosts += host.name; count++ }
                         }
@@ -56,6 +59,7 @@ class LiveFormatTest {
         }
         failed.forEach { (host, why) -> report += "failed\t$host\t$why" }
         problems.forEach { (k, p) -> report += "problem\t${k.first}\t${k.second}\t${p.count}\t${p.hosts.joinToString(",")}\t${p.shape.orEmpty()}" }
+        models.forEach { (model, hosts) -> report += "model\t$model\t${hosts.joinToString(",")}" }
         reportTo?.writeText(report.joinToString("\n", postfix = "\n"))
         println(report.joinToString("\n"))
         assertEquals(emptyMap(), failed)

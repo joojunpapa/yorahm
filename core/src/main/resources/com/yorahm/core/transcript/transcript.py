@@ -1,41 +1,37 @@
-"""SCT transcript helper. Runs on the machine that hosts a Claude Code session; the app sends it over SSH on every call,
-so nothing is installed there (D96·D97). Python 3.6+ standard library only (one of the machines had 3.10).
+"""What Claude Code has written of a conversation, as the phone gets it. Runs on the machine that hosts the session; the app
+sends it over SSH on every call, so nothing is installed there (D96·D97). Python 3.6+ standard library only.
 
-  resolve <terminal>               {"sct":"resolved","pid":..,"sessionId":..,"cwd":..,"exists":..,"window":{"all","models"}}
-                                   | {"sct":"none","why":..} — window = the auto-compact window the machine sets (D191)
   page <sessionId> <end> <bytes>   {"sct":"page","from":F,"to":T,"size":S}, then the records that start in [F, T)
   follow <pid> <sessionId> <from>  records as Claude Code writes them; {"sct":"switch"} or {"sct":"gone"}, then exit
   subagents <sessionId>            {"sct":"subagents","list":[{agentId, description, agentType, finished}]} (D22)
-  last <terminal>                  {"sct":"last","text":..}: the opening line of the session's last answer, for the done
-                                   alert (D124) — text null when there is none
   survey <days>                    {"sct":"survey",...}: record and block kinds nobody knows, in transcripts touched
                                    within <days> days — the daily format watch (D62 ②, the developer's daily check, outside this repo)
 
 One JSON object per output line. A record goes out as its own JSON object plus "sctOffset" (where its line starts),
 after dropping record types the app never draws and cutting long tool input and output — the phone reads over a phone
 network, and one transcript line can be 0.7 MB (measured 2026-12-01).
+
+It goes behind claude_home.py. The survey takes nothing from there: it also runs with this file alone, out of a pipe. The
+conversations that a phone keeps go by the statements of this file and are thrown away when one of them changes: only what
+decides what the phone gets of a record stands here. Which conversation it is claude.py says.
 """
 import glob
 import json
 import os
-import re
-import subprocess
 import sys
 import time
 
-HOME = os.path.expanduser("~")
-HC = os.path.join(HOME, ".local/bin/hc")
-SESSION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-AGENT_ID = re.compile(r"^a[0-9a-f]{6,40}$")
 # Record types the app never draws — every top-level type in the 218 transcripts on three machines (Claude Code
 # 2.1.287–2.1.333, 2026-12-01) is either here or read by the app. Anything else still reaches the phone, which counts
 # what it cannot read (D62) — a new type costs bandwidth, never silence. Added since: api-request-route (2.1.337,
-# 2026-12-05 — which provider and credential a request went through; no words).
+# 2026-12-05 — which provider and credential a request went through; no words); call-started (2026-12-19, D250 — a
+# tool call beginning: its name and input, which the assistant's tool_use block already carries); declined-call (2.1.357, 2026-12-24 —
+# a call the person said no to, with the words that its tool_result has too); agent-color (2.1.357, 2026-12-24 — what /color was given).
 NOISE = {
     "api-request", "api-request-blob", "api-request-shape", "data-flow-records", "data-flow-incomplete", "atis-latch",
     "isolation-latch", "mode", "permission-mode", "last-prompt", "file-history-snapshot", "file-history-delta",
     "tools-used", "derived-from", "queue-operation", "cost-state", "agent-setting", "continued-in",
-    "fork-context-ref", "api-request-route",
+    "fork-context-ref", "api-request-route", "call-started", "declined-call", "agent-color",
 }
 # What the app reads (TranscriptParser — a core test keeps these two lists and the parser in step).
 SHOWN = {"user", "assistant", "system", "attachment", "ai-title", "custom-title", "summary", "agent-name", "pr-link"}
@@ -53,8 +49,10 @@ CHECK_SEC = 1.0
 
 
 def emit(obj):
-    sys.stdout.write(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n")
-    sys.stdout.flush()
+    """In UTF-8, whatever letters the login is set to. A record can hold half of one, where a long text was cut: it comes as 「?」, and what
+    stands behind that record comes too."""
+    sys.stdout.buffer.write(json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "replace") + b"\n")
+    sys.stdout.buffer.flush()
 
 
 def cut(s, n):
@@ -119,156 +117,18 @@ def send(raw, offset):
     emit(obj)
 
 
-def session_file(pid):
-    """~/.claude/sessions/<pid>.json when that pid is still the process that wrote it (pids are reused)."""
-    try:
-        with open(os.path.join(HOME, ".claude/sessions/%d.json" % pid)) as f:
-            data = json.load(f)
-        with open("/proc/%d/stat" % pid) as f:
-            started = f.read().rsplit(")", 1)[1].split()[19]
-    except (OSError, ValueError, IndexError):
-        return None
-    return data if isinstance(data, dict) and str(data.get("procStart")) == started else None
-
-
-def transcript(target):
-    """<sessionId> = the conversation; <sessionId>/<agentId> = one of its subagents (D22)."""
-    session_id, _, agent = target.partition("/")
-    if agent:
-        if not AGENT_ID.match(agent):
-            return None
-        pattern = ".claude/projects/*/%s/subagents/agent-%s.jsonl" % (session_id, agent)
-    else:
-        pattern = ".claude/projects/*/%s.jsonl" % session_id
-    found = glob.glob(os.path.join(HOME, pattern))
-    return found[0] if len(found) == 1 else None
-
-
 def subagents(session_id):
     out = []
-    for meta in sorted(glob.glob(os.path.join(HOME, ".claude/projects/*/%s/subagents/agent-*.meta.json" % session_id)), key=os.path.getmtime):
+    for meta in sorted(glob.glob("%s/*/%s/subagents/agent-*.meta.json" % (PROJECTS, session_id)), key=os.path.getmtime):
         agent = os.path.basename(meta)[len("agent-"):-len(".meta.json")]
         try:
-            with open(meta) as f:
+            with open(meta, encoding="utf-8") as f:
                 data = json.load(f)
         except (OSError, ValueError):
             data = {}
         out.append({"agentId": agent, "description": data.get("description"), "agentType": data.get("agentType"),
                     "finished": bool(data.get("finished"))})
     emit({"sct": "subagents", "list": out})
-
-
-def locate(terminal):
-    """(pid, session file) of the Claude Code in front of the terminal, or (None, why)."""
-    out = subprocess.run([HC, "get", terminal, "--json"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                         universal_newlines=True).stdout
-    try:
-        pid = (json.loads(out).get("foreground") or {}).get("pid")
-    except (ValueError, AttributeError):
-        return None, "terminal"
-    if not isinstance(pid, int):
-        return None, "no-program"
-    data = session_file(pid)
-    if data is None:
-        return None, "no-claude"
-    if not SESSION_ID.match(str(data.get("sessionId", ""))):
-        return None, "session-id"
-    return pid, data
-
-
-def resolve(terminal):
-    pid, data = locate(terminal)
-    if pid is None:
-        return emit({"sct": "none", "why": data})
-    session_id = str(data["sessionId"])
-    emit({"sct": "resolved", "pid": pid, "sessionId": session_id, "cwd": data.get("cwd"),
-          "exists": transcript(session_id) is not None, "window": compact_window(pid, data.get("cwd"))})
-
-
-WINDOW_ENV = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
-WINDOW_VALUE = re.compile(r"^(\d+(?:\.\d+)?)([km]?)$")
-
-
-def compact_window(pid, cwd):
-    """The auto-compact window the machine sets for this Claude Code (D191) — it differs per machine, so the app cannot
-    know it alone: {"all": tokens or None, "models": {model: tokens}}. Measured 2026-12-06 on 2.1.337: the variable in
-    the environment beats modelSettings.<model>.autoCompactWindow, which beats autoCompactWindow. A settings file's env
-    block counts as the variable; among files the nearest wins — local, project, user (not measured). Nothing set:
-    Claude Code picks it itself (400k on 2.1.337, 1m on 2.1.333), and the app uses that default."""
-    places = [os.path.join(cwd, ".claude", n) for n in ("settings.local.json", "settings.json")] if cwd else []
-    files = [s for s in map(read_json, places + [os.path.join(HOME, ".claude/settings.json")]) if isinstance(s, dict)]
-    envs = [s["env"] for s in files if isinstance(s.get("env"), dict)]
-    told = first_tokens([process_env(pid).get(WINDOW_ENV)] + [e.get(WINDOW_ENV) for e in envs])
-    if told is not None:
-        return {"all": told, "models": {}}
-    models = {}
-    for s in reversed(files):  # the user's first, so a nearer file overwrites it
-        per_model = s.get("modelSettings")
-        for model, own in per_model.items() if isinstance(per_model, dict) else ():
-            n = tokens(own.get("autoCompactWindow")) if isinstance(own, dict) else None
-            if n is not None:
-                models[model] = n
-    return {"all": first_tokens([s.get("autoCompactWindow") for s in files]), "models": models}
-
-
-def first_tokens(values):
-    return next((n for n in map(tokens, values) if n is not None), None)
-
-
-def read_json(path):
-    try:
-        with open(path) as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return None
-
-
-def process_env(pid):
-    try:
-        with open("/proc/%d/environ" % pid, "rb") as f:
-            raw = f.read()
-    except OSError:
-        return {}
-    return dict(v.decode("utf-8", "replace").split("=", 1) for v in raw.split(b"\0") if b"=" in v)
-
-
-def tokens(value):
-    """1000000, "1m" or "400k" as a token count; None for anything else (a per-model table, a typo)."""
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int):
-        return value if value >= 1000 else None
-    m = WINDOW_VALUE.match(value.strip().lower()) if isinstance(value, str) else None
-    if not m:
-        return None
-    n = int(float(m.group(1)) * {"": 1, "k": 1000, "m": 1000000}[m.group(2)])
-    return n if n >= 1000 else None
-
-
-def last(terminal, tail=1048576, width=200):
-    """The first non-empty line of the last answer's text, read from the file's end (one line can be 0.7 MB)."""
-    pid, data = locate(terminal)
-    path = transcript(str(data["sessionId"])) if pid is not None else None
-    text = None
-    if path is not None:
-        with open(path, "rb") as f:
-            size = os.path.getsize(path)
-            f.seek(max(0, size - tail))
-            lines = f.read().split(b"\n")
-        for raw in reversed(lines):
-            try:
-                record = json.loads(raw)
-            except ValueError:
-                continue
-            if not isinstance(record, dict) or record.get("type") != "assistant" or record.get("isSidechain"):
-                continue
-            content = (record.get("message") or {}).get("content")
-            words = [b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
-            first = next((l.strip() for l in "\n".join(words).splitlines() if l.strip()), None)
-            if first:
-                text = first if len(first) <= width else first[:width] + "…"
-                break
-    emit({"sct": "last", "text": text})
 
 
 def line_start(f, pos):
@@ -303,7 +163,7 @@ def page(session_id, end, max_bytes):
 
 
 def follow(pid, session_id, offset):
-    path, pos, rest, checked = None, offset, b"", 0.0
+    path, pos, rest, checked, began = None, offset, b"", 0.0, None
     while True:
         path = path or transcript(session_id)
         if path is not None:
@@ -324,10 +184,14 @@ def follow(pid, session_id, offset):
         now = time.time()
         if now - checked >= CHECK_SEC:
             checked = now
-            data = session_file(pid)
-            if data is None:
+            shown = shown_by(pid)
+            if shown[0] is None:
                 return emit({"sct": "gone"})
-            if data.get("sessionId") != session_id.partition("/")[0]:
+            # Another one may stand there, or this one goes on in another record. Where it could be either of two, whoever asks the terminal can
+            # tell (claude.py): so once more, whenever these are two others.
+            there = {each.get("sessionId") for each in shown}
+            began = began or there
+            if session_id.partition("/")[0] not in there or len(there) > 1 and there != began:
                 return emit({"sct": "switch", "why": "session"})
         time.sleep(POLL_SEC)
 
@@ -335,8 +199,7 @@ def follow(pid, session_id, offset):
 def survey(days):
     """Kinds outside NOISE·SHOWN·BLOCKS in recently written transcripts (subagent transcripts too), and the versions."""
     since = time.time() - days * 86400
-    files = glob.glob(os.path.join(HOME, ".claude/projects/*/*.jsonl")) + \
-        glob.glob(os.path.join(HOME, ".claude/projects/*/*/subagents/*.jsonl"))
+    files = [path for each in ("*/*.jsonl", "*/*/subagents/*.jsonl") for path in glob.glob(os.path.expanduser("~/.claude/projects/" + each))]
     unknown, versions, records, scanned = {}, set(), 0, 0
     for path in files:
         try:
@@ -374,26 +237,20 @@ def kinds_unknown(raw, versions):
     return []
 
 
+COMMANDS = {
+    "page": lambda args: page(args[1], int(args[2]), int(args[3])),
+    "follow": lambda args: follow(int(args[1]), args[2], int(args[3])),
+    "subagents": lambda args: subagents(args[1]),
+    "survey": lambda args: survey(float(args[1])),
+}
+
+
 def main(args):
     try:
-        if args[0] == "resolve":
-            resolve(args[1])
-        elif args[0] == "page":
-            page(args[1], int(args[2]), int(args[3]))
-        elif args[0] == "follow":
-            follow(int(args[1]), args[2], int(args[3]))
-        elif args[0] == "subagents":
-            subagents(args[1])
-        elif args[0] == "last":
-            last(args[1])
-        elif args[0] == "survey":
-            survey(float(args[1]))
-        else:
-            emit({"sct": "none", "why": "usage"})
+        COMMANDS[args[0]](args)
     except BrokenPipeError:
         pass
 
 
 if __name__ == "__main__":
-    # Sent as `python3 -c '…exec(…)' <script> <mode> …` by the app, run as a file by the tests.
     main(sys.argv[2:] if sys.argv[0] == "-c" else sys.argv[1:])

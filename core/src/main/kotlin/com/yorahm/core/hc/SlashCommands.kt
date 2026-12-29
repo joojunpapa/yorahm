@@ -6,7 +6,7 @@ package com.yorahm.core.hc
  */
 object SlashCommands {
     sealed interface Route {
-        /** /model·/effort: the session-only buttons — Claude Code's own picker saves a global default on Enter. */
+        /** /model·/effort: the session-only buttons — Claude Code's own picker saves a global default on Enter. Not [ULTRACODE]. */
         data object Picker : Route
 
         /** Not sent from the phone; [name] says which. */
@@ -20,21 +20,30 @@ object SlashCommands {
     }
 
     /**
-     * Account-level, not session-level: /logout signs that machine's Claude out for every session on it, /login needs
-     * a browser the phone cannot finish the flow in.
+     * Account-level, not session-level: /logout signs that machine's agent out for every session on it (Codex ends as well), /login
+     * needs a browser the phone cannot finish the flow in.
      */
     val BLOCKED = setOf("logout", "login")
 
-    /** A bare command the keys path may type — also checked again in actions.py and [ActionCommands.command]. */
+    /** The command of [BLOCKED] that this line is, null: none. Only what stands first: `/mcp login` is another one. */
+    fun blocked(text: String): String? = text.trim().takeIf { it.startsWith("/") }?.drop(1)?.let(::name)?.takeIf { it in BLOCKED }
+
+    /** Up to any blank: a line break or a tab parts them as well. */
+    private fun name(command: String) = command.takeWhile { !it.isWhitespace() }.lowercase()
+
+    /** A bare command the keys path may type — also checked again in talk.py and [ActionCommands.command]. */
     val BARE = Regex("/[a-z][a-z0-9-]{0,30}")
+
+    /** What of /effort holds for this session alone, whatever way it is given, and saves nothing (measured 2026-12-29 on 2.1.358). */
+    private val ULTRACODE = Regex("/effort +ultracode(?: +(?:on|off))?")
 
     fun route(text: String): Route {
         val line = text.trim()
-        if (!line.startsWith("/")) return Route.Send
-        val name = line.drop(1).substringBefore(' ').lowercase()
+        if (!line.startsWith("/") || ULTRACODE.matches(line)) return Route.Send
+        val name = name(line.drop(1))
         return when {
             name == "model" || name == "effort" -> Route.Picker
-            name in BLOCKED -> Route.Blocked(name)
+            blocked(line) != null -> Route.Blocked(name)
             BARE.matches(line) -> Route.Keys
             else -> Route.Send
         }

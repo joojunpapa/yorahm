@@ -3,10 +3,14 @@ package com.yorahm.watch
 import com.yorahm.core.transcript.ChatItem
 import com.yorahm.core.transcript.TranscriptShape
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -27,7 +31,7 @@ class FeedCacheTest {
     private fun machine(session: () -> String, pages: Map<String, String>, up: () -> Boolean): suspend (String) -> com.yorahm.ssh.SshConnection? {
         val conn = FakeSsh().Conn("server")
         conn.reply = { cmd ->
-            val args = cmd.substringAfter("sys.argv[1]))' ").split(" ").drop(1)
+            val args = cmd.substringAfter("sys.argv[1])))' ").split(" ").drop(1)
             when (args[0]) {
                 "resolve" -> resolved(session())
                 "page" -> pages.getValue("${args[1]} ${args[2]}")
@@ -38,11 +42,12 @@ class FeedCacheTest {
         return { host -> conn.takeIf { host == "server" && up() } }
     }
 
-    private fun disk() = FeedDisk(Files.createTempDirectory("sct-feed").toFile())
+    private fun folder() = Files.createTempDirectory(folders, "feed").toFile()
+    private fun disk() = FeedDisk(folder())
 
     @Test
     fun `disk - a conversation round-trips, keeps only its newest lines and says from where older ones are`() {
-        val d = FeedDisk(Files.createTempDirectory("sct-feed").toFile(), perFeedBytes = 200)
+        val d = FeedDisk(folder(), perFeedBytes = 200)
         val lines = (0 until 5).map { user(it * 100L, "줄$it") }
         d.save("server/t5#", FeedSnapshot(sidA, "/w", 0, lines), nowMs = 1)
         assertEquals(FeedSnapshot(sidA, "/w", 0, lines), d.load("server/t5#", nowMs = 2))
@@ -51,7 +56,7 @@ class FeedCacheTest {
 
     @Test
     fun `disk - past the total size or unopened for a week a file goes, least recently opened first`() {
-        val dir = Files.createTempDirectory("sct-feed").toFile()
+        val dir = folder()
         val d = FeedDisk(dir, totalBytes = 450, maxAgeMs = 7 * 24 * 3600_000L) // each file ≈ 200 bytes: two fit
         val day = 24 * 3600_000L
         val lines = listOf("x".repeat(150))
@@ -79,6 +84,22 @@ class FeedCacheTest {
         testScheduler.advanceTimeBy(1_500); runCurrent()
         assertEquals(listOf("영", "하나", "둘"), feed.texts())
         assertEquals(FeedPhase.LIVE, feed.view.value.phase)
+    }
+
+    @Test
+    fun `seeded from the cache - what came before that is there too once the machine has answered, on a screen with nothing to scroll`() = runTest {
+        var up = false
+        val pages = mapOf("$sidA -1" to page(100, 300, user(100, "one"), user(200, "two")), "$sidA 100" to page(0, 100, user(0, "zero")))
+        val feed = ConversationFeed("server/t5", machine({ sidA }, pages, { up }), backgroundScope, retryMs = 1_000,
+            preload = { FeedSnapshot(sidA, "/w", 100, listOf(user(100, "one"))) })
+        // Such a screen asks when it hears that there is something older, and not again until that has changed.
+        backgroundScope.launch { feed.view.map { it.hasOlder && !it.loadingOlder }.distinctUntilChanged().collect { if (it) feed.loadOlder() } }
+        feed.start()
+        runCurrent()
+        assertEquals(listOf("one"), feed.texts())
+        up = true
+        testScheduler.advanceTimeBy(1_500); runCurrent()
+        assertEquals(listOf("zero", "one", "two") to false, feed.texts() to feed.view.value.hasOlder)
     }
 
     @Test
@@ -128,7 +149,7 @@ class FeedCacheTest {
 
     @Test
     fun `disk - a file written with another helper goes, so lines a newer helper drops stop counting (2026-12-05)`() {
-        val dir = Files.createTempDirectory("sct-feed").toFile()
+        val dir = folder()
         val noise = """{"sctOffset":100,"type":"api-request-route"}"""
         FeedDisk(dir, helper = "old helper").save("server/t5#", FeedSnapshot(sidA, "/w", 0, listOf(user(0, "영"), noise)), nowMs = 1)
         assertTrue(FeedDisk(dir, helper = "old helper").load("server/t5#", nowMs = 2) != null)
@@ -138,7 +159,7 @@ class FeedCacheTest {
 
     @Test
     fun `disk - a file from before unreadable lines were kept goes, so the machine sends those lines again`() {
-        val dir = Files.createTempDirectory("sct-feed").toFile()
+        val dir = folder()
         val d = FeedDisk(dir)
         d.save("server/t5#", FeedSnapshot(sidA, "/w", 0, listOf(user(0, "영"))), nowMs = 1)
         val file = dir.listFiles { f -> f.name.endsWith(".feed") }!!.single()
@@ -172,11 +193,44 @@ class FeedCacheTest {
         val store = FeedStore(backgroundScope, d, clock = { 1 })
         val conn = machine({ sidA }, pages, { true })
         val feed = store.get("server/t5", null, conn)
-        feed.start(); runCurrent()
-        store.release("server/t5", null); runCurrent()
+        store.follow(feed, conn); runCurrent()
+        store.release(feed, "server/t5", null); runCurrent()
         assertEquals(listOf("하나"), feed.texts()) // still held: shown at once on return
-        feed.start(conn); runCurrent()
+        store.follow(feed, conn); runCurrent()
         assertEquals(listOf("하나"), feed.texts())
         assertTrue(d.load("server/t5#", 3) != null)
+    }
+
+    @Test
+    fun `store - one that stands in two places is read until both have let it go, and is not pushed out meanwhile`() = runTest {
+        // A desk with the same session in two workspaces: the pane that comes asks before the one that goes has let go. It stood still then.
+        val ssh = FakeSsh().Conn("server")
+        ssh.reply = { command ->
+            when (command.substringAfter("sys.argv[1])))' ").split(" ")[1]) {
+                "resolve" -> """{"sct":"resolved","pid":42,"sessionId":"$sidA","cwd":"/w","exists":true,"window":{"all":null,"models":{}}}"""
+                "page" -> page(0, 100, user(0, "하나"))
+                else -> """{"sct":"subagents","list":[]}"""
+            }
+        }
+        val conn: suspend (String) -> com.yorahm.ssh.SshConnection? = { ssh }
+        val store = FeedStore(backgroundScope, disk = null, keep = 1, clock = { 1 })
+        val feed = store.get("server/t5", null, conn)
+        store.follow(feed, conn); store.follow(feed, conn); runCurrent()
+        store.release(feed, "server/t5", null); runCurrent()
+        ssh.streams.single().say(user(100, "둘")); runCurrent()
+        assertEquals(listOf("하나", "둘"), feed.texts(), "the one that stayed still gets what comes")
+
+        store.get("server/t6", null, conn)
+        assertSame(feed, store.get("server/t5", null, conn), "only one is kept, but this one is on the screen")
+        store.release(feed, "server/t5", null); runCurrent()
+        ssh.streams.single().say(user(200, "셋")); runCurrent()
+        assertEquals(listOf("하나", "둘"), feed.texts(), "nobody looks at it any more")
+        store.get("server/t7", null, conn)
+        assertTrue(feed !== store.get("server/t5", null, conn))
+    }
+
+    private companion object {
+        /** All of a run's, gone when it is over: /tmp is memory on many machines. */
+        val folders: Path by lazy { Files.createTempDirectory("sct-feeds").also { root -> Runtime.getRuntime().addShutdownHook(Thread { root.toFile().deleteRecursively() }) } }
     }
 }

@@ -59,6 +59,8 @@ import com.yorahm.core.transcript.ToolStep
 import com.yorahm.core.transcript.Prompt
 import com.yorahm.core.transcript.ToolSummary
 import com.yorahm.core.state.WorkTime
+import com.yorahm.watch.Ability
+import com.yorahm.watch.ConversationFeed
 import com.yorahm.watch.ConversationView
 import com.yorahm.watch.FeedPhase
 import androidx.compose.ui.res.stringResource
@@ -68,6 +70,7 @@ import android.content.Context
 import com.yorahm.R
 import com.yorahm.core.transcript.NoteKind
 import com.yorahm.core.transcript.TranscriptParser
+import com.yorahm.watch.ReadingPlace
 
 /**
  * One session as a conversation (D11·D13·D26 — read-only in 3a, D97). Newest at the bottom; scrolling to the top asks
@@ -92,8 +95,13 @@ internal fun ConversationScreen(
     sideways: Boolean = false,
     /** D127: the open menu's lines from the terminal, shown above the key pad. */
     menuText: String? = null,
+    /** The lines are from before the last key: OK waits until they have been read again. */
+    menuStale: Boolean = false,
+    /** A part of what it asks may be missing here (D181): it is answered in the terminal view, [onTerminal]. */
+    menuHidden: Boolean = false,
+    onTerminal: () -> Unit = {},
     onMention: suspend (String) -> List<String> = { emptyList() },
-    /** D119: the session's own skills and commands, suggested after the built-in few while a / command is typed. */
+    /** D119: what is suggested while a / command is typed, the first of it first. */
     slashNames: List<String> = emptyList(),
     t: Tokens,
     actions: ConversationActions,
@@ -101,13 +109,16 @@ internal fun ConversationScreen(
     /** A pane on a wide screen has no back (D131), unless it shows a subagent. */
     showBack: Boolean = true,
     onOlder: () -> Unit,
-    onEnd: () -> Unit,
+    /** Ending the session, for the last of the ⋯, or that it cannot be ended from here ([endEntry]); null where that is no matter of this conversation. */
+    end: MenuEntry?,
     /** D138: a wide screen's pane — its menu items, put before the session's own in the header's ⋯ (D151). */
     paneItems: List<MenuEntry>? = null,
     /** D103: the model · effort button; null while the session is not idle. */
     onModelEffort: (() -> Unit)?,
     modelEffort: String?,
     contextLeft: Int?,
+    /** What there is to do here. */
+    can: Set<Ability>,
     /** D22: a subagent's transcript — read only, no input, no model buttons; [title] says which. */
     readOnly: Boolean = false,
     title: String? = null,
@@ -119,13 +130,15 @@ internal fun ConversationScreen(
     files: FileHooks = FileHooks.None,
     /** D149: counts the person's sends — each one takes the conversation to the newest. */
     sent: Int = 0,
+    /** Where the person reads: it outlives this screen where the phone is turned. */
+    place: ReadingPlace = remember(address) { ReadingPlace() },
     draft: String = "",
     onDraft: (String) -> Unit = {},
     onAttach: (AttachFrom) -> Unit = {},
     modifier: Modifier = Modifier,
     extraMenu: List<MenuEntry> = emptyList(),
-    codexUsage: CodexChatUsage? = null,
-    codex: Boolean = false,
+    /** What is left of the account it runs on, over the conversation: one line, and more of it once that is tapped. */
+    limits: ChatUsage? = null,
     emptyContent: (@Composable () -> Unit)? = null,
     readOnlyNote: String? = null,
 ) {
@@ -134,36 +147,39 @@ internal fun ConversationScreen(
         val subagents: (@Composable () -> Unit)? = if (!readOnly && view.subagents.isNotEmpty() && onSubagents != null) {
             { SubagentsChip(view, t, onSubagents) }
         } else null
-        val model: (@Composable () -> Unit)? = if (!readOnly) modelEffort?.let { { ModelChip(it, onModelEffort, t) } } else null
+        val model: (@Composable () -> Unit)? = if (!readOnly) modelEffort?.let { { HeadChip(it, t, Leads.DOWN, onClick = onModelEffort) } } else null // pressable while the session is idle (D103, D151)
         val left: (@Composable () -> Unit)? = if (!readOnly) contextLeft?.let { { ContextLeft(it, t) } } else null
-        val usage: (@Composable () -> Unit)? = codexUsage?.let {
-            { CodexUsageSummary(it.summary, usageExpanded, t) { usageExpanded = !usageExpanded } }
+        val usage: (@Composable () -> Unit)? = limits?.let {
+            {
+                HeadChip(
+                    it.summary, t, if (usageExpanded) Leads.UP else Leads.DOWN,
+                    onClickLabel = stringResource(if (usageExpanded) R.string.codex_quota_collapse else R.string.codex_quota_expand),
+                ) { usageExpanded = !usageExpanded }
+            }
         }
         // D151: End can't be undone — behind ⋯, after the pane's own items on a wide screen.
-        val menu = paneItems.orEmpty() + extraMenu + listOfNotNull(
-            onEnd.takeUnless { readOnly }?.let { MenuEntry(stringResource(R.string.end_ellipsis), startsGroup = !paneItems.isNullOrEmpty(), onClick = it) },
-        )
+        val menu = paneItems.orEmpty() + extraMenu + listOfNotNull(end?.copy(startsGroup = !paneItems.isNullOrEmpty()))
         if (paneItems != null) {
             // D138 desk pane: one line that wraps only when the pane is narrow — the conversation gets the height
             // (2026-12-03, on DeX: four stacked lines over every pane).
-            DeskTopBar(address, session, view, t, onBack.takeIf { showBack }, title, menu, listOfNotNull(subagents, model, left, usage), onUnreadable)
+            DeskTopBar(address, session, view, t, onBack.takeIf { showBack }, title, menu, listOfNotNull(model, left, usage, subagents), onUnreadable)
         } else {
             TopBar(address, session, view, t, onBack.takeIf { showBack }, title, menu, onUnreadable)
-            val chips = listOfNotNull(subagents, model, left, usage)
+            val chips = listOfNotNull(model, left, usage, subagents)
             if (chips.isNotEmpty()) FlowRow(
                 Modifier.fillMaxWidth().padding(start = 56.dp, end = Gap.l, bottom = Gap.s),
-                horizontalArrangement = Arrangement.spacedBy(Gap.s), verticalArrangement = Arrangement.spacedBy(Gap.xs),
+                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) { chips.forEach { it() } }
         }
-        if (codexUsage != null && usageExpanded) {
+        if (limits != null && usageExpanded) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = Gap.l, vertical = Gap.xs)
                     .clip(Corner.surface).background(t.raised).padding(horizontal = Gap.m, vertical = Gap.s),
                 verticalArrangement = Arrangement.spacedBy(Gap.xs),
             ) {
-                for (window in codexUsage.windows) Text(window, color = t.text, style = SctType.meta)
-                codexUsage.source?.let { Text(it, color = t.muted, style = SctType.meta) }
+                for (window in limits.windows) Text(window, color = t.text, style = SctType.meta)
+                limits.source?.let { Text(it, color = t.muted, style = SctType.meta) }
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -172,7 +188,7 @@ internal fun ConversationScreen(
                 view.items.isEmpty() && view.phase == FeedPhase.LOADING -> Centered(stringResource(R.string.loading), t)
                 view.items.isEmpty() && view.phase == FeedPhase.OFFLINE -> Centered(stringResource(R.string.connecting_to, address.substringBefore('/')), t)
                 view.items.isEmpty() -> if (emptyContent != null) Box(Modifier.align(Alignment.Center).padding(Gap.l)) { emptyContent() } else Centered(stringResource(R.string.no_conversation_yet), t)
-                else -> Messages(view, t, onOlder, files, sent)
+                else -> Messages(view, t, onOlder, files, sent, place)
             }
         }
         if (view.items.isNotEmpty()) when (view.phase) {
@@ -181,7 +197,7 @@ internal fun ConversationScreen(
             FeedPhase.LOADING -> Text(stringResource(R.string.feed_loading), Modifier.padding(horizontal = Gap.l, vertical = Gap.xs), color = t.muted, style = SctType.meta)
             else -> Unit
         }
-        if (!readOnly) ConversationInput(session, work, prompt, nowMs, busy, feedback, menuOpen, t, actions, draft, onDraft, onAttach, sideways, slashNames, menuText, onMention, codex, attachments = attachments, attachmentStages = attachmentStages, onTakeBack = onTakeBack)
+        if (!readOnly) ConversationInput(session, work, prompt, nowMs, busy, feedback, menuOpen, t, actions, draft, onDraft, onAttach, sideways, slashNames, menuText, onMention, can, attachments = attachments, attachmentStages = attachmentStages, onTakeBack = onTakeBack, menuStale = menuStale, menuHidden = menuHidden, onTerminal = onTerminal)
         else {
             readOnlyNote?.let { Text(it, Modifier.padding(Gap.s), color = t.muted, style = SctType.meta) }
             feedback?.let { Text(it, Modifier.padding(Gap.s), color = t.error, style = SctType.meta) }
@@ -190,65 +206,50 @@ internal fun ConversationScreen(
 }
 
 @Composable
-private fun CodexUsageSummary(summary: String, expanded: Boolean, t: Tokens, onToggle: () -> Unit) {
-    val action = stringResource(if (expanded) R.string.codex_quota_collapse else R.string.codex_quota_expand)
-    Row(
-        Modifier.clip(Corner.pill).background(t.raised)
-            .clickable(role = Role.Button, onClickLabel = action, onClick = onToggle)
-            .padding(horizontal = Gap.m, vertical = Gap.xs),
-        horizontalArrangement = Arrangement.spacedBy(Gap.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(summary, Modifier.weight(1f, fill = false), color = t.text, style = SctType.sub)
-        Icon(
-            SctIcons.Down, contentDescription = null, tint = t.text,
-            modifier = Modifier.size(14.dp).rotate(if (expanded) 180f else 0f),
-        )
-    }
-}
-
-@Composable
 private fun SubagentsChip(view: ConversationView, t: Tokens, onSubagents: () -> Unit) {
     val running = view.subagents.count { !it.finished }
-    Chip(
-        stringResource(R.string.subagents_n, view.subagents.size) +
-            (if (running > 0) " · " + stringResource(R.string.subagents_running_n, running) else "") + " ▸",
-        t, color = t.working, onClick = onSubagents)
+    HeadChip(
+        stringResource(R.string.subagents_n, view.subagents.size) + if (running > 0) " · " + stringResource(R.string.subagents_running_n, running) else "",
+        t, Leads.ASIDE, onClick = onSubagents,
+    )
 }
 
-/** D103 · D151: model · effort as a chip, pressable while the session is idle (a picker would answer for it otherwise). */
-@Composable
-private fun ModelChip(modelEffort: String, onModelEffort: (() -> Unit)?, t: Tokens) {
-    Chip(if (onModelEffort != null) "$modelEffort ▾" else modelEffort, t, color = if (onModelEffort != null) t.text else t.muted, onClick = onModelEffort)
-}
-
-/** D83: room before Claude Code compacts on its own; red at 5% or less (the warning while in front). */
+/** D83: room before the agent compacts on its own; red at 5% or less (the warning while in front). */
 @Composable
 private fun ContextLeft(left: Int, t: Tokens) {
     val warn = left <= ContextGauge.WARN_AT
-    Text(stringResource(R.string.context_left, left) + if (warn) " — " + stringResource(R.string.context_soon) else "", color = if (warn) t.blocked else t.muted, style = SctType.meta)
+    HeadChip(stringResource(R.string.context_left, left) + if (warn) " — " + stringResource(R.string.context_soon) else "", t, color = if (warn) t.blocked else t.text)
 }
 
+/** What a tap on a chip does, as its arrow says it: something opens below it, it is open, or another screen comes. */
+private enum class Leads(val degrees: Float) { DOWN(0f), UP(180f), ASIDE(-90f) }
+
+/**
+ * All that stands over a conversation is one of these, in one look (2026-12-26): each had an arrow, a letter size and a ground of its own. With an arrow it
+ * can be tapped. One that cannot be tapped just now keeps its arrow, paler, so that nothing moves each time the agent begins to work.
+ */
 @Composable
-private fun Chip(text: String, t: Tokens, color: androidx.compose.ui.graphics.Color, onClick: (() -> Unit)?) {
-    Text(
-        text,
-        Modifier.clip(Corner.pill).background(t.raised).let { m -> onClick?.let { m.clickable(onClick = it) } ?: m }
-            .padding(horizontal = Gap.m, vertical = Gap.xs),
-        color = color, style = SctType.sub, maxLines = 1, overflow = TextOverflow.Ellipsis,
-    )
+private fun HeadChip(text: String, t: Tokens, leads: Leads? = null, color: androidx.compose.ui.graphics.Color = t.text, onClickLabel: String? = null, onClick: (() -> Unit)? = null) {
+    Row(
+        Modifier.clip(Corner.pill).background(t.raised).let { m -> onClick?.let { m.clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = it) } ?: m }
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(Gap.xs), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, Modifier.weight(1f, fill = false), color = color, style = SctType.meta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        leads?.let { Icon(SctIcons.Down, contentDescription = null, tint = if (onClick != null) t.muted else t.idle.copy(alpha = 0.5f), modifier = Modifier.size(12.dp).rotate(it.degrees)) }
+    }
 }
 
 /** The name the person gave the session (2026-12-03) — not Claude Code's own title for the chat. */
 private fun shownName(title: String?, session: Session?, address: String) =
-    title ?: session?.name?.takeIf { it.isNotBlank() } ?: address
+    title ?: session?.name?.takeIf { it.isNotBlank() } ?: session?.shown ?: address
 
 /** D26: project · machine, and the persona it runs as. */
 @Composable
 private fun shownWhere(view: ConversationView, session: Session?, address: String): String {
     val project = (view.cwd ?: session?.cwd)?.substringAfterLast('/')
     val persona = session?.persona?.let { stringResource(R.string.persona_n, it) }
-    return listOfNotNull(project, address, persona).joinToString(" · ")
+    return listOfNotNull(project, session?.shown ?: address, persona).joinToString(" · ")
 }
 
 @Composable
@@ -320,14 +321,20 @@ private fun ChangedMark(t: Tokens) {
 }
 
 @Composable
-private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, files: FileHooks, sent: Int) {
+private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, files: FileHooks, sent: Int, place: ReadingPlace) {
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val items = view.items
+    // D151: a turn's time sits on the copy line of the answer it ends (Paseo's turn footer) — on a line of its own it
+    // read as the heading of the next message.
+    val endsTurn = remember(items) {
+        buildMap { items.zipWithNext { a, b -> if (a is ChatItem.Assistant && b is ChatItem.Took) put(a.key, b) } }
+    }
+    val folded = remember(endsTurn) { endsTurn.values.mapTo(HashSet()) { it.key } }
+    val rows by rememberUpdatedState(items.filter { it.key !in folded })
     // Oldest first, laid out top-down so an opened tool group's fold line can stick to the top while its steps scroll
     // (D109 — sticky headers stick to the start, which reverseLayout puts at the bottom). Short chats sit at the bottom.
     var expanded by remember { mutableStateOf(setOf<String>()) }
-    var lastNewest by remember { mutableStateOf<String?>(null) }
     val newestKey = items.lastOrNull()?.key
     // D149: the person sent something — to the newest, wherever they were reading, and what they sent follows.
     var follow by remember { mutableStateOf(false) }
@@ -339,8 +346,8 @@ private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, fil
     // Messages that came in below while the reader was further up: counted on the jump button.
     var unseen by remember { mutableIntStateOf(0) }
     LaunchedEffect(newestKey) {
-        val before = lastNewest
-        lastNewest = newestKey
+        val before = place.newest
+        if (newestKey != null) place.newest = newestKey
         if (items.isEmpty()) return@LaunchedEffect
         // Before the list's first layout its item count is 0, and scrollToItem(-1) throws (a crash on the phone,
         // 2026-12-09): wait for the layout that holds these items.
@@ -354,6 +361,22 @@ private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, fil
         if (added <= 0) return@LaunchedEffect
         if (follow || oldIndex >= bottom - added - 1) { follow = false; list.animateScrollToItem(bottom) }
         else unseen += items.drop(from + 1).count { it is ChatItem.User || it is ChatItem.Assistant }
+    }
+    LaunchedEffect(list) {
+        val turned = place.newest != null
+        snapshotFlow { list.layoutInfo.totalItemsCount }.first { it > 0 }
+        if (turned) {
+            val lead = if (view.loadingOlder) 1 else 0
+            place.find(rows.map { it.key })?.let { it + lead }?.let { at ->
+                val above = place.above
+                list.scrollToItem(at)
+                list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at }?.let { list.scrollToItem(at, (it.size * above).toInt()) }
+            } ?: list.toEnd()
+        }
+        snapshotFlow { list.layoutInfo to list.canScrollForward }.collect { (now, more) ->
+            val first = now.visibleItemsInfo.firstOrNull { it.index == list.firstVisibleItemIndex } ?: return@collect
+            place.at(first.key.toString(), list.firstVisibleItemScrollOffset, first.size, end = !more)
+        }
     }
     val atBottom by remember { derivedStateOf { !list.canScrollForward } }
     LaunchedEffect(atBottom) { if (atBottom) unseen = 0 }
@@ -389,12 +412,6 @@ private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, fil
         snapshotFlow { Triple(list.firstVisibleItemIndex <= 2 || !list.canScrollBackward, list.layoutInfo.totalItemsCount, hasOlder && !loadingOlder) }
             .collect { (nearTop, _, canAsk) -> if (nearTop && canAsk) older() }
     }
-    // D151: a turn's time sits on the copy line of the answer it ends (Paseo's turn footer) — on a line of its own it
-    // read as the heading of the next message.
-    val endsTurn = remember(items) {
-        buildMap { items.zipWithNext { a, b -> if (a is ChatItem.Assistant && b is ChatItem.Took) put(a.key, b) } }
-    }
-    val folded = remember(endsTurn) { endsTurn.values.mapTo(HashSet()) { it.key } }
     Box(Modifier.fillMaxSize().pointerInput(Unit) {
         awaitPointerEventScope {
             while (true) {
@@ -430,9 +447,10 @@ private fun Messages(view: ConversationView, t: Tokens, onOlder: () -> Unit, fil
                         is ChatItem.Assistant -> AssistantText(item, t, files, endsTurn[item.key])
                         // A command's printout (/context's table, D119 B) keeps its columns: left, fixed width.
                         is ChatItem.Note -> noteText(item).let { text ->
+                            val color = if (item.kind == NoteKind.FAILED) t.error else t.muted
                             if (text.lines().size > 2) Text(
-                                text, Modifier.fillMaxWidth().padding(horizontal = Gap.l), color = t.muted, style = SctType.codeDense,
-                            ) else Centered(text, t, small = true)
+                                text, Modifier.fillMaxWidth().padding(horizontal = Gap.l), color = color, style = SctType.codeDense,
+                            ) else Centered(text, t, small = true, color)
                         }
                         is ChatItem.Marker -> Centered(if (item.kind == MarkerKind.COMPACTED) "— " + stringResource(R.string.compacted) + " —" else "— ${item.label} —", t, small = true)
                         // A turn that ended on a tool step or a note, not an answer: its time alone, where a footer would be.
@@ -548,7 +566,7 @@ private fun AssistantText(item: ChatItem.Assistant, t: Tokens, files: FileHooks,
 @Composable
 private fun tookText(item: ChatItem.Took): String {
     val context = LocalContext.current
-    return listOfNotNull(took(item.ms), item.atMs?.let { clock(context, it) }).joinToString(" · ")
+    return listOfNotNull(item.ms?.let { took(it) }, item.atMs?.let { clock(context, it) }).joinToString(" · ")
 }
 
 /** D13: one line for the tool calls between two messages; tap opens them. Opened, this line sticks to the top (D109). */
@@ -590,16 +608,16 @@ private fun shownMarks(text: String): String =
 
 @Composable
 private fun noteText(item: ChatItem.Note): String = when (item.kind) {
-    NoteKind.PRINTED -> item.text
+    NoteKind.PRINTED, NoteKind.FAILED -> item.text
     NoteKind.BACKGROUND_TASK -> stringResource(R.string.note_background_task)
     NoteKind.INTERRUPTED -> stringResource(R.string.note_interrupted)
 }
 
 @Composable
-private fun Centered(text: String, t: Tokens, small: Boolean = false) {
+private fun Centered(text: String, t: Tokens, small: Boolean = false, color: androidx.compose.ui.graphics.Color = t.muted) {
     Text(
         text, Modifier.fillMaxWidth().padding(horizontal = Gap.xl, vertical = if (small) 2.dp else Gap.xl).widthIn(max = 600.dp),
-        color = t.muted, style = if (small) SctType.meta else SctType.row, textAlign = TextAlign.Center,
+        color = color, style = if (small) SctType.meta else SctType.row, textAlign = TextAlign.Center,
     )
 }
 
@@ -608,6 +626,7 @@ private fun absentText(why: String?) = stringResource(
     when (why) {
         "no-claude", "no-program" -> R.string.absent_no_claude
         "terminal" -> R.string.absent_terminal
+        ConversationFeed.STARTING -> R.string.absent_starting
         else -> R.string.absent_transcript
     },
 )

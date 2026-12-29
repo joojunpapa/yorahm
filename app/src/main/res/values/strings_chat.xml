@@ -15,6 +15,7 @@
     <string name="compacted">conversation compacted</string>
     <string name="to_latest">Jump to latest</string>
     <string name="fold">Fold</string>
+    <string name="absent_starting">Claude is starting…</string>
     <string name="absent_no_claude">Claude isn\'t running in this session now</string>
     <string name="absent_terminal">Couldn\'t find the session</string>
     <string name="absent_transcript">Couldn\'t find the conversation record</string>

@@ -165,6 +165,53 @@ class ConversationTest {
     }
 
     @Test
+    fun `what a command printed reads as on the terminal - no backticks round a name, no XML, an error like any other`() {
+        fun printed(text: String, by: String = "local-command-stdout") = user("<$by>$text</$by>")
+        val notes = listOf(
+            printed("Kept model as `Haiku 5.5`") to "Kept model as Haiku 5.5",
+            printed("Set model to `\u001b[1mOpus 5.6 (default)\u001b[22m` for this session only") to "Set model to Opus 5.6 (default) for this session only",
+            printed("Back to the original: /resume 1234, or `claude -r 1234` in a new terminal. Or `claude --continue`.") to
+                "Back to the original: /resume 1234, or claude -r 1234 in a new terminal. Or claude --continue.",
+            // A name with a backtick of its own stands between two, with a blank beside it.
+            printed("Set model to `` my`model` `` for this session only") to "Set model to my`model` for this session only",
+            printed("One ` alone\nand ` one more, **as** _they_ are in /a/_b_/c") to "One ` alone\nand ` one more, **as** _they_ are in /a/_b_/c",
+            printed("Not a command: &lt;x&gt; &amp;amp;", by = "local-command-stderr") to "Not a command: <x> &amp;",
+            """{"type":"system","subtype":"local_command","content":"<local-command-stderr>No session `x`</local-command-stderr>"}""" to "No session x",
+            // In the words for a background task the marks are the task's own.
+            user("<task-notification>\n<summary>Background command \"make `all` &amp;&amp; echo &lt;ok&gt;\" completed (exit code 0)</summary>\n</task-notification>") to
+                "Background command \"make `all` && echo <ok>\" completed (exit code 0)",
+        )
+        assertEquals(notes.mapIndexed { i, (_, shown) -> ChatItem.Note("${i * 100}.0", shown) }, fold(records(*notes.map { it.first }.toTypedArray())))
+    }
+
+    @Test
+    fun `what Claude Code says beside any answer is a note - of a command that it does not know there is nothing else`() {
+        fun said(words: String, meta: Boolean = false) = """{"type":"system","subtype":"informational","content":"$words","isMeta":$meta,"level":"warning"}"""
+        val unknown = "Unknown command: /effrt. Did you mean /effort?"
+        assertEquals(listOf(ChatItem.Note("0.0", unknown)), fold(records(said(unknown), said("words for the model", meta = true), said(""))))
+    }
+
+    @Test
+    fun `a command that somebody at the desk gave the shell is one, and what it printed a note - neither is a message of theirs`() {
+        val items = fold(records(
+            user("<bash-input>ls /nowhere</bash-input>"),
+            user("<bash-stdout></bash-stdout><bash-stderr>ls: cannot access '/nowhere': No such file or directory\n</bash-stderr>"),
+            user("<bash-input>echo '`a` <b>'; ls /b</bash-input>"),
+            user("<bash-stdout>`a` &lt;b&gt;</bash-stdout><bash-stderr>ls: no /b</bash-stderr>"),
+            user("<bash-input>true</bash-input>"),
+            user("<bash-stdout></bash-stdout><bash-stderr></bash-stderr>"),
+        ))
+        assertEquals(
+            listOf(
+                ChatItem.Marker("0.0", MarkerKind.COMMAND, "! ls /nowhere"), ChatItem.Note("100.0", "ls: cannot access '/nowhere': No such file or directory"),
+                ChatItem.Marker("200.0", MarkerKind.COMMAND, "! echo '`a` <b>'; ls /b"), ChatItem.Note("300.0", "`a` <b>"), ChatItem.Note("300.1", "ls: no /b"),
+                ChatItem.Marker("400.0", MarkerKind.COMMAND, "! true"),
+            ),
+            items,
+        )
+    }
+
+    @Test
     fun `unknown kinds and broken known kinds are unreadable, never thrown`() {
         assertEquals(HelperLine.Unreadable(5, "brand-new"), TranscriptParser.parse("""{"sctOffset":5,"type":"brand-new"}"""))
         assertEquals(HelperLine.Unreadable(6, "assistant"), TranscriptParser.parse("""{"sctOffset":6,"type":"assistant","message":{}}"""))
@@ -193,6 +240,9 @@ class ConversationTest {
         // /context said 57.6k used, free 909.4k = 91% of 1m (buffer 33k); the transcript said 57,372
         assertEquals(91, ContextGauge.remainingPercent("claude-opus-5-5", 57_372, CompactWindow(1_000_000)))
         assertEquals(null, ContextGauge.remainingPercent("claude-sonnet-5-5", 57_372, CompactWindow(1_000_000)))
+        // /context of 2.1.357 on 2026-12-25: 27.4k and 27.8k of 1m used, 94 % free, the same buffer
+        assertEquals(94, ContextGauge.remainingPercent("claude-opus-5-6", 27_400, CompactWindow(1_000_000)))
+        assertEquals(94, ContextGauge.remainingPercent("claude-sonnet-5-6", 27_800, CompactWindow(1_000_000)))
         // Fable 5.2, this session's own /context on 2026-12-03: 810.1k used, 156.9k (15.7 %) free
         assertEquals(16, ContextGauge.remainingPercent("claude-fable-5-2", 810_062, CompactWindow(1_000_000)))
         assertEquals(0, ContextGauge.remainingPercent("claude-opus-5-5", 990_000, CompactWindow(1_000_000)))

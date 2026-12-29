@@ -82,7 +82,7 @@ fun AgyModelDialog(
             TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.close)) }
         },
         dismissButton = {
-            TextButton(onClick = onTerminal, enabled = !busy) { Text(stringResource(R.string.codex_terminal_view)) }
+            TextButton(onClick = onTerminal, enabled = !busy) { Text(stringResource(R.string.terminal_view)) }
         },
     )
 }

@@ -17,18 +17,12 @@ import kotlin.test.assertTrue
 /**
  * Against the three real machines from the PC — the ssh module is plain JVM, so this is the same code the phone
  * runs. Off unless asked: SCT_LIVE=1 ./gradlew :ssh:test
- * Machines: [LiveConfig]. Key and known_hosts: ~/.config/sct/live/key and known_hosts — a test key the machines accept
- * (D82); override with SCT_KEY / SCT_KNOWN_HOSTS.
+ * Machines and their keys: [LiveConfig]. The phone's part: ~/.config/sct/live/key, a test key the machines accept (D82), or SCT_KEY.
  */
 class LiveHostsTest {
     private val live = System.getenv("SCT_LIVE") == "1"
     private val home = System.getProperty("user.home")
-    private val credentials by lazy {
-        SshCredentials(
-            File(System.getenv("SCT_KEY") ?: "$home/.config/sct/live/key").readText(),
-            File(System.getenv("SCT_KNOWN_HOSTS") ?: "$home/.config/sct/live/known_hosts"),
-        )
-    }
+    private val credentials by lazy { SshCredentials(File(System.getenv("SCT_KEY") ?: "$home/.config/sct/live/key").readText()) }
     private val hosts get() = LiveConfig.hosts
     private val hc = "\"\$HOME/.local/bin/hc\""
 
@@ -42,7 +36,7 @@ class LiveHostsTest {
                     assertTrue(c.exec("$hc ls --json").contains("\"terminals\""), "${host.name} hc ls")
                     // A tag in the command line lets us find the remote process; [x] keeps pgrep from matching itself.
                     val tag = "sct-live-" + UUID.randomUUID().toString().take(8)
-                    val command = ": $tag; $hc events --json & cat >/dev/null; kill 0"
+                    val command = ": $tag; sh -c '$hc events --json; kill 0' & cat >/dev/null; kill 0" // as core's RemoteCommand has it
                     val first = withTimeout(30_000) { c.lines(command).first() }
                     assertTrue(first.contains("\"terminals\""), "${host.name} snapshot")
                     // Hold a quiet stream, then cancel it like a block switch or a service stop would.
@@ -84,13 +78,51 @@ class LiveHostsTest {
     }
 
     @Test
-    fun `fetched host keys match the PC's known_hosts fingerprints`() {
-        if (!live) return
+    fun `fetched host keys match the PC's known_hosts fingerprints`() = runBlocking<Unit> {
+        if (!live) return@runBlocking
         for (host in hosts) {
-            val key = SshKeys.fetchHostKey(host)
-            val pc = ProcessBuilder("ssh-keygen", "-F", host.address, "-lf", "$home/.ssh/known_hosts").start()
+            val key = SshKeys.fetchHostKey(host.addresses)
+            val pc = ProcessBuilder("ssh-keygen", "-F", host.addresses.first().host, "-lf", "$home/.ssh/known_hosts").start()
                 .inputStream.bufferedReader().readText()
             assertTrue(key.fingerprint in pc, "${host.name}: ${key.fingerprint} not in PC known_hosts")
+        }
+    }
+
+    @Test
+    fun `every other host through the background one - by its own key, a stream that ends on cancel, a file, and no relay left behind (D180)`() = runBlocking<Unit> {
+        if (!live) return@runBlocking
+        val middle = LiveConfig.background
+        val bytes = ByteArray(300_000) { (it * 31 % 251).toByte() }
+        SshjConnector().connect(middle, credentials, keepAliveSec = 60).use { watching ->
+            val relay = "python3 -I -c import base64,sys;exec"
+            val before = running(watching, relay) // a phone may be linked this way just now
+            val failures = mutableListOf<String>()
+            for (host in hosts - middle) try {
+                val way = SshjConnector().connect(middle, credentials, keepAliveSec = 0)
+                val reached = host.addresses.firstNotNullOfOrNull { at -> runCatching { way.reach(host, at) }.onFailure { failures += "${it.message}" }.getOrNull() } ?: continue
+                reached.logIn(credentials, 60).use { c ->
+                    failures.removeAll { it.startsWith(host.name) } // one address is enough
+                    assertEquals(before + 1, running(watching, relay))
+                    val tag = "sct-live-" + UUID.randomUUID().toString().take(8)
+                    val job = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) { c.lines(": $tag; sh -c 'sleep 300; kill 0' & cat >/dev/null; kill 0").collect {} }
+                    delay(1_000)
+                    assertTrue(running(c, tag) > 0, "${host.name} stream should be running")
+                    job.cancelAndJoin(); delay(1_000)
+                    assertEquals(0, running(c, tag), "${host.name} remote command should end on cancel")
+                    val path = c.upload("sct-files/sct-live-test/way.bin", bytes.inputStream())
+                    val back = java.io.ByteArrayOutputStream()
+                    c.download(path, back, maxBytes = 1_000_000)
+                    assertTrue(bytes.contentEquals(back.toByteArray()), "${host.name}: bytes differ")
+                    c.exec("rm -r \"\$HOME/sct-files/sct-live-test\"; rmdir \"\$HOME/sct-files\" 2>/dev/null; true")
+                }
+                delay(1_000)
+                assertEquals(before, running(watching, relay), "a relay to ${host.name} is left")
+                val stranger = SshjConnector().connect(middle, credentials, keepAliveSec = 0)
+                stranger.use { assertEquals(SshFailure.Why.OTHER_KEY, runCatching { it.reach(host.copy(hostKeys = middle.hostKeys), host.addresses.first()) }.exceptionOrNull().let { e -> (e as? SshFailure)?.why }) }
+            } catch (e: Throwable) {
+                failures += "${host.name}: ${e::class.simpleName}: ${e.message}"
+            }
+            assertTrue(failures.isEmpty(), failures.joinToString("\n"))
         }
     }
 

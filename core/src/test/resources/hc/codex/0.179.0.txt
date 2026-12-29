@@ -1,0 +1,1148 @@
+Codex 0.179.0: what its own source draws in its tests, copied from the snapshots of rust-v0.179.0 (codex-rs/tui, Apache-2.0) on 2026-12-23. None is from a running Codex. Most show a dialog alone: the tests put a conversation over it. close-side-chat is put together, dialog and conversation, where that source draws them. A few snapshots hold several frames, one of them is here; ages in a list are filled in, one model has another name.
+=== exec
+
+  Would you like to run the following command?
+
+  Reason: need filesystem access
+
+  Permission rule: network; read `/tmp/readme.txt`; write `/tmp/out.txt`
+
+  $ cat /tmp/readme.txt
+
+
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do differently (esc)
+
+  Press enter to confirm or esc to cancel
+=== exec-thread
+
+  Would you like to run the following command?
+
+  Thread: Robie [explorer]
+
+  $ echo hi
+
+
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do differently (esc)
+
+  Press enter to confirm or esc to cancel or o to open thread
+=== exec-cut-80x14
+
+  Would you like to run the following command?
+
+  Environment: local
+
+  Reason: A reason requiring review.A reason requiring review.A reason
+  requiring review.A reason requiring review.A reason requiring review.A
+  reason requiring review.A reason requiring review.A reason requiring
+  review.A reason requiring review.A reason requiring review.A reason
+  requiring review.A reason requiring review.A reason requiring review.A
+  [… 34 lines] ⌃g view all
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do differently (esc)
+  Press enter to confirm or esc to cancel
+=== exec-cut-40x10
+
+  Would you like to run the following
+  command?
+
+  [… 43 lines] ⌃g view all
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do
+     differently (esc)
+  Press enter to confirm or esc to
+  cancel
+=== exec-cut-40x8
+
+  Would you like to run the following
+  [… 43 lines] ⌃g view all
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do
+     differently (esc)
+  Press enter to confirm or esc to
+  cancel
+=== exec-cut-40x7
+
+  [… 43 lines] ⌃g view all
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do
+     differently (esc)
+  Press enter to confirm or esc to
+  cancel
+=== exec-cut-no-key-80x14
+
+  Would you like to run the following command?
+
+  Environment: local
+
+  Reason: A reason requiring review.A reason requiring review.A reason
+  requiring review.A reason requiring review.A reason requiring review.A
+  reason requiring review.A reason requiring review.A reason requiring
+  review.A reason requiring review.A reason requiring review.A reason
+  requiring review.A reason requiring review.A reason requiring review.A
+  [… 34 lines]
+› 1. Yes, proceed (y)
+  2. No, and tell Codex what to do differently (esc)
+  Press enter to confirm or esc to cancel
+=== permissions
+
+  Would you like to grant these permissions?
+
+  Reason: need workspace access
+
+  Permission rule: network; read `/tmp/readme.txt`; write `/tmp/out.txt`
+
+
+› 1. Yes, grant these permissions for this turn (y)
+  2. Yes, grant for this turn with strict auto review (r)
+  3. Yes, grant these permissions for this session (a)
+  4. No, continue without permissions (d)
+
+  Press enter to confirm or esc to cancel
+=== network
+
+  Do you want to approve network access to "example.com"?
+
+  Reason: network request blocked
+
+
+
+› 1. Yes, just this once (y)
+  2. Yes, and allow this host for this conversation (a)
+  3. Yes, and allow this host in the future (p)
+  4. No, and tell Codex what to do differently (esc)
+
+  Press enter to confirm or esc to cancel
+=== patch
+
+  Would you like to make the following edits?
+
+  Description: Apply proposed file edits
+  Destination: unavailable
+
+
+› 1. Yes, proceed (y)
+  2. Yes, and don't ask again for these files (a)
+  3. No, and tell Codex what to do differently (esc)
+
+  Press enter to confirm or esc to cancel
+=== tool
+
+  Field 1/1
+  Allow this request?
+  › 1. Allow                   Run the tool and continue
+    2. Allow for this session  Run the tool and remember this choice for this session
+    3. Always allow            Run the tool and remember this choice for future tool calls
+    4. Cancel                  Cancel this tool call
+
+
+
+
+
+
+
+  enter to submit | esc to cancel
+=== tool-long-value
+
+  Field 1/1
+  Allow Calendar to create an event
+
+  Calendar: primary
+  Title: Roadmap review
+  Notes: This is a deliberately long note that should truncate bef...
+
+  › 1. Allow   Run the tool and continue
+    2. Cancel  Cancel this tool call
+
+
+
+
+  enter to submit | esc to cancel
+=== form-narrow
+
+  Field 1/1 (1 required unanswered)
+  Server: server-1
+
+  Review https://github.com/openai/
+  codex/pull/12345?diff=split before
+  choosing.
+
+  Continue
+  › 1. True
+    2. False
+
+
+
+
+
+
+  enter to submit | f6 to decline
+  esc to cancel
+=== question
+
+  Question 1/2 (2 unanswered)
+  Choose an option.
+
+  › 1. Option 1  First choice.
+    2. Option 2  Second choice.
+    3. Option 3  Third choice.
+
+  tab to add notes | enter to submit answer | ←/→ to navigate questions | esc to interrupt
+=== question-timed
+
+  Question 1/3 (3 unanswered) · auto-resolves in 1m 00s
+  Choose an option.
+
+  › 1. Option 1  First choice.
+    2. Option 2  Second choice.
+    3. Option 3  Third choice.
+
+  tab to add notes | enter to submit answer | ←/→ to navigate questions | esc to interrupt
+=== question-words
+
+  Question 1/1 (1 unanswered)
+  Share details.
+
+  › Type your answer (optional)
+
+
+
+  enter to submit answer | esc to interrupt
+=== question-unanswered
+
+  Submit with unanswered questions?
+  2 unanswered questions
+
+  › 1. Proceed  Submit with 2 unanswered questions
+    2. Go back  Return to the first unanswered question
+
+
+
+
+  Press enter to confirm or esc to go back
+=== question-narrow
+
+  Question 1/1 (1 unanswered)
+  Review the release
+
+  Review https://github.com/openai/
+  codex/pull/12345?diff=split before
+  choosing.
+
+  › Type your answer (optional)
+
+
+
+
+
+
+  enter to submit answer
+  esc to interrupt
+=== trust
+
+  Folder access
+  /srv/remote/project/nested
+
+  Note: You’re in a subdirectory of a Git project. Trusting will
+  apply to the repository root:
+  /srv/remote/project
+
+  Trust this folder? Codex can read, edit, and run files here,
+  subject to your permission settings. Folder settings can run code
+  automatically, even without a model request. Continue only if you
+  trust these files. Your trust decision will be saved.
+
+› 1. Trust and continue
+  2. Back to Agent Command Center
+
+  enter continue · esc back · ⌃c quit
+=== trust-40x13
+  Folder access
+  workspace/…/repository
+  Trust this folder? Codex can read,
+  edit, and run files here, subject to
+  your permission settings. Folder
+  settings can run code automatically,
+  even without a model request.
+  Continue only if you trust these
+  files. Your trust decision will be
+  saved.
+› 1. Trust and continue
+  2. Quit
+  enter continue · esc quit
+=== folder-of-session
+
+  Working directory · resume
+  Session = latest cwd recorded in the resumed session
+  Current = your current working directory
+
+› 1. Use session directory (/Users/example/session)
+  2. Use current directory (/Users/example/current)
+  3. Always use session directory
+  4. Always use current directory
+
+  enter continue · esc use session · ⌃c quit
+=== folder-of-session-40x16
+
+  Working directory · resume
+  Session = latest cwd recorded in the
+  resumed session
+  Current = your current working
+  directory
+↑
+  3. Always use session directory
+› 4. Always use current directory (/
+     Users/example/current)
+
+
+
+  enter continue · esc use session ·
+  ⌃c quit
+=== update
+
+  Update available · 0.0.0 → 9.9.9
+  Release notes: https://github.com/openai/codex/releases/latest
+
+› 1. Update now (runs `npm install -g @openai/codex`)
+  2. Skip
+  3. Skip until next version
+
+  enter continue · esc skip
+=== update-28x12
+
+  Update available · 0.0.0
+  → 9.9.9
+  Release notes:
+  https://github.com/opena
+  i/codex/releases/latest
+↑
+› 3. Skip until next version
+
+  enter continue · esc
+  skip
+=== new-model
+
+  Codex just got an upgrade. Introducing
+  gpt-5.1-codex-max.
+
+  Upgrade to gpt-5.2-codex for the latest and greatest
+  agentic coding model.
+
+  You can continue using gpt-5.1-codex if you prefer.
+
+› 1. Try new model
+  2. Use existing model
+
+  enter/esc confirm · ⌃c quit
+=== usage-limit
+  You’re now using Luna, a faster model for simpler tasks.
+  Add credits or upgrade to continue using the most advanced models.
+
+
+› 1. Add credits
+  2. Upgrade
+  3. Continue with Luna Reserve
+
+  Press enter to confirm or esc to continue working
+=== plan-ready
+  • Plan step 29
+  • Plan step 30
+  • Plan step 31
+  • Plan step 32
+  • Plan step 33
+  • Plan step 34
+  • Plan step 35
+  • Plan step 36
+  • Plan step 37
+  • Plan step 38
+  • Plan step 39
+  • Plan step 40
+
+
+
+
+  Implement this plan?
+
+
+› 1. Yes, implement this plan          Switch to Default and start coding
+  2. Yes, clear context and implement  Fresh thread with this plan
+  3. No, stay in Plan mode             Continue planning with the model
+
+  enter select · esc back
+=== slow-answer
+  Giving this request a little extra thought
+  If you'd rather not wait, retry with a faster model. It may be less capable
+  of handling complex requests.
+
+
+› 1. Retry with a faster model
+  2. Dismiss and keep waiting
+  3. Learn more
+
+  No action is required. Codex will keep waiting, and this menu will close when
+  the response is ready.
+=== models
+  Select Model and Effort
+
+
+› 1. GPT-6.3 Astra (current)  Our most capable and intuitive model.
+  2. GPT-6.2 Sol              Fast, go-to model for coding and everyday work.
+  3. GPT-6.2 Astra            Previous generation model for complex coding and professional work.
+  4. GPT-6.1 Terra            Efficient model that excels at visual understanding and computer use.
+  5. GPT-6.1 Sol              Previous generation model for coding and everyday work.
+  6. GPT-6-Astra              Previous generation model for complex coding and professional work.
+  7. GPT-6 Sol                Legacy model for coding and everyday work.
+  8. GPT-6 Luna               Fast and affordable model for easier tasks.
+↓
+  enter select · esc back
+=== models-end
+  Select Model and Effort
+
+↑
+  5. GPT-6.1-Sol         Previous generation model for coding and everyday work.
+  6. GPT-6-Astra         Previous generation model for complex coding and
+                         professional work.
+  7. GPT-6-Sol           Legacy model for coding and everyday work.
+  8. GPT-6-Luna          Fast and affordable model for easier tasks.
+  9. GPT-5.6-Sol         Legacy model for coding and everyday work.
+      GPT-5.6-Terra      Legacy balanced model for agentic coding.
+      GPT-5.6-Luna       Legacy fast model for simpler tasks.
+›     GPT-5.5 (current)  Legacy coding model.
+
+  enter select · esc back
+=== models-one-effort
+  Select Model and Effort
+
+
+› 1. test-visible-model (current)  test-visible-model description
+
+  enter default · s session · esc back
+=== models-this-session
+  Select Model and Effort
+  Changes apply only to this session.
+
+
+› 1. GPT-5.5 (current)  Legacy coding model.
+
+  enter session · esc back
+=== efforts
+  Select Reasoning Level for GPT-5.5
+
+
+  1. Low               Fast responses with lighter reasoning
+  2. Medium (default)  Balances speed and reasoning depth for everyday tasks
+› 3. High (current)    Greater reasoning depth for complex problems
+  4. Extra high        Extra high reasoning depth for complex problems
+  5. Persistent        Continue working until put to sleep
+  6. More reasoning…   Max and Ultra consume usage limits faster
+
+  enter default · s session · esc back
+=== efforts-more
+  Select Reasoning Level for GPT-5.5
+
+
+› 1. More reasoning…  Ultra consumes usage limits faster
+
+  enter select · esc back
+=== efforts-advanced
+  Advanced Reasoning
+  ⚠ Consumes usage limits faster
+
+
+  1. Max              For difficult problems when quality matters more than
+                      speed · higher usage
+› 2. Ultra (current)  For demanding work using multiple agents · highest usage
+
+  enter apply · s session · esc back
+=== permissions-menu
+  Update Model Permissions
+
+
+› 1. Ask for approval (current)  Read and edit workspace files and run commands,
+                                 with approval required for internet access or
+                                 edits outside the workspace
+  2. Approve for me              Only ask for actions detected as potentially
+                                 unsafe
+  3. Full Access                 Use with caution: Codex can edit files outside
+                                 this workspace and access the internet without
+                                 approval
+  4. Read Only                   Read workspace files, with approval required
+                                 for edits or internet access
+
+  enter select · esc back
+=== experimental
+
+  Experimental features
+  Checked features are configured on. Some experimental features take effect only in new tasks or
+  after restarting the Codex server.
+
+
+› [x] Server network_proxy       Description supplied by the server.
+  [x] Server future_feature      Description supplied by the server.
+  [x] Server prevent_idle_sleep  Description supplied by the server.
+
+
+  space toggle · enter save · esc cancel
+=== experimental-saving
+
+  Experimental features
+  Checked features are configured on. Some experimental features take effect
+  only in new tasks or after restarting the Codex server.
+  Saving experimental features…
+
+
+› [ ] Server network_proxy       Description supplied by the server.
+  [ ] Server future_feature      Description supplied by the server.
+  [ ] Server prevent_idle_sleep  Description supplied by the server.
+
+
+  Saving… Closing this popup will not cancel the write.
+=== statusline
+
+  Configure Status Line
+  Select which items to display in the status line.
+
+  Type to search
+
+› [x] Use theme colors      Apply colors from the active /theme
+  ───────────────────────
+  [x] hostname              Current machine hostname (omitted when unavailable)
+  [x] current-dir           Current working directory
+  [ ] model                 Current model name
+  [ ] model-with-reasoning  Current model name with reasoning level
+  [ ] reasoning             Current reasoning level
+  [ ] project-name          Project name (omitted when unavailable)
+↓
+  ssh-build-01.example.com · ~/codex-rs
+  space toggle · ←/→ reorder · enter save · esc cancel
+=== statusline-narrow
+
+  Status line
+
+  Type to search
+
+› [x] Field 0              Status detail
+  ───────────────────────
+  [ ] Field 1              Status detail
+  [ ] Field 2              Status detail
+  [ ] Field 3              Status detail
+  [ ] Field 4              Status detail
+  [ ] Field 5              Status detail
+  [ ] Field 6              Status detail
+↓
+  Field 0
+  space toggle · ←/→ reorder · enter save · esc
+  cancel
+=== title
+
+  Configure Terminal Title
+  Select which items to display in the terminal title.
+
+  Type to search
+
+› [x] project-name  Project name (falls back to current directory name)
+  [x] activity      Spinner while working, action-required message while blocked
+  [x] run-state     Compact session run-state text (Ready, Working, Thinking)
+  [x] thread-title  Current thread title, or thread identifier when unnamed
+  [ ] app-name      Codex app name
+  [ ] current-dir   Current working directory
+  [ ] thread-name   Current thread name (omitted when unnamed)
+  [ ] git-branch    Current Git branch (omitted when unavailable)
+↓
+  [ ! ] Action Required | my-project | Working | thread title
+  space toggle · ←/→ reorder · enter save · esc cancel
+=== memories
+
+  Reset all memories?
+  This clears local memory files and rollout summaries for the current
+  Codex home.
+
+
+› Reset all memories  Delete local memory files and rollout summaries
+  Go back             Return to memory settings
+
+
+
+  enter select · esc back
+=== config
+
+  Configuration
+  Changes save automatically
+
+   Appearance   Notifications   Input   Sessions   Text selection
+
+› Keyboard shortcuts       Configure ›          Browse actions and remap their keys
+  Start in Vim mode        [ ] Off              Start new composers in Vim mode and use /vim for the current composer
+  Paste detection          [x] On               Recognize pasted-text bursts and keep multiline input together
+  Mouse scroll speed       1× ›                 Adjust how far the fullscreen transcript scrolls with the mouse wheel
+
+
+
+
+  left/right group · / search · enter open · esc clear search/close
+=== skills
+
+  Enable/Disable Skills
+  Turn skills on or off. Your changes are saved automatically.
+
+  Type to search skills
+
+› [x] Repo Scout        Summarize the repo layout
+  [ ] Changelog Writer  Draft release notes
+
+
+
+  space/enter toggle · esc close
+=== feedback-note
+▌ Tell us more (bug)
+▌
+▌ Feedback sent to OpenAI can be used to improve ChatGPT.
+▌ Learn more.
+▌ You can also save feedback to a ZIP file, which is not
+▌ sent to OpenAI.
+▌
+▌ (optional) Write a short description to help us further
+
+⌃s save ZIP · enter send to OpenAI · esc cancel
+=== resume
+  ☁️  Fix resume picker timestamps
+  42s ago       ⌁ no cwd                          no branch
+
+› ● Investigate lazy pagination cap
+  35m ago       ⌁ no cwd                          no branch
+
+  Explain the codebase
+  2h ago        ⌁ no cwd                          no branch
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 0 / 0 · 100% ─
+ enter resume   esc start new   ⌃c quit   tab focus sort/filter   ←/→ change option
+ ⌃o dense view   ⌃t transcript   ⌃e expand   ↑/↓ browse
+=== warnings
+Earlier transcript row 12
+Earlier transcript row 13
+Earlier transcript row 14
+Earlier transcript row 15
+Earlier transcript row 16
+Earlier transcript row 17
+Earlier transcript row 18
+Earlier transcript row 19
+Earlier transcript row 20
+Earlier transcript row 21
+
+
+  Warnings · 1 of 1 · Warning
+
+  Example warning
+  Full diagnostic with remediation.
+
+
+
+
+
+
+
+  k keep & next · esc dismiss & close · ⌃o copy
+=== agents
+  Agent command center  Group: Project  ⌃g
+   All 10   Needs you 0   Working 0   Ready 0   Inactive 10
+  ────────────────────────────────────────────────────────────────────────────
+      Tasks                                                Status     Updated
+  /  10
+  › ○ Task 12                                              Inactive 42s ago
+    ○ Task 11                                              Inactive 42s ago
+    ○ Task 10                                              Inactive 42s ago
+    ○ Task 9                                               Inactive 42s ago
+    ○ Task 8                                               Inactive 42s ago
+    ○ Task 7                                               Inactive 42s ago
+    ○ Task 6                                               Inactive 42s ago
+    ○ Task 5                                               Inactive 42s ago
+    ○ Task 4                                               Inactive 42s ago
+    ○ Task 3                                               Inactive 42s ago
+
+      Show more
+
+
+
+
+
+
+  ? help · ↑/↓ move · enter open · n new
+=== rename
+  Rename thread
+
+› Current project title
+
+  enter submit · esc back
+=== status-narrow
+  >_ Session status     vVERSION
+
+   Overview   Configuration  ›
+
+  Model:      GPT-5.5
+              (reasoning
+              medium,
+              summaries auto)
+  Token usage:  0 total  (0
+              input + 0
+              output)
+  Limits:     data not
+              available yet
+
+
+  ←→ ↑/↓/j/k c all u usage esc
+=== status-narrow-scrolled
+  >_ Session status     vVERSION
+
+  ‹  Configuration   Session
+›             reconnects and  ↑
+              how to resume
+              pending work
+              without starting↓
+  ←→ ↑/↓/j/k enter c all u esc
+=== shortcuts
+
+
+  Keyboard shortcuts  Modifiers: None · F1: Change · Tab: List
+  ┌──────────────────────────────────────────────────────────────────────┐
+  │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │
+  │  │ Find text ──┘  └── Inspect activity                               │
+  │  └── Edit last message (esc esc)                                     │
+  ├──────────────────────────────────────────────────────────────────────┤
+  │ `  1  2  3  4  5  6  7  8  9  0  -  =    Bksp       Ins  Home  PgU   │
+  │                                            Transcript page up ──┘    │
+  │  Tab  Q  W  E  R  T  Y  U  I  O  P  [  ]    \       Del   End  PgD   │
+  │   └── Send message                       Transcript page down ──┘    │
+  │  Caps  A  S  D  F  G  H  J  K  L  ;  '   Enter                       │
+  │                                                                      │
+  │  Shift  Z  X  C  V  B  N  M  ,  .  /    Shift              ↑         │
+  │                                    └── Commands                      │
+  │ Ctrl Super Alt    Space    Alt  Super Menu Ctrl      ←     ↓    →    │
+  └──────────────────────────────────────────────────────────────────────┘
+  /keymap customize
+
+› Ask Codex to do anything
+
+  gpt-test default · /tmp/project
+  ? / esc close
+=== history-search
+
+› draft
+
+
+
+
+
+
+  reverse-i-search: git
+=== find
+
+› Ask Codex
+
+  MODEL STATUS
+  Find: needle
+  Copied selection to clipboard
+=== browsing
+
+› first question
+
+› second question
+
+› third question
+
+
+
+
+
+
+› Ask Codex to do anything
+
+  gpt-test default · /tmp/project
+  Browsing · ↑↓/jk scroll · ←→/hl prompts · ⌃t details · ↵ rewind · esc back
+=== transcript
+/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+
+› first
+
+› second
+
+
+
+⌃space select
+ ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
+ q close · f3 find · esc browse prompts
+=== pager
+/ S T A T I C / / / / / / / / / / / / /
+one
+two
+three
+~
+~
+───────────────────────────────── 100% ─
+ ↑/↓ to scroll · pgup/pgdn to page · hom
+ q close
+=== stopped
+  Chat stopped as a precaution
+  We couldn’t confirm the agent was acting safely and following your
+  instructions. To continue working, start or resume another chat.
+
+
+› 1. New chat
+  2. Agent command center
+  3. Resume another chat
+=== cannot-start
+
+  Cannot use the background server
+  code-mode host fallback policy requires embedded mode
+
+
+  1. Run without daemon this time
+     Restart with these settings (disabled)  Restart cannot resolve this compatibility
+                                             check.
+› 2. Cancel
+=== suggestions
+  Mentions
+   All Results   Filesystem Only   Plugins
+  sa
+› Sample Plugin   Plugin with skills and an MCP server                                        Plugin
+  enter/tab insert · esc close · ↑/↓ select · ←/→ filter
+
+› @sa
+
+                                                                                 100% context left
+=== suggestions-skill
+› Google Calendar  [Skill] Find availability and plan event changes
+  Google Calendar  [App] Look up events and availability
+
+  enter insert · esc close
+
+› $goog
+
+                                                     100% context left
+=== watched-agent
+                                                                                                                       │ reviewer      ×                                      +  ›
+  >_ OpenAI Codex (v0.0.0)                                                                                             │esc close · Watch only
+     /tmp/project                                                                                                      │
+                                                                                                                       │  >_ OpenAI Codex (v0.0.0)
+• Started `/root/reviewer`                                                                                             │     /
+                                                                                                                       │
+                                                                                                                       │
+                                                                                                                       │› Review result
+                                                                                                                       │
+                                                                                                                       │
+                                                                                                                       │• Agent thread [agent id] could
+                                                                                                                       │not be resumed live. Replaying saved transcript.
+                                                                                                                       │
+                                                                                                                       │
+                                                                                                                       │
+                                                                                                                       │
+›                                                                                                                      │
+                                                                                                                       │
+  GPT-6.3-Astra default · /tmp/project                                                                                 │
+                                                                                                                       │↑/↓ read · f3 find · ⌃x [ select
+=== close-side-chat
+parent-24                                                      │
+                                                               │ This will discard unsent input and lose this
+parent-25                                                      │ temporary chat’s history. Close “Fix cache”?
+                                                               │
+parent-26                                                      │  Cancel    Close
+                                                               │
+parent-27                                                      │ ←/→ choose · Enter select · Esc cancel
+                                                               │
+parent-28                                                      │
+                                                               │
+parent-29                                                      │
+                                                               │
+             New activity · ↓ Back to bottom · esc             │
+                                                               │
+› parent draft                                                 │
+                                                               │
+  GPT-6.3-Astra default · Main [default]                       │
+=== idle
+history-33
+
+history-34
+
+history-35
+
+history-36
+
+history-37
+
+history-38
+
+history-39
+
+•  Left                  Right
+  ━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━
+   one two three four    red blue green
+   five six seven        white orange
+
+
+› Ask Codex to do anything
+
+  gpt-test default · /tmp/project
+  ? for shortcuts
+=== idle-warning
+Conversation
+
+⚠ Heads up, you have less than 10% of your 5h limit left. Run /status for a
+  breakdown.
+                                                  ⚠ 5h limit: 8% left · /status
+
+› Ask Codex to do anything
+
+  GPT-5.6-Sol default · /tmp/project
+  ? for shortcuts                                      ⚠ 1 warning · f2 to view
+=== working
+
+⚠ Heads up, you have less than 5% of your 5h limit left. Run /status for a
+  breakdown.
+
+• Working (0s • esc to interrupt)
+
+                                             ⚠ 5h limit: only 2% left · /status
+
+› draft stays
+
+  GPT-5.6-Sol default · /tmp/project
+  tab to queue message
+=== working-32
+  Run /status for a breakdown.
+
+• Working (0s • esc to interrup…
+
+                  ⚠ 5h <1% left
+
+› draft stays
+
+  GPT-5.6-Sol default · /tmp/pr…
+  tab to queue message
+=== working-scrolled
+transcript row 26
+transcript row 27
+transcript row 28
+
+• Working (0s • esc to interrupt)
+
+                             ↓ Back to bottom · esc
+
+› draft stays here
+
+  GPT-5.6-Sol default · /tmp/project
+  tab to queue message
+=== working-queued
+Conversation row 18
+Conversation row 19
+
+⚠ Heads up, you have less than 5% of your 5h limit left. Run /status for a
+  breakdown.
+
+• Working (0s • esc to interrupt)
+
+• Queued follow-up inputs
+  ↳ queued follow-up
+    ⇧← edit last queued message
+                                             ⚠ 5h limit: only 2% left · /status
+
+› draft stays
+  second line
+
+  GPT-5.6-Sol default · /tmp/project
+  tab to queue message
+=== scrolled-up
+row 14
+row 15
+row 16
+row 17
+row 18
+row 19
+                     New activity · ↓ Back to bottom · esc
+
+› draft preserved
+
+  GPT-5.6-Sol default · /tmp/project
+  New activity · esc latest
+=== scrolled-up-warning
+Earlier transcript row 12
+Earlier transcript row 13
+Earlier transcript row 14
+Earlier transcript row 15
+Earlier transcript row 16
+Earlier transcript row 17
+Earlier transcript row 18
+Earlier transcript row 19
+Earlier transcript row 20
+Earlier transcript row 21
+Earlier transcript row 22
+Earlier transcript row 23
+Earlier transcript row 24
+Earlier transcript row 25
+Earlier transcript row 26
+Earlier transcript row 27
+Earlier transcript row 28
+Earlier transcript row 29
+                             ↓ Back to bottom · esc
+
+› draft
+
+  GPT-5.6-Sol default · /tmp/project
+  esc latest                                           ⚠ 1 warning · f2 to view
+=== draft-between-rules
+────────────────────────────────────────────────
+  [Image #1]
+
+› Explain @file.rs
+────────────────────────────────────────────────
+                             100% context left
+=== esc-again
+
+› Ask Codex to do anything
+
+
+
+
+
+
+  esc again to edit previous message
+=== esc-esc
+› Ask Codex to do anything
+
+  GPT-5.6-Sol default · /tmp/project
+  esc esc to edit previous message
+=== side-question
+
+
+› Ask a follow-up question
+
+  GPT-5.6-Sol default · /tmp/project
+  Side from main thread · main needs input · ctrl+/ to switch · ctrl+c to close
+=== side-question-working
+ Side chat            ×                                                                                                                                                                                                                                                                               +  ›
+• unfinished answer
+
+
+
+
+
+
+
+
+
+
+
+
+› xchild draft!
+
+  GPT-6.3-Astra default · Agent
+  tab to queue message · esc to interrupt · Side from main thread · ⌃/ to switch · ⌃c to close
+=== goal-paused
+
+• Working (0s • esc to interrupt)
+
+
+› Ask Codex to do anything
+
+  GPT-5.6-Sol default · /tmp/project
+  ? for shortcuts                                    Goal paused (/goal resume)
+=== typed-command
+Transcript row 30: content behind the menu
+Transcript row 31: content behind the menu
+Transcript row 32: content behind the menu
+Transcript row 33: content behind the menu
+› /model     gpt-test · choose model and reasoning effort
+  /memories  configure memory use and generation
+  /mention   mention a file
+  /mcp       list MCP tools; /mcp verbose or /mcp login <name> [--environment
+             <id>]
+
+› /m
+
+  gpt-test default · /tmp/project
+  model high · fast
+=== selected-text
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                    Selecting text · esc cancel
+
+› draft stays here
+
+  GPT-5.6-Sol default · /tmp/project
+                                                       ⚠ 1 warning · f2 to view
+=== shell-mode
+
+! echo $env:HTTP_PROXY
+
+
+
+
+
+  gpt-5.4 high fast · ~/code/codex-1 · Context 0% used
+                                                                                         Shell mode
+=== stars
+                            ⠈     ⢀     ⠁                 ⠂
+›⠁Ask Codex to do anything         ⠈      ⠁
+       ⢀            ⠠     ⠄         ⠠          ⢀    ⠠     ⡀
+  ? for shortcuts                                            100% context left
+=== side-pane
+parent-24                                                      │ Side chat  ×                 +  ›
+                                                               │child-24
+parent-25                                                      │
+                                                               │child-25
+parent-26                                                      │
+                                                               │child-26
+parent-27                                                      │
+                                                               │child-27
+parent-28                                                      │
+                                                               │child-28
+parent-29                                                      │
+                                                               │child-29
+             New activity · ↓ Back to bottom · esc             │
+                                                               │
+› parent draft                                                 │› child draft!
+                                                               │
+  GPT-6.3-Astra default · Main [default]                       │  GPT-6.3-Astra default
+=== side-pane-new
+                                                                               │                                  +  ›
+                                                                               │
+                                                                               │ Open in sidebar
+                                                                               │
+                                                                               │ › + New side chat
+                                                                               │     Start from this conversation
+                                                                               │
+                                                                               │
+› parent draft                                                                 │
+                                                                               │
+  gpt-test default                                                             │
+                                                                               │ f5 g open · esc back · ↑/↓ move …
+=== agents-beside
+  Command Center  by Project  ⌃g    │ Response row 22
+   All 1   Needs you 0           ›  │ Response row 23
+  ────────────────────────────────  │ Response row 24
+                                    │ Response row 25
+  Pinned  1                         │ Response row 26
+  › ○ Investigate retry             │ Response row 27
+      Ready · retry-fix             │ Response row 28
+                                    │ Response row 29
+                                    │                ↓ Back to bottom · esc
+                                    │
+                                    │ › Keep this draft
+                                    │
+                                    │   gpt-test default · /tmp/project
+  ? help · esc back · ↑/↓ move …    │

@@ -1,0 +1,736 @@
+Claude Code 2.1.352 at 120 columns, 40 rows: the whole screen of the real program, with a local stand-in for the model (2026-12-23).
+=== single
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+  ❯ 1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel
+=== several
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Colors
+
+  Which colors?
+  ❯ 1. [✔] Red
+           r
+    2. [ ] Blue
+           b
+    3. [ ] Green
+           g
+    4. [ ] Type something else
+       Submit
+
+  ↑/↓ to navigate · space to toggle · esc to cancel
+=== pair-1
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color   Copies   Submit
+
+  Which color do you prefer?
+  ❯ 1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== pair-2
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies   Submit
+
+  How many copies?
+  ❯ 1. One
+       A single copy
+    2. Two
+       Front and back
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== pair-review
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Ask me for several colors
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which colors? (Red / Blue / Green)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies ✔   Submit
+
+  Color:   Blue
+  Copies:  One
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== help
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Help  General   Commands   Custom commands
+
+  Claude understands your codebase, makes edits with your permission, and runs commands — right from your terminal.
+
+  Shortcuts
+  ! for shell mode        esc twice to clear input           ctrl+shift+_ to undo
+  / for commands          shift+tab to cycle modes           ctrl+z to suspend
+  @ for file paths        ctrl+o to see full transcript      ctrl+v to paste images
+  /btw for side question  ctrl+t to toggle tasks             alt+p to switch model
+  shift+← to select text  shift+enter to add a line          ctrl+s to stash prompt
+  ctrl+] to open the                                         ctrl+g to edit in $EDITOR
+  link at the cursor                                         /keybindings to customize
+
+  For more help: https://code.claude.com/docs/en/overview
+
+  ←/→ to switch · esc to close
+=== config
+ ▝▝   ▝▝   ~/demo
+
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+  Settings  Status   Config   Usage   Stats
+
+  ⌕ Search settings…
+
+  ❯ Auto-compact                                on
+    Auto-compact window                         auto (400k tokens) ›
+    Idle compaction                             on
+    Continue automatically at usage limit       on
+    Switch models when a message is flagged     Switch automatically ›
+    Show tips                                   on
+    Reduce motion                               off
+    Thinking mode                               on
+    Session recap                               on
+    Rewind code (checkpoints)                   on
+    Dynamic workflows                           on
+    Ultracode keyword trigger                   on
+    Dynamic workflow size                       medium (default)
+    Verbose output                              off
+    Terminal progress bar                       on
+    Show turn duration                          on
+    Time format                                 auto ›
+    Default permission mode                     Auto (default)
+    Worktree base ref                           fresh
+    Use auto mode during plan                   on
+    Respect .gitignore in file picker           on
+    Skip the /copy picker                       off
+    Copy on select                              on
+    Auto-scroll                                 on
+    Open agents view by default                 off
+    ← opens agents                              on
+    Auto-update channel                         disabled (set by env: DISABLE_AUTOUPDATER) ›
+    Theme                                       Dark mode ›
+    Local notifications                         Auto
+    Output style                                default ›
+    ↓ 11 more
+
+  ↓ to navigate · ↑ to switch tabs · esc to go back
+=== permission-bash
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Create a probe file
+
+● Let me check that first.
+
+  Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ tab to amend · esc to cancel
+=== plan
+
+● Let me check that first.
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Ready to code?
+   Here is Claude's plan:
+
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Move the cache
+
+   1. Add a size limit to the cache
+   2. Drop the oldest file first
+   3. Show the limit in Settings
+
+   Tests: the limit, the order.
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in Vim · ~/.claude/plans/plan-the-cache-change-structured-steele.md · esc to cancel
+=== draft-single
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Which color do you prefer?
+    1. Red
+       Choose red
+    2. Blue
+       Choose blue
+    3. Type something else
+
+
+  Send or clear your message to answer · ctrl+s to stash
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ my unsent words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-permission
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Ask me for a color
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+
+❯ Take your time: Create a probe file
+
+● Let me check that first.
+
+  Creating a probe file
+  ⎿  $ touch probe-file.txt
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Create a probe file
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ touch probe-file.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+   1. Yes
+   2. Yes, and always allow access to /home/user/demo from this project
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+  Send or clear your message to answer · ctrl+s to stash
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ my unsent words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== draft-plan
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Take your time: Plan the cache change
+
+● Let me check that first.
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Claude has a question for you. It shows once you send or clear what you're typing.
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ my unsent words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle)
+=== typed-1
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies   Submit
+
+  How many copies?
+  ❯ 1. One
+       A single copy
+    2. Two
+       Front and back
+    3. Type something else
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== typed-1-cancelled
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ the one with the blue border, because red on grey is hard to read for some of us
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== typed-2
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies ✔   Submit
+
+  Color:   teal
+  Copies:  !three, not two
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== typed-2-cancelled
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                 ctrl+g to edit in Vim
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ teal
+  !three, not two
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== typed-desk
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  Color ✔   Copies ✔   Submit
+
+  Color:   words of the desk
+  Copies:  teal
+
+  ❯ 1. Submit answers
+    2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel
+=== typed-desk-cancelled
+
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+❯ Ask me for a color and the number of copies
+
+● Let me check that first.
+
+● Declined to answer Claude's questions:
+  ⎿  · Which color do you prefer? (Red / Blue)
+     · How many copies? (One / Two)
+
+
+
+
+
+                                                                                                 ctrl+g to edit in Vim
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ words of the desk
+  teal
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on

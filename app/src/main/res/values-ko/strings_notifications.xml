@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="notify_link_down">%1$s 연결 끊김 — 지금은 알림이 안 와요</string>
+    <string name="notify_offline">네트워크에 연결되어 있지 않아 알림을 잠시 멈췄어요</string>
+    <string name="notify_needs_vpn">%1$s 연결에 필요한 VPN이 꺼져 있어요 — 알림을 잠시 멈췄어요</string>
+    <string name="notify_away">여기서는 %1$s에 연결할 수 없어요 — 알림을 잠시 멈췄어요</string>
+    <string name="notify_other_key">%1$s 주소에 다른 기기가 있어요 — 알림을 잠시 멈췄어요</string>
+    <string name="notify_refused">%1$s: 여기서는 이 폰을 받지 않아요 — 알림을 잠시 멈췄어요</string>
+    <string name="notify_unchecked">%1$s: 아직 지문을 확인하지 않아 알림이 안 와요</string>
+    <string name="notify_no_system">%1$s에 세션을 실행할 프로그램이 없어 알림이 안 와요. 설정에서 설치할 수 있어요</string>
+    <string name="notify_system_silent">%1$s의 %2$s에서 응답이 없어 그 세션 알림은 지금 안 와요</string>
     <string name="notify_keeping_why">답이나 질문이 오면 알려 드려요</string>
     <string name="notify_working">작업 중 %1$d</string>
     <string name="notify_waiting">답 기다림 %1$d</string>
@@ -12,4 +20,9 @@
     <string name="notify_background_left">백그라운드 작업 남음</string>
     <string name="notify_permission">권한: %1$s</string>
     <string name="notify_question">질문: %1$s</string>
+    <!-- D268: a message with files that did not arrive while the app was away; %1$s = the session. -->
+    <string name="notify_unsent">못 보냈어요 · %1$s</string>
+    <string name="notify_unsent_text">글과 파일은 그대로 있어요. 눌러서 다시 보내 주세요</string>
+    <string name="notify_unknown">갔는지 모르겠어요 · %1$s</string>
+    <string name="notify_unknown_text">보내는 중에 연결이 끊겼어요. 다시 보내기 전에 열어서 확인해 주세요</string>
 </resources>

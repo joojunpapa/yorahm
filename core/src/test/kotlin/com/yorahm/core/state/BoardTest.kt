@@ -86,6 +86,23 @@ class BoardTest {
     }
 
     @Test
+    fun `a row and the parent that it names go by the names that a person knows (D264)`() {
+        val herdr = Lines.Whole("herdr", "h")
+        val records = listOf(
+            """{"address":"h.a","show":"w1:p1","name":"login","state":"live","status":{"state":"blocked"}}""",
+            """{"address":"h.b","show":"w1:p2","state":"live","parent":"h.a","status":{"state":"working"},"records":{"x1":{"state":"working","title":"Look"}}}""",
+            """{"address":"h.c","state":"live","parent":"h.gone","status":{"state":"idle"}}""",
+        )
+        val list = """{"system":"herdr","can":["read"],"running":true,"terminals":[${records.joinToString(",")}]}"""
+        val rows = boardRows(StreamState("desk", from = herdr).apply(herdr.parse(list), nowMs = 0).sessions.values)
+        assertEquals(
+            listOf(listOf("desk/h.a", "desk/w1:p1", null), listOf("desk/h.b", "desk/w1:p2", "desk/w1:p1"), listOf("desk/h.b", "desk/w1:p2", null), listOf("desk/h.c", "desk/h.c", "desk/h.gone")),
+            rows.map { listOf(it.address, it.shown, it.parentElsewhere) },
+        )
+        for (row in board(*hclSample.toTypedArray())) assertEquals(row.address, row.shown, "hc's go by their address")
+    }
+
+    @Test
     fun `finished sessions are not listed`() {
         val rows = board(
             """{"state":"live","address":"t1","name":"a","status":{"app":"claude-code","state":"done"},"status_ms":1}""",

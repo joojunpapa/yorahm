@@ -1,0 +1,1143 @@
+=== 20 before, then
+           Claude
+           Code
+ ▐▛███▛█   v2.1.358
+▝▜██████▀  Opus 5.6
+ ▝▝   ▝▝   API Usage
+           Billing
+           ~/demo
+
+  ◐ medium · /eff…
+────────────────────
+❯ Try "fix lint err…
+────────────────────
+  ⏸ manual mode on
+=== 20 on, idle, then
+             Billing
+             ~/demo
+
+❯ /effort ultracode
+on
+  ⎿  Ultracode on
+     (this session
+     only): dynamic
+     workflows on
+     every task.
+     Effort stays
+     medium.
+
+  ◐ medium · ultr…
+──────── ultracode ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 on, 6 s later, then
+             Billing
+             ~/demo
+
+❯ /effort ultracode
+on
+  ⎿  Ultracode on
+     (this session
+     only): dynamic
+     workflows on
+     every task.
+     Effort stays
+     medium.
+
+  ◐ medium · ultr…
+──────── ultracode ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 on, words in the box, then
+             Billing
+             ~/demo
+
+❯ /effort ultracode
+on
+  ⎿  Ultracode on
+     (this session
+     only): dynamic
+     workflows on
+     every task.
+     Effort stays
+     medium.
+
+  ◐ medium · ultr…
+──────── ultracode ─
+❯ some words
+────────────────────
+  ⏸ manual mode on
+=== 20 on, at work, then
+
+❯ work long
+
+● line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+  ctrl+y to paste…
+──────── ultracode ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 off, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  Ultracode off. …
+────────────────────
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 on again, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  Ultracode on (t…
+──────── ultracode ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 6 s later, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Baked for 9s ·
+  done 11:51 AM
+  Ultracode on (t…
+──────── ultracode ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 on, done, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Baked for 9s ·
+  done 11:51 AM
+  ◐ medium · ultr…
+──────── ultracode ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 off, then
+  line
+  line
+  line
+  line
+
+✻ Baked for 9s ·
+  done 11:51 AM
+
+❯ /effort ultracode
+off
+  ⎿  Ultracode off.
+     Effort stays
+     medium.
+  ◐ medium · /eff…
+────────────────────
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 off once more, then
+  done 11:51 AM
+
+❯ /effort ultracode
+off
+  ⎿  Ultracode off.
+     Effort stays
+     medium.
+
+❯ /effort ultracode
+off
+  ⎿  Ultracode off.
+     Effort stays
+     medium.
+  ◐ medium · /eff…
+────────────────────
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 a name, then
+     Effort stays
+     medium.
+
+❯ /effort ultracode
+off
+  ⎿  Ultracode off.
+     Effort stays
+     medium.
+
+❯ /rename my
+session
+  ⎿  Session renamed
+     to: my session
+  ◐ medium · /eff…
+─────── my session ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 20 a name, on, then
+session
+  ⎿  Session renamed
+     to: my session
+
+❯ /effort ultracode
+on
+  ⎿  Ultracode on
+     (this session
+     only): dynamic
+     workflows on
+     every task.
+     Effort stays
+     medium.
+  ◐ medium · ultr…
+─────── my session ─
+❯
+────────────────────
+  ⏸ manual mode on
+=== 30 before, then
+           Claude Code
+ ▐▛███▛█   v2.1.358
+▝▜██████▀  Opus 5.6
+ ▝▝   ▝▝   API Usage Billing
+           ~/demo
+
+          ◐ medium · /effort
+──────────────────────────────
+❯ Try "how do I log an error?"
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 on, idle, then
+             Claude Code
+ ▐▛███▛█▄╱✦  v2.1.358
+▝▜██████▘    Opus 5.6
+ ▝▝   ▝▝     API Usage Billing
+             ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this
+     session only): dynamic
+     workflows on every task.
+     Effort stays medium.
+
+  ◐ medium · ultracode · /e…
+────────────────── ultracode ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 on, 6 s later, then
+             Claude Code
+ ▐▛███▛█▄╱✦  v2.1.358
+▝▜██████▘    Opus 5.6
+ ▝▝   ▝▝     API Usage Billing
+             ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this
+     session only): dynamic
+     workflows on every task.
+     Effort stays medium.
+
+  ◐ medium · ultracode · /e…
+────────────────── ultracode ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 on, words in the box, then
+             Claude Code
+ ▐▛███▛█▄╱✦  v2.1.358
+▝▜██████▘    Opus 5.6
+ ▝▝   ▝▝     API Usage Billing
+             ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this
+     session only): dynamic
+     workflows on every task.
+     Effort stays medium.
+
+  ◐ medium · ultracode · /e…
+────────────────── ultracode ─
+❯ some words
+──────────────────────────────
+  ⏸ manual mode on
+=== 30 on, at work, then
+
+❯ work long
+
+● line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+  ctrl+y to paste deleted t…
+────────────────── ultracode ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · esc to…
+=== 30 off, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  Ultracode off. Effort sta…
+──────────────────────────────
+❯
+──────────────────────────────
+  ⏸ manual mode on · esc to…
+=== 30 on again, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  Ultracode on (this sessio…
+────────────────── ultracode ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · esc to…
+=== 30 6 s later, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Churned for 9s · done 11:51
+  AM
+  Ultracode on (this sessio…
+────────────────── ultracode ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 on, done, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Churned for 9s · done 11:51
+  AM
+  ◐ medium · ultracode · /e…
+────────────────── ultracode ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 off, then
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Churned for 9s · done 11:51
+  AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort
+     stays medium.
+          ◐ medium · /effort
+──────────────────────────────
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 off once more, then
+  line
+  line
+
+✻ Churned for 9s · done 11:51
+  AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort
+     stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort
+     stays medium.
+          ◐ medium · /effort
+──────────────────────────────
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 a name, then
+  AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort
+     stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort
+     stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my
+     session
+          ◐ medium · /effort
+───────────────── my session ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 30 a name, on, then
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort
+     stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my
+     session
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this
+     session only): dynamic
+     workflows on every task.
+     Effort stays medium.
+  ◐ medium · ultracode · /e…
+───────────────── my session ─
+❯
+──────────────────────────────
+  ⏸ manual mode on · ? for …
+=== 45 before, then
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+                         ◐ medium · /effort
+─────────────────────────────────────────────
+❯ Try "refactor <filepath>"
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← f…
+=== 45 on, idle, then
+ ▐▛███▛█▄╱✦  Claude Code v2.1.358
+▝▜██████▘    Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝     ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only):
+     dynamic workflows on every task. Effort
+     stays medium.
+
+             ◐ medium · ultracode · /effort
+───────────────────────────────── ultracode ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← f…
+=== 45 on, 6 s later, then
+ ▐▛███▛█▄╱✦  Claude Code v2.1.358
+▝▜██████▘    Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝     ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only):
+     dynamic workflows on every task. Effort
+     stays medium.
+
+             ◐ medium · ultracode · /effort
+───────────────────────────────── ultracode ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 45 on, words in the box, then
+ ▐▛███▛█▄╱✦  Claude Code v2.1.358
+▝▜██████▘    Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝     ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only):
+     dynamic workflows on every task. Effort
+     stays medium.
+
+             ◐ medium · ultracode · /effort
+───────────────────────────────── ultracode ─
+❯ some words
+─────────────────────────────────────────────
+  ⏸ manual mode on
+=== 45 on, at work, then
+
+❯ work long
+
+● line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+               ctrl+y to paste deleted text
+───────────────────────────────── ultracode ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 45 off, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+        Ultracode off. Effort stays medium.
+─────────────────────────────────────────────
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 45 on again, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  Ultracode on (this session only): dynami…
+───────────────────────────────── ultracode ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 45 6 s later, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Baked for 9s · done 11:51 AM
+  Ultracode on (this session only): dynami…
+───────────────────────────────── ultracode ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 45 on, done, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Baked for 9s · done 11:51 AM
+             ◐ medium · ultracode · /effort
+───────────────────────────────── ultracode ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 45 off, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Baked for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+                         ◐ medium · /effort
+─────────────────────────────────────────────
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 45 off once more, then
+  line
+  line
+  line
+  line
+  line
+
+✻ Baked for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+                         ◐ medium · /effort
+─────────────────────────────────────────────
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 45 a name, then
+  line
+  line
+
+✻ Baked for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my session
+                         ◐ medium · /effort
+──────────────────────────────── my session ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 45 a name, on, then
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my session
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only):
+     dynamic workflows on every task. Effort
+     stays medium.
+             ◐ medium · ultracode · /effort
+──────────────────────────────── my session ─
+❯
+─────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 before, then
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Try "fix lint errors"
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+=== 120 on, idle, then
+ ▐▛███▛█▄╱✦  Claude Code v2.1.358
+▝▜██████▘    Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝     ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only): dynamic workflows on every task. Effort stays medium.
+
+                                                                                        ◐ medium · ultracode · /effort
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── ultracode ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+=== 120 on, 6 s later, then
+ ▐▛███▛█▄╱✦  Claude Code v2.1.358
+▝▜██████▘    Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝     ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only): dynamic workflows on every task. Effort stays medium.
+
+                                                                                        ◐ medium · ultracode · /effort
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── ultracode ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 on, words in the box, then
+ ▐▛███▛█▄╱✦  Claude Code v2.1.358
+▝▜██████▘    Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝     ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only): dynamic workflows on every task. Effort stays medium.
+
+                                                                                        ◐ medium · ultracode · /effort
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── ultracode ─
+❯ some words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== 120 on, at work, then
+
+❯ work long
+
+● line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+                                                                                          ctrl+y to paste deleted text
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── ultracode ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 120 off, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+                                                                                   Ultracode off. Effort stays medium.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 120 on again, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+                               Ultracode on (this session only): dynamic workflows on every task. Effort stays medium.
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── ultracode ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 120 6 s later, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Churned for 9s · done 11:51 AM
+                               Ultracode on (this session only): dynamic workflows on every task. Effort stays medium.
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── ultracode ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 on, done, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Churned for 9s · done 11:51 AM
+                                                                                        ◐ medium · ultracode · /effort
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── ultracode ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 off, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Churned for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 off once more, then
+  line
+  line
+  line
+  line
+  line
+
+✻ Churned for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 a name, then
+  line
+  line
+
+✻ Churned for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my session
+                                                                                                    ◐ medium · /effort
+─────────────────────────────────────────────────────────────────────────────────────────────────────────── my session ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 a name, on, then
+✻ Churned for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my session
+
+❯ /effort ultracode on
+  ⎿  Ultracode on (this session only): dynamic workflows on every task. Effort stays medium.
+                                                                                        ◐ medium · ultracode · /effort
+─────────────────────────────────────────────────────────────────────────────────────────────────────────── my session ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 without workflows before, then
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Try "write a test for <filepath>"
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+=== 120 without workflows on, idle, then
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode needs dynamic workflows turned on (see /config). Options: low, medium, high, xhigh, max, auto
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+=== 120 without workflows on, 6 s later, then
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode needs dynamic workflows turned on (see /config). Options: low, medium, high, xhigh, max, auto
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 without workflows on, words in the box, then
+ ▐▛███▛█   Claude Code v2.1.358
+▝▜██████▀  Opus 5.6 · API Usage Billing
+ ▝▝   ▝▝   ~/demo
+
+❯ /effort ultracode on
+  ⎿  Ultracode needs dynamic workflows turned on (see /config). Options: low, medium, high, xhigh, max, auto
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ some words
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on
+=== 120 without workflows on, at work, then
+
+❯ work long
+
+● line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+                                                                                          ctrl+y to paste deleted text
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 120 without workflows off, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+                                                                                   Ultracode off. Effort stays medium.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 120 without workflows on again, at work, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+               Ultracode needs dynamic workflows turned on (see /config). Options: low, medium, high, xhigh, max, auto
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · esc to interrupt
+=== 120 without workflows 6 s later, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Brewed for 9s · done 11:51 AM
+               Ultracode needs dynamic workflows turned on (see /config). Options: low, medium, high, xhigh, max, auto
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 without workflows on, done, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Brewed for 9s · done 11:51 AM
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 without workflows off, then
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+  line
+
+✻ Brewed for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 without workflows off once more, then
+  line
+  line
+  line
+  line
+  line
+
+✻ Brewed for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 without workflows a name, then
+  line
+  line
+
+✻ Brewed for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my session
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────── my session ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts
+=== 120 without workflows a name, on, then
+✻ Brewed for 9s · done 11:51 AM
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /effort ultracode off
+  ⎿  Ultracode off. Effort stays medium.
+
+❯ /rename my session
+  ⎿  Session renamed to: my session
+
+❯ /effort ultracode on
+  ⎿  Ultracode needs dynamic workflows turned on (see /config). Options: low, medium, high, xhigh, max, auto
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────── my session ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts

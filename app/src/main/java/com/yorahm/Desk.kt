@@ -34,9 +34,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.yorahm.core.hc.ActionResult
 import com.yorahm.core.hc.WeekUsage
-import com.yorahm.watch.AgyQuotaView
-import com.yorahm.watch.CodexQuotaView
 import com.yorahm.core.layout.SpawnPlace
 import com.yorahm.core.layout.Command
 import com.yorahm.core.layout.Group
@@ -51,9 +50,11 @@ import com.yorahm.core.layout.Workspaces
 import com.yorahm.ui.Corner
 import com.yorahm.ui.KeysDialog
 import com.yorahm.ui.Gap
+import com.yorahm.ui.Quotas
 import com.yorahm.ui.SctType
 import com.yorahm.ui.SessionList
 import com.yorahm.ui.Tokens
+import com.yorahm.watch.ListRule
 import com.yorahm.watch.SessionControl
 import com.yorahm.watch.Supervisor
 import com.yorahm.watch.WatchState
@@ -79,20 +80,16 @@ fun Desk(
     now: Long,
     started: Boolean,
     usage: WeekUsage?,
-    quota: CodexQuotaView,
-    showQuota: Boolean,
-    refreshingQuota: Boolean,
-    refreshQuota: () -> Unit,
-    agyQuota: AgyQuotaView,
-    showAgyQuota: Boolean,
-    refreshingAgyQuota: Boolean,
-    refreshAgyQuota: () -> Unit,
+    quotas: Quotas,
     t: Tokens,
     requested: String?,
     onRequestTaken: () -> Unit,
     onNew: () -> Unit,
     onEnd: (String) -> Unit,
     onSettings: () -> Unit,
+    onRunner: () -> Unit,
+    onReopen: suspend (String) -> ActionResult,
+    onRemoveAllCutOff: suspend (List<ListRule.CutOff>) -> ActionResult,
     modifier: Modifier = Modifier,
 ) {
     var ws by remember { mutableStateOf(app.store.workspaces()) }
@@ -103,7 +100,7 @@ fun Desk(
     // because a session and its subagent can both be on screen and one of them leaving must not unquiet the other.
     SideEffect { app.viewing = if (started) Layouts.visible(layout).map { it.substringBefore('#') }.toSet() else emptySet() }
 
-    // D144: a session started with a sct.place label goes beside its parent, once. Only within a while of its start:
+    // D144: a session started with a yorahm.place label goes beside its parent, once. Only within a while of its start:
     // one from before the app was away (or reinstalled) is not pulled back in.
     LaunchedEffect(state.sessions) {
         val placed = app.store.placedChildren()
@@ -111,7 +108,7 @@ fun Desk(
         val newly = mutableSetOf<String>()
         for (s in state.sessions.values) {
             if (!s.alive || s.address in placed) continue
-            val place = SpawnPlace.of(s.labels) ?: continue
+            val place = SpawnPlace.of(s) ?: continue
             val parent = s.parent ?: continue
             if (nowMs - (s.createdMs ?: continue) > SPAWN_WINDOW_MS) continue
             val next = Layouts.spawn(ws.shown, parent, s.address, place) ?: continue
@@ -197,19 +194,20 @@ fun Desk(
     Box(modifier.onPreviewKeyEvent(::onKey).onFocusChanged { holding = it.hasFocus }.focusRequester(keys).focusable()) {
         Row(Modifier.fillMaxSize()) {
             SessionList(
-                state, now, t, usage, app.store.usageDisplay,
-                quota, showQuota, refreshingQuota, refreshQuota,
-                agyQuota, showAgyQuota, refreshingAgyQuota, refreshAgyQuota,
-                onOpen = ::request, onNew = onNew, onEnd = onEnd, onSettings = onSettings,
+                state, now, t, usage, app.store.usageDisplay, quotas,
+                onOpen = ::request, onNew = onNew, onEnd = onEnd, onSettings = onSettings, onRunner = onRunner,
                 modifier = Modifier.width(SIDEBAR).fillMaxHeight(),
                 rowModifier = { address -> Modifier.dragSource(Dragged.Session(address), startDrag, moveDrag, endDrag) },
                 holdWhileHovered = true, menuOnHover = true, background = t.raised,
                 donePreview = app.store.donePreview,
+                onRetry = sup::retry,
+                onReopen = onReopen,
+                onRemoveAllCutOff = onRemoveAllCutOff,
             )
             val outlined = Layouts.paneBounds(layout).size > 1
             val drawPane = rememberUpdatedState<@Composable (Pane, Group) -> Unit> { pane, group ->
                 PaneView(
-                    app, sup, control, state, now, started, t, quota, refreshQuota, agyQuota, refreshAgyQuota, pane, outlined = outlined && pane.id == layout.focusedPane,
+                    app, sup, control, state, now, started, t, quotas, pane, outlined = outlined && pane.id == layout.focusedPane,
                     onFocus = { change { Layouts.focusPane(it, pane.id) } },
                     onSwap = { next -> change { Layouts.swap(it, pane.id, next) } },
                     onEnd = onEnd,
@@ -242,7 +240,7 @@ fun Desk(
         }
         placing?.let { address ->
             PlacePicker(
-                layout, state.sessions[address]?.name ?: address, pickerHover, t,
+                layout, state.nameOf(address), pickerHover, t,
                 onHover = { pickerHover = it },
                 onPick = { group -> place(address, group) },
                 onCancel = { placing = null },
@@ -251,7 +249,7 @@ fun Desk(
         }
         dragged?.let { d ->
             val label = when (d) {
-                is Dragged.Session -> state.sessions[d.address]?.name ?: d.address
+                is Dragged.Session -> state.nameOf(d.address)
                 is Dragged.Tab -> layout.groups.flatMap { it.tabs }.firstOrNull { it.id == d.id }?.let { tabName(it, state) }
             }
             label?.let {

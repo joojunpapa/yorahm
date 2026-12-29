@@ -15,6 +15,7 @@
     <string name="compacted">대화 압축</string>
     <string name="to_latest">최근 대화로</string>
     <string name="fold">접기</string>
+    <string name="absent_starting">Claude 가 시작되고 있어요…</string>
     <string name="absent_no_claude">이 세션에는 지금 Claude 가 떠 있지 않아요</string>
     <string name="absent_terminal">세션을 찾지 못했어요</string>
     <string name="absent_transcript">대화 기록을 찾지 못했어요</string>

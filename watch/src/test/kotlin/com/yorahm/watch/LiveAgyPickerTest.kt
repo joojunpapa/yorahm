@@ -40,7 +40,7 @@ class LiveAgyPickerTest {
                 val terminal = Regex(""""address":"([^"/]+)"""").find(started)?.groupValues?.get(1)
                 assertNotNull(terminal, "${host.name}: hc run gave $started")
                 val address = "${host.name}/$terminal"
-                val control = SessionControl { if (it == host.name) c else null }
+                val control = SessionControl({ if (it == host.name) c else null })
                 suspend fun screen() = c.exec("${HcCommands.HC} read $terminal")
                 suspend fun noPicker(why: String) {
                     val s = screen()

@@ -45,7 +45,7 @@ data class LaunchSpec(
     fun line(): String = buildList {
         add(command)
         if (command == "codex") add("--no-daemon")
-        model?.let { add("--model"); add(it) }
+        model?.let { add("--model"); add(if ('[' in it) "'$it'" else it) } // to a shell [1m] is a pattern: it looks for files, and zsh stops there
         when (command) {
             "codex" -> {
                 effort?.let { add("-c"); add("model_reasoning_effort=$it") }
@@ -70,7 +70,15 @@ data class LaunchSpec(
         extra.trim().takeIf { it.isNotEmpty() }?.let(::add)
     }.joinToString(" ")
 
+    /** What Android can keep of it while a screen is made anew: plain values and no others. [of] puts them together again. */
+    fun fields(): List<String?> = listOf(command, model, effort, permissionMode, agent, extra, "telegram".takeIf { telegram }) + mcpConfigs
+
     companion object {
+        fun of(fields: List<String?>) = LaunchSpec(
+            command = fields[0]!!, model = fields[1], effort = fields[2], permissionMode = fields[3], agent = fields[4], extra = fields[5]!!,
+            telegram = fields[6] != null, mcpConfigs = fields.drop(7).map { it!! },
+        )
+
         /** Least to most capable, by Claude Code's own descriptions (2026-12-02 — see Pickers.byCapability). */
         val MODELS = listOf("haiku", "sonnet", "opus", "fable")
         val EFFORTS = listOf("low", "medium", "high", "xhigh", "max")
@@ -129,7 +137,7 @@ data class LaunchSpec(
                         spec = spec.copy(effort = v)
                         i++
                     }
-                    w == "--model" && v != null && MODEL.matches(v) -> { spec = spec.copy(model = v); i++ }
+                    w == "--model" && v != null && MODEL.matches(v.trim('\'', '"')) -> { spec = spec.copy(model = v.trim('\'', '"')); i++ }
                     w == "--effort" && v in EFFORTS -> { spec = spec.copy(effort = v); i++ }
                     w == "--permission-mode" && v in PERMISSION_MODES -> { spec = spec.copy(permissionMode = v); i++ }
                     w == "--agent" && v != null && NAME.matches(v) -> { spec = spec.copy(agent = v); i++ }

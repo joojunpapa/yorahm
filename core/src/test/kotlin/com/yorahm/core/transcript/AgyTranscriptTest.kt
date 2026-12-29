@@ -92,6 +92,19 @@ class AgyTranscriptTest {
     }
 
     @Test
+    fun `under each answer that ends a turn stands how long that took and when it came (D21)`() {
+        fun row(offset: Int, kind: String, second: Int, part: Int = 0) = AgyTranscript.Row(offset.toLong(), part, kind, "$offset:$part", "run", "words", at = "2026-12-25T01:00:%02dZ".format(second))
+        val start = java.time.Instant.parse("2026-12-25T01:00:00Z").toEpochMilli()
+        fun times(vararg rows: AgyTranscript.Row) = fold(AgyTranscript.foldRecords(rows.toList())).filterIsInstance<ChatItem.Took>().map { it.ms to it.atMs?.let { at -> (at - start) / 1000 } }
+        val turn = arrayOf(row(10, "user", 5), row(20, "assistant", 9), row(20, "tool", 9, part = 1), row(30, "result", 12), row(40, "assistant", 17))
+        assertEquals(listOf<Pair<Long?, Long?>>(12_000L to 17), times(*turn), "what it says before a tool is no end")
+        assertEquals(emptyList(), times(*turn.dropLast(1).toTypedArray()), "it still works")
+        assertEquals(listOf<Pair<Long?, Long?>>(null to 17), times(*turn.drop(1).toTypedArray()), "it began on an earlier page: only when it came")
+        assertEquals(listOf<Pair<Long?, Long?>>(12_000L to 17, 5_000L to 55), times(*turn, row(50, "thinking", 50), row(60, "assistant", 55)), "it was woken again without a person")
+        assertEquals(emptyList(), times(row(10, "user", 5), AgyTranscript.Row(20, 0, "assistant", "a", null, "words")), "a record without times")
+    }
+
+    @Test
     fun `same-offset thinking, tool calls and assistant reply produce unique LazyColumn keys (D236)`() {
         val page = assertNotNull(
             AgyTranscript.parse(
@@ -108,7 +121,7 @@ class AgyTranscriptTest {
             ),
         )
         val items = fold(AgyTranscript.foldRecords(page.rows))
-        assertEquals(5, items.size)
+        assertEquals(5, items.size, "no times on record, so none is shown")
         assertEquals(items.size, items.map { it.key }.distinct().size, "duplicate keys: ${items.map { it.key }}")
         assertIs<ChatItem.Tools>(items[1])
         assertIs<ChatItem.Assistant>(items[2])
@@ -119,6 +132,7 @@ class AgyTranscriptTest {
     @Test
     fun `agy python helper parses transcript entries, models and usage json safely`() {
         val script = AgyTranscript::class.java.getResource("agy.py")!!.readText()
+        val quota = java.io.File(AgyTranscript::class.java.getResource("agy_quota.py")!!.toURI())
         val testCode = """
 import json, sys, types
 ns = {}
@@ -151,6 +165,8 @@ assert planner[1]['name'] == 'read_file' and planner[1]['text'] == '/tmp/a.txt'
 res = ns['records']({'type': 'GENERIC', 'step_index': 2, 'exit_code': 1, 'content': 'boom'})
 assert len(res) == 1 and res[0]['kind'] == 'result' and res[0]['error'] is True
 
+ns['COMMANDS'] = {}
+exec(compile(open('$quota').read(), 'agy_quota.py', 'exec'), ns)
 # 4. Models parser strips spinner/ANSI lines and handles both piped tab and TTY spaces
 models = ns['parse_models_text']('\r⠋ Fetching available models...\rgemini-4-neon-medium\tGemini 4 Neon (Medium)\nclaude-opus-5-5-high   Claude Opus 5.5 (High)\n')
 assert len(models) == 2 and models[0]['id'] == 'gemini-4-neon-medium' and models[1]['label'] == 'Claude Opus 5.5 (High)', models

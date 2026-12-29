@@ -1,0 +1,232 @@
+Whole terminals of Antigravity 1.6.2 that ran (2026-12-23), with what hc said: names and folders are other ones, and so is what the last one asks for.
+=== idle-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":0,"title":"","foreground":{"name":"agy","pid":0},"status":{"app":"antigravity","state":"idle"}}
+--- screen
+
+      ▄▀▀▄
+     ▀▀▀▀▀▀
+    ▀▀▀▀▀▀▀▀
+   ▄▀▀    ▀▀▄
+  ▄▀▀      ▀▀▄
+
+  Antigravity CLI 1.6.2
+  user@example.com (Google AI Pro)
+  Gemini Neon (Medium)
+  ~/demo
+
+> /help
+  ⎿  Exited /help command
+
+> /skills
+  ⎿  Exited /skills command
+
+> /model
+  ⎿  Exited /model command
+
+> /effort
+  ⎿  Exited /effort command
+
+─────────────────────────────────────────────
+>
+─────────────────────────────────────────────
+? for shortcuts   auto · Gemini Neon (Medium)
+5h 0% used · reset 17:47  |  Week 5% used · r
+=== model-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":0,"title":"","foreground":{"name":"agy","pid":0},"status":{"app":"antigravity","state":"idle"}}
+--- screen
+
+> /skills
+  ⎿  Exited /skills command
+
+> /model
+  ⎿  Exited /model command
+
+> /effort
+  ⎿  Exited /effort command
+
+> /help
+  ⎿  Exited /help command
+
+> /skills
+  ⎿  Exited /skills command
+
+─────────────────────────────────────────────
+>
+─────────────────────────────────────────────
+Switch Model
+
+  Search:
+          ────────────────────
+
+> Gemini Neon       (current)
+  Gemini Carbon
+  Gemini Helium
+  Gemini Hydrogen
+  Orchestrator
+  Claude Opus 5.5
+  Claude Sonnet 5.5
+
+  Effort  ◂     ●━━━━━━━━◉────────○────────○
+               low    medium    high     xhig
+
+Keyboard: ↑/↓ Navigate  ←/→ Effort
+  enter Select  esc Go Back
+
+? for shortcuts   auto · Gemini Neon (Medium)
+5h 0% used · reset 17:47  |  Week 5% used · r
+=== permissions-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":0,"title":"","foreground":{"name":"agy","pid":0},"status":{"app":"antigravity","state":"idle"}}
+--- screen
+  ▄▀▀      ▀▀▄
+
+  Antigravity CLI 1.6.2
+  user@example.com (Google AI Pro)
+  Gemini Neon (Medium)
+  ~/demo
+
+> /help
+  ⎿  Exited /help command
+
+> /skills
+  ⎿  Exited /skills command
+
+> /model
+  ⎿  Exited /model command
+
+> /effort
+  ⎿  Exited /effort command
+
+> /help
+  ⎿  Exited /help command
+
+─────────────────────────────────────────────
+>
+─────────────────────────────────────────────
+Permission Config Editor
+
+Select a config scope to edit:
+
+> Project
+  Shared with Antigravity
+  Global
+
+  Rules that apply only to this project
+  (highest priority)
+
+Keyboard: ↑/↓ Navigate  enter Save  esc Close
+
+? for shortcuts   auto · Gemini Neon (Medium)
+5h 0% used · reset 17:47  |  Week 5% used · r
+=== usage-120x40
+--- hc
+{"address":"t5","state":"live","cols":120,"rows":40,"turn":0,"title":"","foreground":{"name":"agy","pid":0},"status":{"app":"antigravity","state":"idle"}}
+--- screen
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+└ Models & Quota
+
+  Account: user@example.com
+
+GEMINI MODELS
+  Models within this group: Gemini Neon, Gemini Carbon, Gemini Helium, Gemini Hydrogen, Orchestrator (Neon), Orchestrato
+
+  Weekly Limit Remaining
+    [███████████████████████████████████████████████░░░] 94.75%
+    Refreshes in 6d 17h 34m
+
+  Five Hour Limit Remaining
+    [██████████████████████████████████████████████████] 100.00%
+    Quota available
+
+
+CLAUDE AND GPT MODELS
+  Models within this group: Claude Opus 5.5, Claude Sonnet 5.5
+
+  Weekly Limit Remaining
+    [██████████████████████████████████████████████████] 100.00%
+    Quota available
+
+  Five Hour Limit Remaining
+    [██████████████████████████████████████████████████] 100.00%
+    Quota available
+
+PLAN  Google AI Pro
+  You can upgrade to a Google AI Ultra plan to receive higher rate limits.
+  Upgrade to AI Ultra:
+  (1–26 of 34 lines)
+
+  ↑/↓ Scroll · pgup/pgdown Page · ctrl+end Bottom · ctrl+home Top · esc Close
+? for shortcuts   auto · Gemini Neon (Medium) · Context 100% left
+5h 0% used · reset 17:47  |  Week 5% used · reset 12/30 06:22
+=== half-command-45x40
+--- hc
+{"address":"t5","state":"live","cols":45,"rows":40,"turn":0,"title":"","foreground":{"name":"agy","pid":0},"status":{"app":"antigravity","state":"idle"}}
+--- screen
+  user@example.com (Google AI Pro)
+  Gemini Neon (Medium)
+  ~/demo
+
+> /help
+  ⎿  Exited /help command
+
+> /skills
+  ⎿  Exited /skills command
+
+> /model
+  ⎿  Exited /model command
+
+> /effort
+  ⎿  Exited /effort command
+
+> /help
+  ⎿  Exited /help command
+
+> /skills
+  ⎿  Exited /skills command
+
+> /model
+  ⎿  Exited /model command
+
+> /effort
+  ⎿  Exited /effort command
+
+─────────────────────────────────────────────
+> /mo
+─────────────────────────────────────────────
+> /model               Set a model, or run...
+  /remote-control      Turn on remote cont...
+  /teamwork            Invoke a team of ag...
+  /permissions         Manage tool permiss...
+  /agy-customizations  Comprehensive guide...
+
+  ↑/↓ Navigate · enter Select · tab Complete
+? for shortcuts   auto · Gemini Neon (Medium)
+5h 0% used · reset 17:47  |  Week 5% used · r
+=== command-188x50
+--- hc
+{"address":"t5","state":"live","cols":188,"rows":50,"turn":9,"title":"","foreground":{"name":"agy","pid":0},"status":{"app":"antigravity","kind":"permission","state":"blocked"}}
+--- screen
+● Edited 1 file (review-1.md)
+
+Command
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+Reason: The command uses `deploy send` to write to a server that was not set up in this session, which cannot be undone.
+Requesting permission for:
+   git -C /home/user/demo status --short && /home/user/bin/deploy show staging --lines 10 && /home/user/bin/deploy send staging "[from the review] Step 1 is done and written down in /home/
+user/notes/review-1.md (one of medium weight, two of low weight, one of none; the usual way through was looked at and works)." && sleep 2 && /home/user/bin/deploy show staging --lines 10
+
+Run this command?
+> 1. Yes, run command
+  2. Yes, and always allow in this conversation for commands that start with 'git -C /home/user/demo status --short'
+  3. Yes, and always allow for commands that start with 'git -C /home/user/demo status --short' (Persist to settings.json)
+  4. No, cancel
+
+  ↑/↓ Navigate · tab Amend · ctrl+g edit/expand command · ctrl+r Review
+esc to cancel                                                                                                                                                  auto · Gemini 4 Neon · medium

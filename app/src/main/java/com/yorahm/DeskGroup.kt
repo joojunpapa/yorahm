@@ -41,13 +41,12 @@ import com.yorahm.ui.Corner
 import com.yorahm.ui.Gap
 import com.yorahm.ui.MenuEntry
 import com.yorahm.ui.MoreMenu
+import com.yorahm.ui.Quotas
 import com.yorahm.ui.RoundIconButton
 import com.yorahm.ui.SctIcons
 import com.yorahm.ui.SctType
 import com.yorahm.ui.Tokens
 import com.yorahm.ui.of
-import com.yorahm.watch.AgyQuotaView
-import com.yorahm.watch.CodexQuotaView
 import com.yorahm.watch.SessionControl
 import com.yorahm.watch.Supervisor
 import com.yorahm.watch.WatchState
@@ -86,7 +85,7 @@ private fun Tab.lead(): String? = focused.address ?: panes.firstNotNullOfOrNull 
 @Composable
 internal fun tabName(tab: Tab, state: WatchState): String {
     val shown = tab.lead()
-    val name = shown?.substringBefore('#')?.let { state.sessions[it]?.name ?: it } ?: stringResource(R.string.new_tab)
+    val name = shown?.substringBefore('#')?.let(state::nameOf) ?: stringResource(R.string.new_tab)
     val sub = if (shown?.contains('#') == true) " · " + stringResource(R.string.tab_subagent) else ""
     val more = if (tab.panes.size > 1) " +${tab.panes.size - 1}" else ""
     return name + sub + more
@@ -137,8 +136,7 @@ private fun TabStrip(
 @Composable
 internal fun PaneView(
     app: SctApp, sup: Supervisor, control: SessionControl, state: WatchState, now: Long, started: Boolean, t: Tokens,
-    quota: CodexQuotaView, refreshQuota: () -> Unit, agyQuota: AgyQuotaView, refreshAgyQuota: () -> Unit,
-    pane: Pane, outlined: Boolean, onFocus: () -> Unit, onSwap: (String) -> Unit, onEnd: (String) -> Unit, menu: List<MenuEntry>,
+    quotas: Quotas, pane: Pane, outlined: Boolean, onFocus: () -> Unit, onSwap: (String) -> Unit, onEnd: (String) -> Unit, menu: List<MenuEntry>,
 ) {
     Box(Modifier.fillMaxSize().focusOnPress(pane.id, onFocus)) {
         val address = pane.address
@@ -147,7 +145,7 @@ internal fun PaneView(
             MoreMenu(menu, t, Modifier.align(Alignment.TopEnd).padding(Gap.xs))
         } else key(address) {
             ConversationPane(
-                app, sup, control, state, now, started, address, t, quota, refreshQuota, agyQuota, refreshAgyQuota,
+                app, sup, control, state, now, started, address, t, quotas,
                 onOpen = onSwap, onBack = null, onEnd = onEnd, paneItems = menu, modifier = Modifier.fillMaxSize(),
             )
         }

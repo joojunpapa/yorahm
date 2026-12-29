@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** transcript.py through real python3 (skipped where there is none — the live test covers the machines). */
@@ -46,6 +47,33 @@ class TranscriptScriptTest {
     }
 
     @Test
+    fun `page - a tool call's start is noise, its tool_use is what shows (D250)`() {
+        if (!FakeHome.available) return
+        // The shape Claude Code writes since mid-December 2026 (seen 2026-12-19), words shortened.
+        val started = """{"type":"call-started","sessionId":"s","timestamp":"2026-12-19T08:51:45.671Z","toolUseId":"toolu_1",""" +
+            """"name":"Bash","input":{"command":"ls"},"promptUuid":"p","lastRowUuid":"r"}"""
+        val text = listOf(user(1), started, user(2)).joinToString("\n", postfix = "\n")
+        home.transcript(sid, text)
+        val out = home.run(TranscriptCommands.page(sid, -1))
+        assertEquals(starts(text) { it != started }, offsets(out))
+        assertTrue(out.none { "call-started" in it })
+    }
+
+    @Test
+    fun `page - records of a call that was turned down and of the session's colour are noise`() {
+        if (!FakeHome.available) return
+        // As Claude Code 2.1.357 writes them (2026-12-24), words shortened. The call's result is what shows.
+        val declined = """{"type":"declined-call","sessionId":"s","call":{"id":"toolu_1","name":"Bash","fromHost":false,"madeElsewhere":false,""" +
+            """"at":"2026-12-23T23:27:43.985Z","input":{"command":"ls"},"message":"The user doesn't want to proceed with this tool use.","markers":[]}}"""
+        val colour = """{"type":"agent-color","agentColor":"blue","sessionId":"s"}"""
+        val text = listOf(user(1), declined, colour, user(2)).joinToString("\n", postfix = "\n")
+        home.transcript(sid, text)
+        val out = home.run(TranscriptCommands.page(sid, -1))
+        assertEquals(starts(text) { it != declined && it != colour }, offsets(out))
+        assertTrue(out.none { "declined-call" in it || "agent-color" in it })
+    }
+
+    @Test
     fun `page - a record nested past the recursion limit is reported bad, the next one still comes`() {
         if (!FakeHome.available) return
         val deep = """{"type":"user","message":{"content":""" + "[".repeat(100_000) + "]".repeat(100_000) + "}}"
@@ -54,6 +82,36 @@ class TranscriptScriptTest {
         val out = home.run(TranscriptCommands.page(sid, -1))
         assertEquals(listOf("u1", null, "u2"), out.drop(1).map { obj(it)["uuid"]?.jsonPrimitive?.content })
         assertEquals("bad", obj(out[2])["sct"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `page - a record with half a letter comes, and those behind it`() {
+        if (!FakeHome.available) return
+        // An emoji is two of these, and a text that was cut to a length can end between them. No encoding has a letter for one alone.
+        home.transcript(sid, listOf(user(1), user(2, "cut \\ud83d"), user(3)).joinToString("\n", postfix = "\n"))
+        for (letters in listOf("C.UTF-8", "C", "POSIX")) {
+            val out = home.run("LC_ALL=$letters ${TranscriptCommands.page(sid, -1)}").drop(1).map { (TranscriptParser.parse(it) as HelperLine.Record).entries.single() as Entry.UserText }
+            assertEquals(listOf("말 1", "cut ?", "말 3"), out.map { it.text }, letters)
+        }
+    }
+
+    @Test
+    fun `what a phone keeps of conversations goes by what transcript_py does, which alone says what it gets of a record, and by no word about it`() {
+        val text = javaClass.getResource("transcript.py")!!.readText()
+        assertEquals(TranscriptCommands.statements(text), TranscriptCommands.script, "every other change would have each conversation loaded anew")
+        // What is sent in front of it says which session it is and where its record lies.
+        val others = TranscriptCommands.helper.source.substringBefore(text)
+        assertEquals(listOf("session_file", "kept_of", "shown_by", "session_of", "transcript"), Regex("(?m)^def (\\w+)").findAll(others).map { it.groupValues[1] }.toList())
+
+        val (line, behind, docstring) = listOf(Regex("(?m)^( *)# .*$"), Regex("(?m)  # .*$"), Regex("(?s)\"\"\".*?\"\"\""))
+        for (each in listOf(line, behind, docstring)) assertTrue(each.findAll(text).count() > 2, "$each")
+        val reworded = text.replace(line, "$1# Said otherwise,\n\n$1# and in more lines.").replace(behind, "     # said otherwise").replace(docstring, "\"\"\"Said otherwise.\n\n    It is \"longer\".\"\"\"")
+        assertEquals(TranscriptCommands.script, TranscriptCommands.statements(reworded))
+        assertEquals(TranscriptCommands.script, TranscriptCommands.statements(text.replace(line, "").replace(behind, "").replace(docstring, "\"\"\"\"\"\"")))
+        for ((old, new) in listOf("\"declined-call\"," to "", "TOOL_TEXT = 1500" to "TOOL_TEXT = 1501", "        obj = slim(obj)\n" to "")) {
+            assertEquals(2, text.split(old).size, old)
+            assertNotEquals(TranscriptCommands.script, TranscriptCommands.statements(text.replace(old, new)), old)
+        }
     }
 
     @Test
@@ -116,16 +174,40 @@ class TranscriptScriptTest {
     fun `resolve - pid from hc, session file checked against the live process`() {
         if (!FakeHome.available) return
         val pid = ProcessHandle.current().pid()
-        home.hc("""{"address":"t5","foreground":{"name":"claude","pid":$pid}}""")
+        home.hc("""{"address":"t5","state":"live","foreground":{"name":"claude","pid":$pid}}""")
         home.session(pid, sid)
         home.transcript(sid, user(1) + "\n")
         assertEquals(HelperLine.Resolved(pid.toInt(), sid, "/home/user/demo", true), TranscriptParser.parse(home.run(TranscriptCommands.resolve("t5")).single()))
 
+        val twin = home.file(".claude/projects/-home-user-other/$sid.jsonl", user(2) + "\n") // which of the two goes on nobody can tell
+        assertEquals(HelperLine.Resolved(pid.toInt(), sid, "/home/user/demo", false), TranscriptParser.parse(home.run(TranscriptCommands.resolve("t5")).single()))
+        twin.delete()
+
         home.session(pid, sid, procStart = "1") // the pid now belongs to another process
         assertEquals(HelperLine.NotFound("no-claude"), TranscriptParser.parse(home.run(TranscriptCommands.resolve("t5")).single()))
 
-        home.hc("""{"address":"t5","foreground":null}""")
+        home.hc("""{"address":"t5","state":"finished"}""")
         assertEquals(HelperLine.NotFound("no-program"), TranscriptParser.parse(home.run(TranscriptCommands.resolve("t5")).single()))
+        home.hc("""{"address":"t5","state":"live","foreground":null}""") // hc cannot tell who it is: what the phone shows stays
+        assertEquals("""{"state":"unavailable"}""", home.run(TranscriptCommands.resolve("t5")).single())
+    }
+
+    @Test
+    fun `resolve - a session file that is written at that very moment is read once more, one that stays half is none`() {
+        if (!FakeHome.available) return
+        val pid = ProcessHandle.current().pid()
+        home.hc("""{"address":"t5","state":"live","foreground":{"name":"claude","pid":$pid}}""")
+        home.transcript(sid, user(1) + "\n")
+        val file = home.session(pid, sid)
+        val whole = home.file("whole.json", file.readText())
+        file.writeText(whole.readText().take(40))
+        assertEquals(HelperLine.NotFound("no-claude"), TranscriptParser.parse(home.run(TranscriptCommands.resolve("t5")).single()))
+        // Whoever writes it is done by the time that the helper has waited for a moment.
+        home.file("later/sitecustomize.py", "import os, time\nwait = time.sleep\ntime.sleep = lambda seconds: (os.path.exists('$whole') and os.replace('$whole', '$file'), wait(seconds))\n")
+        assertEquals(
+            HelperLine.Resolved(pid.toInt(), sid, "/home/user/demo", true),
+            TranscriptParser.parse(home.run("PYTHONPATH=${home.dir}/later ${home.letIn(TranscriptCommands.resolve("t5"))}").single()),
+        )
     }
 
     @Test
@@ -140,7 +222,7 @@ class TranscriptScriptTest {
         try {
             home.transcript(sid, user(1) + "\n")
             fun window(p: Process): CompactWindow {
-                home.hc("""{"address":"t5","foreground":{"name":"claude","pid":${p.pid()}}}""")
+                home.hc("""{"address":"t5","state":"live","foreground":{"name":"claude","pid":${p.pid()}}}""")
                 home.session(p.pid(), sid, cwd = "${home.dir}/work/demo")
                 return (TranscriptParser.parse(home.run(TranscriptCommands.resolve("t5")).single()) as HelperLine.Resolved).window
             }
@@ -164,7 +246,7 @@ class TranscriptScriptTest {
     fun `last - the opening line of the last answer, not a subagent's, cut for an alert (D124)`() {
         if (!FakeHome.available) return
         val pid = ProcessHandle.current().pid()
-        home.hc("""{"address":"t5","foreground":{"name":"claude","pid":$pid}}""")
+        home.hc("""{"address":"t5","state":"live","foreground":{"name":"claude","pid":$pid}}""")
         home.session(pid, sid)
         fun said(text: String, side: Boolean = false) =
             """{"type":"assistant","isSidechain":$side,"message":{"id":"m","content":[{"type":"text","text":${kotlinx.serialization.json.JsonPrimitive(text)}}]}}"""
@@ -175,7 +257,7 @@ class TranscriptScriptTest {
         home.transcript(sid, said(long) + "\n")
         assertEquals(HelperLine.Last("가".repeat(200) + "…"), TranscriptParser.parse(home.run(TranscriptCommands.last("t5")).single()))
 
-        home.hc("""{"address":"t5","foreground":null}""")
+        home.hc("""{"address":"t5","state":"finished"}""")
         assertEquals(HelperLine.Last(null), TranscriptParser.parse(home.run(TranscriptCommands.last("t5")).single()))
     }
 
@@ -198,15 +280,18 @@ class TranscriptScriptTest {
         val file = home.transcript(sid, user(1) + "\n")
         val from = file.length()
         val p = home.start(TranscriptCommands.follow(pid.toInt(), sid, from))
-        val out = p.inputStream.bufferedReader()
-        file.appendText(user(2) + "\n" + """{"type":"user","message":{"content":""")
-        assertEquals(from, obj(out.readLine())["sctOffset"]!!.jsonPrimitive.long)
-        file.appendText("\"셋\"}}\n")
-        assertEquals("셋", (TranscriptParser.parse(out.readLine()) as HelperLine.Record).entries.single().let { (it as Entry.UserText).text })
-        home.session(pid, "99999999-2222-3333-4444-555555555555") // /clear
-        assertEquals(HelperLine.Moved("switch"), TranscriptParser.parse(out.readLine()))
-        p.outputStream.close() // the app cancels the stream on Moved; the wrapper waits for that
-        assertTrue(p.waitFor(10, TimeUnit.SECONDS))
+        val out = Said(p)
+        try {
+            file.appendText(user(2) + "\n" + """{"type":"user","message":{"content":""")
+            assertEquals(from, obj(out.next())["sctOffset"]!!.jsonPrimitive.long)
+            file.appendText("\"셋\"}}\n")
+            assertEquals("셋", (TranscriptParser.parse(out.next()) as HelperLine.Record).entries.single().let { (it as Entry.UserText).text })
+            home.session(pid, "99999999-2222-3333-4444-555555555555") // /clear
+            assertEquals(HelperLine.Moved("switch"), TranscriptParser.parse(out.next()))
+            assertTrue(p.waitFor(10, TimeUnit.SECONDS)) // by itself: the app looks for the conversation again whether it has ended or broken off
+        } finally {
+            p.outputStream.close()
+        }
     }
 
     @Test

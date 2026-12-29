@@ -9,6 +9,9 @@ class SlashCommandsTest {
     fun `routes - pickers to buttons, account commands blocked, bare ones as keys, the rest sent (D103·D119)`() {
         assertEquals(Route.Picker, SlashCommands.route("/model"))
         assertEquals(Route.Picker, SlashCommands.route(" /effort high"))
+        // Ultracode saves nothing, so it goes as it was typed. The levels do, and keep to the buttons.
+        for (line in listOf("/effort ultracode", "/effort ultracode on", " /effort ultracode off ")) assertEquals(Route.Send, SlashCommands.route(line), line)
+        for (line in listOf("/effort", "/effort max", "/effort\tmax", "/effort\nmax", "/effort ultracode max", "/effort ultracodes on", "/model ultracode on")) assertEquals(Route.Picker, SlashCommands.route(line), line)
         assertEquals(Route.Blocked("logout"), SlashCommands.route("/logout"))
         assertEquals(Route.Blocked("login"), SlashCommands.route("/LOGIN now"))
         assertEquals(Route.Keys, SlashCommands.route("/clear"))

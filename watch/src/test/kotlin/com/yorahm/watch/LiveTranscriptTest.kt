@@ -28,7 +28,9 @@ class LiveTranscriptTest {
                 for (t in claude) {
                     val started = System.nanoTime()
                     val found = TranscriptParser.parse(c.exec(TranscriptCommands.resolve(t)).trim())
-                    if (found !is HelperLine.Resolved || !found.exists) { problems += "${host.name}/$t: $found"; continue }
+                    if (found !is HelperLine.Resolved) { problems += "${host.name}/$t: $found"; continue }
+                    // A Claude Code just started writes no file until the first message (2026-12-19): nothing to read.
+                    if (!found.exists) { report += "${host.name}/$t: nothing said yet"; continue }
                     val raw = c.exec(TranscriptCommands.page(found.sessionId, -1))
                     val ms = (System.nanoTime() - started) / 1_000_000
                     val lines = raw.lineSequence().filter { it.isNotBlank() }.map(TranscriptParser::parse).toList()

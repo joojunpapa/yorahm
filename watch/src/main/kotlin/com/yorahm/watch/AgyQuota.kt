@@ -14,7 +14,7 @@ data class AgyQuotaReading(
     val groups: List<QuotaGroup>,
     val checkedAtMs: Long?,
     val stale: Boolean = false,
-) {
+) : QuotaReading {
     fun usable(nowMs: Long): Boolean = groups.any { g -> g.buckets.any { it.active(nowMs) != null } }
 }
 
@@ -22,10 +22,10 @@ data class AgyQuotaHost(
     val accounts: Map<String, AgyQuotaReading> = emptyMap(),
     val terminals: Map<String, String> = emptyMap(),
     val status: String? = null,
-) {
-    fun offline(): AgyQuotaHost = copy(accounts = accounts.mapValues { (_, reading) -> reading.copy(stale = true) })
+) : QuotaHost<AgyQuotaHost, AgyTranscript.AccountUsageBatch> {
+    override fun offline(): AgyQuotaHost = copy(accounts = accounts.mapValues { (_, reading) -> reading.copy(stale = true) })
 
-    fun refresh(host: String, batch: AgyTranscript.AccountUsageBatch?, nowMs: Long): AgyQuotaHost {
+    override fun refresh(host: String, batch: AgyTranscript.AccountUsageBatch?, nowMs: Long): AgyQuotaHost {
         if (batch == null) return offline()
         val accounts = buildMap {
             for ((profile, reply) in batch.profiles) {
